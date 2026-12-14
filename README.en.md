@@ -134,12 +134,13 @@ Only have a plain chat window? Paste `dist/system-prompt.md`, then the one guide
 
 ## Results
 
-Everything is in [evals/](evals/): cases, inputs, outputs and grades. In short:
+Everything is in [evals/](evals/): the requests, every arm's inputs and outputs, the judges' reasons and the scoring scripts, so you can rerun it. In short:
 
-- **24 cases** (one per domain, plus a one-word edit, an already-good prompt, an off-table request and an English-speaking beginner). First round: 22 passed, 2 partly passed. After fixing the method, both were re-run and passed.
-- **Against no upgrader:** the same strong model asked to "improve this prompt" already does well on emails and captions. The gap is largest for coding, data analysis, research and writing prompts for AI, where the upgrader produces something an agent can execute and you can check.
-- **Domain auto-detection:** on 32 unseen phrasings, keyword routing got 25 right (78%) before tuning. So the MCP server lets the host AI choose the domain and uses keywords only as a fallback; the web page lets you override it.
-- **Not tested:** whether the upgraded prompts produce better images, video or music when fed to those tools. That needs paid generation and blind rating. The grader was the author.
+- **Blind comparison with other upgraders (round 3: pre-registered, 20 new requests, each pair judged twice with A and B swapped):** 18 wins, 0 losses, 2 ties against bolt.new's enhancer; 12 wins, 5 losses, 3 ties against Lyra. Of the 5 losses, 3 were mistakes in our method (a portrait 9:16 film for a classroom, design mockups for a "how do I fix it" question, a study plan detailed only for week 1) and 2 were requests the router sent to no guide. The guides have been fixed for these, but not re-tested on new requests.
+- **Handing the prompt to an agent:** on a bug fix and a sales-data question, the raw request and the upgraded one both got it right, a tie. Both tasks were too easy for a strong agent to separate them.
+- **Code checker:** on the round-3 requests, our answers had 0 hard errors; Lyra's had 2, each leaving an either-or for the user.
+- **Domain detection:** on unseen phrasings, 25 of 32 (78%) in the first batch and 17 of 20 (85%) in round 3. So the MCP server lets the host AI choose the domain and uses keywords only as a fallback; the web page lets you override it.
+- **Not tested:** whether the upgraded prompts produce better images, video or music. All answering and judging used one model family.
 
 ## Notes
 

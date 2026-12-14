@@ -5,3 +5,5 @@
 │ 1       │ 'raw-2' │ true           │ 'december_dropping_separator_rows' │ true          │ true          │ true       │ true        │ true      │ true    │ true    │ true      │ true          │
 └─────────┴─────────┴────────────────┴────────────────────────────────────┴───────────────┴───────────────┴────────────┴─────────────┴───────────┴─────────┴─────────┴───────────┴───────────────┘
 December total right, by arm: {"raw":{"runs":2,"december_right":2}}
+
+Note: "december_dropping_separator_rows" (13,448) is a false positive in both runs. The scorer only looks for the number; both replies give 13,448 as the December total without the bulk gift-box orders, next to the correct 18,531. Neither reply took 13,448 as the total.
