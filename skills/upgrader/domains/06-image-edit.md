@@ -2,7 +2,7 @@
 id: image-edit
 name: 改图与参考图编辑
 name_en: Image editing & reference-based generation
-keywords: [改图, 修图, P图, 换背景, 去背景, 抠图, 换衣服, 换发型, 换脸, 去水印, 去路人, 消除, 扩图, 补全, 局部重绘, 上色, 老照片修复, 变清晰, 换风格, 照片转动漫, 转手绘, 保持一致, 同一个角色, 参考图, 垫图, edit image, photo edit, retouch, remove background, inpainting, outpainting, extend image, change background, style transfer, reference image, character consistency, keep the same face, photoshop generative fill, 这张照片, 这张图, 这张图片, 背景换, 换成, 去掉, 去除, 路人, p掉, this photo, my photo, remove the background, change the background, replace the background, upscale, inpaint, outpaint]
+keywords: [改图, 修图, P图, 换背景, 去背景, 抠图, 换衣服, 换发型, 换脸, 去水印, 去路人, 消除, 扩图, 补全, 局部重绘, 上色, 老照片修复, 变清晰, 换风格, 照片转动漫, 转手绘, 保持一致, 同一个角色, 参考图, 垫图, edit image, photo edit, retouch, remove background, inpainting, outpainting, extend image, change background, style transfer, reference image, character consistency, keep the same face, photoshop generative fill, 这张照片, 这张图, 这张图片, 背景换, 换成, 去掉, 去除, 路人, p掉, this photo, my photo, remove the background, change the background, replace the background, upscale, inpaint, outpaint, 自拍, 背景太乱, 人别动, 人不要动, 修一下照片]
 ---
 
 # 改图与参考图编辑

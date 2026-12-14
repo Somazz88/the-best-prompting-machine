@@ -7,7 +7,8 @@ import { route, composeInstruction } from '../mcp/core.js';
 const { method, domains } = loadSkill();
 const load = name => JSON.parse(readFileSync(new URL('../evals/' + name, import.meta.url), 'utf8'));
 // routing-holdout.json was written after the keywords were tuned on routing-cases.json; it is kept as a regression set.
-const cases = [...load('routing-cases.json'), ...load('routing-holdout.json')];
+// routing-round3.json is the round-3 set; three of its 20 missed before the keywords were extended after that round.
+const cases = [...load('routing-cases.json'), ...load('routing-holdout.json'), ...load('routing-round3.json')];
 
 test('every domain module loads with id, name and keywords', () => {
   assert.equal(domains.length, 20);

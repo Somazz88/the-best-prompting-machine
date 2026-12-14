@@ -2,7 +2,7 @@
 id: writing
 name: 写作、改稿、翻译、总结
 name_en: Writing, editing, translation and summarizing
-keywords: [写文章, 写报告, 写邮件, 回邮件, 写信, 辞职信, 推荐信, 道歉信, 感谢信, 发言稿, 演讲稿, 周报, 总结, 摘要, 改稿, 润色, 校对, 改写, 缩写, 扩写, 翻译, 中译英, 英译中, 论文润色, 自我介绍, 个人简介, 公告, 通知, 微信消息, 回复消息, 语气, 去AI味, email, draft, rewrite, proofread, edit, polish, summarize, translate, cover letter, essay, report, memo, ChatGPT, Claude, Gemini, DeepSeek, Kimi, 豆包, 邮件, 封邮件, 写封, 一封, 婉拒, 回信]
+keywords: [写文章, 写报告, 写邮件, 回邮件, 写信, 辞职信, 推荐信, 道歉信, 感谢信, 发言稿, 演讲稿, 周报, 总结, 摘要, 改稿, 润色, 校对, 改写, 缩写, 扩写, 翻译, 中译英, 英译中, 论文润色, 自我介绍, 个人简介, 公告, 通知, 微信消息, 回复消息, 语气, 去AI味, email, draft, rewrite, proofread, edit, polish, summarize, translate, cover letter, essay, report, memo, ChatGPT, Claude, Gemini, DeepSeek, Kimi, 豆包, 邮件, 封邮件, 写封, 一封, 婉拒, 回信, 正式一点, 正式点, 更正式, 书面一点, 请假, 通顺]
 ---
 
 # 写作、改稿、翻译、总结

@@ -1,0 +1,122 @@
+[
+  {
+    "prompt": "想让一只纸飞机从教室窗口飞出去，飞过操场，用可灵做个5秒的",
+    "expect": [
+      "video"
+    ]
+  },
+  {
+    "prompt": "做个动画讲解红绿灯怎么控制路口车流，给小学生看的",
+    "expect": [
+      "animation"
+    ]
+  },
+  {
+    "prompt": "帮我写个30秒短片的分镜，主角叫阿福，是个送外卖的老大爷，结局要暖一点",
+    "expect": [
+      "storyboard"
+    ]
+  },
+  {
+    "prompt": "a cozy reading nook on a rainy day, lots of plants, ghibli vibe",
+    "expect": [
+      "image"
+    ]
+  },
+  {
+    "prompt": "我卖手工蜂蜜，要张淘宝主图，39.9一罐，要显得很纯天然",
+    "expect": [
+      "product-ad"
+    ]
+  },
+  {
+    "prompt": "这张自拍背景太乱了，帮我弄干净点，人别动",
+    "expect": [
+      "image-edit"
+    ]
+  },
+  {
+    "prompt": "做个读书会的海报，名字叫「晚风读书会」，周五晚8点，在社区图书馆",
+    "expect": [
+      "graphic-design"
+    ]
+  },
+  {
+    "prompt": "给我的播客弄个片头音乐，轻松点，十几秒就行",
+    "expect": [
+      "audio"
+    ]
+  },
+  {
+    "prompt": "need a cute mushroom house 3d model for my mobile game, low poly i guess",
+    "expect": [
+      "3d-game"
+    ]
+  },
+  {
+    "prompt": "my react app crashes when i click delete on an empty list, using Cursor, how do i get it to fix this",
+    "expect": [
+      "coding"
+    ]
+  },
+  {
+    "prompt": "用 Lovable 帮我做个网站，给我家宠物店「豆豆爪爪」用的，要能预约洗澡",
+    "expect": [
+      "app-build"
+    ]
+  },
+  {
+    "prompt": "我的购物车页面太丑了，用户老是不结算就跑了，怎么改",
+    "expect": [
+      "ui-ux"
+    ]
+  },
+  {
+    "prompt": "i have sales data in Excel with dates and regions, how do i see which region is growing fastest",
+    "expect": [
+      "data"
+    ]
+  },
+  {
+    "prompt": "帮我把这段改得正式一点：\n「老板我下周想请三天假，家里有点事，您看行不」",
+    "expect": [
+      "writing"
+    ]
+  },
+  {
+    "prompt": "给我新开的健身房写个抖音口播，口号就用「练一次，上瘾一次」",
+    "expect": [
+      "marketing"
+    ]
+  },
+  {
+    "prompt": "write a short story about a robot who learns to be a lighthouse keeper",
+    "expect": [
+      "story"
+    ]
+  },
+  {
+    "prompt": "compare notion vs obsidian for a college student, which one should i pick",
+    "expect": [
+      "research"
+    ]
+  },
+  {
+    "prompt": "我想三个月学会基础日语，每天只有半小时，帮我做个计划",
+    "expect": [
+      "learning"
+    ]
+  },
+  {
+    "prompt": "下周要给老板汇报新员工培训方案，大概10页，帮我弄个PPT",
+    "expect": [
+      "slides"
+    ]
+  },
+  {
+    "prompt": "帮我改下这个客服机器人的指令：\n「你是客服，回答用户问题。」\n要能用 {{product_name}} 这个变量，语气别太硬",
+    "expect": [
+      "agent-prompt"
+    ]
+  }
+]

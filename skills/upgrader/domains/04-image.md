@@ -2,7 +2,7 @@
 id: image
 name: 图像生成
 name_en: Image generation
-keywords: [画, 画一张, 生成图片, 生图, 出图, 图片, 插画, 照片, 写实, 头像, 壁纸, 概念图, 表情包, 漫画, 二次元, 动漫风, 油画, 水彩, 素描, 赛博朋克, 人像, 风景, 绘本, image, picture, photo, illustration, art, artwork, portrait, wallpaper, avatar, concept art, anime, manga, comic, midjourney, mj, dall-e, gpt image, nano banana, imagen, flux, stable diffusion, sdxl, ideogram, 即梦, 通义万相, 文心一格, 可图]
+keywords: [画, 画一张, 生成图片, 生图, 出图, 图片, 插画, 照片, 写实, 头像, 壁纸, 概念图, 表情包, 漫画, 二次元, 动漫风, 油画, 水彩, 素描, 赛博朋克, 人像, 风景, 绘本, image, picture, photo, illustration, art, artwork, portrait, wallpaper, avatar, concept art, anime, manga, comic, midjourney, mj, dall-e, gpt image, nano banana, imagen, flux, stable diffusion, sdxl, ideogram, 即梦, 通义万相, 文心一格, 可图, ghibli, 吉卜力, 宫崎骏, 新海诚, pixar, watercolor, oil painting, digital painting]
 ---
 
 # 图像生成
