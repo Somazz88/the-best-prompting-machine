@@ -10,3 +10,7 @@ Written before the upgrader answered any request in the new set. Nothing below c
 - **Scoring:** an item is a win only if both judges pick ours, a loss only if both pick the rival; any disagreement or tie is a tie. Reported per rival as wins / losses / ties, with how often judges picked A versus B.
 - **Also reported, whatever they show:** the code checker (`mcp/check.js`) run over every arm's answers, and each judge's reasons for every loss.
 - **Not claimed from this round:** anything about media quality (no images or videos were generated) or about other model vendors (all arms and judges are the same model family).
+
+---
+
+**Addendum, 2026-12-15, written after the results.** Before the first public push, the history was rewritten to remove one private line from `.gitignore` in every commit. That changed every commit hash, so `c26d3965…` above is now `168572a9a9fac620cbbc3bfe8f4d2cf3508a9cbc` ("Freeze the method for the round-3 test"). File contents under `skills/upgrader` did not change: that commit's `skills/upgrader` tree is `342305423723300ca2aa4e0f52d6bd43ba174d5e` before and after (`git rev-parse 168572a9a9fac620cbbc3bfe8f4d2cf3508a9cbc:skills/upgrader`). The commit order (method frozen, then this file, then answers and results) is unchanged. This pre-registration is self-attested: it rests on this repository's own commits, with no outside timestamp.
