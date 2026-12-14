@@ -25,23 +25,23 @@ keywords: [PPT, 幻灯片, 演示文稿, 汇报, 述职, 方案, 提案, 商业�
 
 | 槽 | 写什么（要具体到能判对错） | 用户没给时 |
 |---|---|---|
-| 给谁看 | 具体的人和他们的立场：老板、投资人、客户、评审、全组同事；他们已经知道什么、最担心什么 | 必问。至少问「谁听、他们是内行还是外行」 |
-| 要他们做什么决定 | 一句话，动词开头：批准预算、同意试点、投资、选方案 A。这是整份 deck 的目的 | 必问。没有决定的汇报，写成「同步信息」并说明 |
+| 给谁看 | 具体的人和他们的立场：老板、投资人、客户、评审、全组同事；他们已经知道什么、最担心什么 | 默认：贴原话（「融资路演」就是投资人；「说服老板」就是老板）；内行还是外行没说，按「懂商业、不熟这个行业」写，写成「默认……，可改」 |
+| 要他们做什么决定 | 一句话，动词开头：批准预算、同意试点、投资、选方案 A。这是整份 deck 的目的 | 默认：从原话读出最可能的决定（「融资」是让投资人同意进入下一轮；「说服老板买工具」是批准采购），写成「默认……，可改」；原话实在读不出，写成「同步信息」并说明 |
 | 一句话主张 | 整份 deck 的结论，一句话，别人听完能复述（例：「先在两个门店试点，8 周后看数据再决定是否推广」） | 用户给了材料就从材料里提炼，让用户确认；没材料就留【主张】 |
 | 故事线 | 二选一：SCQA（情境 → 冲突 → 问题 → 答案），适合说服人、讲变化；金字塔原理（结论先行，再分 3 条论据，每条下面有证据），适合汇报和决策 | 汇报、申请资源用金字塔；讲为什么要变用 SCQA |
-| 页数和时长 | 总页数、讲多久、是现场讲还是发出去自己读 | 时长必问；页数按每页 1–2 分钟推。自己读的 deck 每页可以更满 |
+| 页数和时长 | 总页数、讲多久、是现场讲还是发出去自己读 | 默认：现场讲 10 分钟，正文 6–8 页（每页 1–2 分钟），写成「默认……，可改」。用户说了是发出去自己读的，就按读的做，每页可以更满 |
 | 每页一个信息 | 每页只回答一个问题。标题写成结论句（action title），不写话题词；标题一般不超过两行，带数字更好。标题里要用「并且」才讲得完，就拆成两页 | 默认这样做，不用问 |
 | 用户提供的数据 | 逐条列出：数字、来源、口径、时间。AI 只能用这些 | 用户没贴就一律留【占位】，见 §2 |
 | 每页的证据形式 | 用什么证明标题：图表（折线看趋势、柱状比大小）、表格、对比、一个案例、一句引语。每页正文围绕一个图或表，不写成大段文字 | 按标题要说的话选，写进每页的「证据」一行 |
 | 来源与脚注 | 每个数字的出处、口径、时间，放在该页底部的脚注里；加页码，方便会上被问到「这是哪来的」 | 用户给了材料就按材料写；没出处的数字不放，留【占位】 |
-| 视觉方向 | 风格关键词 + 配色 + 字体气质 + 图表风格；品牌色和 logo 以用户给的为准。通常最多两种字体、三四种有固定含义的颜色，不用 3D 图、剪贴画 | 默认：浅底、深色字、一个强调色、一页一张图；品牌色必问（有品牌时） |
+| 视觉方向 | 风格关键词 + 配色 + 字体气质 + 图表风格；品牌色和 logo 以用户给的为准。通常最多两种字体、三四种有固定含义的颜色，不用 3D 图、剪贴画 | 默认：浅底、深色字、一个强调色、一页一张图。品牌色和 logo 请用户补（有品牌时）；没给就用默认强调色，不编「品牌色」 |
 | 演讲者备注 | 要不要。要的话：每页 2–4 句口语讲稿 + 预计用时 | 现场讲的 deck 默认要；发出去读的不要 |
 | 附录放什么 | 正文里放不下的细节：假设、明细表、方法、备选方案、常见问答 | 默认放：数据来源与口径、关键假设、被否决的方案、可能被问的问题 |
 | 语气 | 老板汇报：直接、简短；投资人：有判断、有数字；客户：对方的收益优先 | 按受众写，不加夸张形容词 |
 
-## 2. 不能编，缺了就问
+## 2. 缺口：谁来补
 
-下面这些只有用户知道，AI 编出来就是在造假。缺了一律留【占位】，并在「要你定」里问。
+下面这些只有用户知道，AI 编出来就是在造假。缺了一律留【占位】，并在「只有你知道」里请用户补。多项缺失时合成一个块，不要每项一个占位。
 
 - **数据**：营收、增长率、用户数、转化率、成本、调研结果。不写「增长约 30%」这种凭空的数。留【数据：XX 指标，来源：XX，时间：XX】。
 - **市场规模**（TAM / SAM / SOM）、行业数据、竞品数据：需要用户提供有出处的数，或交给 `17-research` 去查并带来源。不给就留【市场规模：待补】。
@@ -50,7 +50,7 @@ keywords: [PPT, 幻灯片, 演示文稿, 汇报, 述职, 方案, 提案, 商业�
 - **团队成员、头衔、履历、获奖**：不编。留【团队介绍】。
 - **时间表、里程碑、负责人**：用户没给就留，不排一个看起来合理的日期。
 - **竞争对手的缺点**：不写没有依据的批评。
-- **公司或产品的定位和品牌色**：用户的。没给就问。
+- **公司或产品的定位和品牌色**：用户的。请用户补：定位没给就留【公司定位】；品牌色没给就用默认强调色，不编。
 
 没有数据的那一页，保留标题和结构，把证据位置写成【占位：这里放 XX 的折线图，数据来自 XX】。这样用户一眼知道要补什么。
 
@@ -143,13 +143,13 @@ keywords: [PPT, 幻灯片, 演示文稿, 汇报, 述职, 方案, 提案, 商业�
 
 ```
 我要做一份融资路演 deck，公司做宠物食品。
-听众：【请问我：是哪类投资人？早期还是后期？对宠物行业熟不熟？】
-他们要做的决定：【请问我：是约下一次会面，还是直接投？】
-一句话主张：【我还没想好；请先根据我下面给的材料提炼一句，让我确认】
-时长与形式：【请问我：现场讲几分钟，还是发邮件给投资人自己读？】
+听众：早期阶段的投资人，懂商业，对宠物行业不一定熟，最关心市场、增长和钱怎么用。
+他们要做的决定：同意进入下一轮，也就是约后续会面、看数据、做尽调。
+一句话主张：由你先拟一句放在大纲开头，我在确认大纲时一起看。
+时长与形式：现场讲 10 分钟，正文 8 页，不含封面和附录。
+以上听众、决定、时长是我的默认，没细想，可改。材料显示公司已不是早期阶段时，按实际阶段调整，并在大纲末尾写一句你调整了什么。
 故事线：金字塔原理，结论先行。
-材料：
-<这里贴我的资料：产品介绍、数据、团队、融资计划。没有的我会写「暂无」>
+材料：【我的资料：产品介绍、数据、团队、融资计划，贴在这里】
 
 步骤一，先只给大纲：
 - 每页一行，标题写成结论句，不写话题词。
@@ -163,8 +163,9 @@ keywords: [PPT, 幻灯片, 演示文稿, 汇报, 述职, 方案, 提案, 商业�
 - 任何预测数字旁边写出假设条件。
 ```
 
-**改了什么**：
-- 听众、决定、时长全部留成问题：投资人是谁、要他们做什么，决定整份 deck 的重心，只有用户知道。
+**为什么这样写**：
+- 听众、决定、时长我替你定了：早期投资人、同意进入下一轮、现场讲 10 分钟。投资人是谁、要他们做什么，决定整份 deck 的重心，所以写成「默认，可改」，并说明材料显示不同时按材料调整。
+- 材料只留一个块：数字、团队、融资额只有你知道，合成一个【我的资料】块；其余都先定好，你拿去就能用。
 - 选了金字塔原理：路演要的是先给结论、再给证据，投资人没耐心等故事铺完。
 - 分两步，先大纲：一次生成整份容易整份跑偏；先对标题，改起来最便宜。
 - 把「编数字」点名禁止：融资 deck 里最危险的就是看起来像真的假数据，市场规模、增长率、客户名一律占位。
@@ -181,16 +182,16 @@ keywords: [PPT, 幻灯片, 演示文稿, 汇报, 述职, 方案, 提案, 商业�
 Task: Draft a slide deck that asks my manager to approve a purchase of a new analytics tool.
 
 <audience>
-My manager, [name and role: not given]. [Ask me: how much do they already know about the problem? What worries them most: cost, time to adopt, or risk?]
+My manager. Assume they know the current workflow but not the tool, and worry most about cost and how long adoption will take. These are my defaults and I have not thought them through; if my facts below show something different, follow the facts and tell me what you changed.
 </audience>
 <decision>
-Approve [budget amount: not given] for [tool name: not given] for [period: not given].
+Approve the purchase described in my facts below: the tool, the budget and the period.
 </decision>
 <format>
-Presented in a meeting of [minutes: not given]. Body slides: 5 plus a title slide and an appendix. Storyline: SCQA (situation, complication, question, answer), then the ask.
+Presented live in about 10 minutes. Body slides: 5 plus a title slide and an appendix. Storyline: SCQA (situation, complication, question, answer), then the ask.
 </format>
 <materials>
-[Paste here: current workflow, the pain, any quotes or numbers, vendor pricing page. If I paste nothing, tell me exactly what you need.]
+[MY FACTS: tool name, budget, period, my manager's name and role, the current pain with any numbers and quotes, the vendor's pricing. Paste them here.]
 </materials>
 
 Do this in two steps. Step 1: give me only the slide titles as full-sentence conclusions, one per line, and list what I must provide for each slide. Wait for my confirmation. Step 2: write each slide in this shape:
@@ -202,8 +203,8 @@ Rules:
 - The last body slide is the ask: what I need approved, the cost, the timeline, and the first step after approval.
 ```
 
-**改了什么**：
-- 把「说服老板」拆成可检查的东西：对谁、要批什么、多少钱、多久。这四样用户没给，就留成方括号，不让 AI 替他编预算。
+**为什么这样写**：
+- 把「说服老板」拆成可检查的东西：对谁、要批什么、多少钱、多久。对谁和多长我替你定了默认：老板懂流程、最怕成本和上手时间，现场讲 10 分钟。工具名、预算、周期、老板是谁只有你知道，合成一个 [MY FACTS] 块，不让 AI 替他编预算。
 - 用 XML 标签把听众、决定、格式、材料分开，材料放在指令前面：Claude 读标签清楚，混在一段话里容易漏。
 - 禁止估算节省金额和 ROI：说服老板最常见的造假就是「预计节省 30%」。没有数据就占位，等用户补。
 - 加了 ask 页和附录：老板最先问的是「要我做什么、多少钱」和「你凭什么这么说」，前者放正文，后者放附录。

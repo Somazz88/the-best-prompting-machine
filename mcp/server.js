@@ -8,6 +8,7 @@ import * as z from 'zod/v4';
 import { readFileSync } from 'node:fs';
 import { loadSkill } from './load.js';
 import { route, composeInstruction, parseFrontmatter } from './core.js';
+import { checkUpgrade, formatCheck } from './check.js';
 
 const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 const { method, domains } = loadSkill();
@@ -21,6 +22,7 @@ const INSTRUCTIONS = [
   'or gives a rough request that is meant for another AI tool (an image, video or music model, a coding agent, a chatbot).',
   'Pick the domain yourself from the list in the tool description; leave it as "auto" only when you are unsure.',
   'Then follow the returned instructions and reply in the user\'s language.',
+  'Before you deliver, call check_upgrade with the user\'s words and your draft, and fix every ✗ it reports.',
 ].join(' ');
 
 function text(t) {
@@ -69,6 +71,23 @@ function createServer() {
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
     async args => text(buildInstruction(args)),
+  );
+
+  server.registerTool(
+    'check_upgrade',
+    {
+      title: 'Check an upgraded prompt',
+      description:
+        'Deterministic checks, no model: variables, tags, quoted lines and numbers from the original are kept; no either/or left in the prompt; ' +
+        'how many fill-in slots; filler words; how long the notes around the prompt are. Call it on your draft before delivering. ' +
+        '(用代码检查升级结果：变量、引号原话、数字有没有丢，prompt 里有没有留「A 或 B」，待填格子和说明是不是太多。)',
+      inputSchema: z.object({
+        original: z.string().describe('The user\'s original words, verbatim.'),
+        upgraded: z.string().min(1).describe('Your full draft reply, or just the upgraded prompt.'),
+      }),
+      annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    async ({ original, upgraded }) => text(formatCheck(checkUpgrade(original, upgraded))),
   );
 
   server.registerTool(

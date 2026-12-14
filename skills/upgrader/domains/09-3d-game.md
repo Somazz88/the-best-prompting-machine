@@ -26,24 +26,24 @@ keywords: [3D, 3d模型, 建模, 模型, 文生3D, 图生3D, 手办, 3D打印, �
 | 槽 | 写什么（要具体到能判对错） | 用户没给时 |
 |---|---|---|
 | 资产类型 | 角色 / 道具 / 场景 / 贴图 / 图标 / 像素 sprite / 3D 打印件 | 从上下文判断 |
-| 用在哪 | 哪个游戏引擎、什么平台（手机、PC）、什么视角（第一人称、俯视、横版、等距） | 必问视角；引擎默认通用 glTF / FBX |
+| 用在哪 | 哪个游戏引擎、什么平台（手机、PC）、什么视角（第一人称、俯视、横版、等距） | 默认：3D 资产用正面四分之三视角，引擎通用 glTF / FBX；2D 素材横版游戏用侧视、俯视游戏用 45° 俯视；用户说了引擎或视角就照用户的 |
 | 主体 | 照字面；外形、比例（几头身）、轮廓特征 | — |
-| 风格 | 写实 / 手绘风 / 卡通 / 低多边形 low poly / 像素 / 赛璐璐；跟游戏已有美术一致 | 有已有美术就必须对齐，没有就问 |
+| 风格 | 写实 / 手绘风 / 卡通 / 低多边形 low poly / 像素 / 赛璐璐；跟游戏已有美术一致 | 有已有美术（截图、参考图）就必须对齐；没提就当新游戏，默认：手绘风格化（stylized hand-painted），写进「我替你定了」，可改 |
 | 形状语言 | 圆润（友善）/ 尖锐（危险）/ 方正（稳重）；轮廓一眼认得出 | 按角色性格选 |
 | 材质 | 具体材料：scratched iron、oak with visible grain、worn leather；一件东西 2–3 种材质 | 按设定补 |
-| 技术约束 | 面数预算、贴图尺寸（1024 / 2048）、PBR 贴图套件、四边面还是三角面、是否 game-ready。这些在工具的设置里选（见 §6），prompt 里只写 game-ready、clean edges 当提示 | 手机游戏偏低面数；写进「我假设了」 |
+| 技术约束 | 面数预算、贴图尺寸（1024 / 2048）、PBR 贴图套件、四边面还是三角面、是否 game-ready。这些在工具的设置里选（见 §6），prompt 里只写 game-ready、clean edges 当提示 | 手机游戏偏低面数（默认约 3,000 面），写进「我替你定了」，可改 |
 | 设定图规格 | 一张图只放一个主体；三视图（正、侧、背）或四分之三视角；A-pose / T-pose；纯色背景；居中、全身入画。看不到背面时给 2–4 张同一物体的多视图 | 角色默认 A-pose 正面全身 |
-| 2D 规格 | 像素尺寸（32×32、64×64）、调色板颜色数、帧数、每帧排列方式、透明背景 | 必问尺寸和帧数 |
-| 3D 打印 | 实际长宽高（先设尺寸再查薄壁）、实心、无悬空部件、最薄处多厚、能不能免支撑 | 必问尺寸 |
+| 2D 规格 | 像素尺寸（32×32、64×64）、调色板颜色数、帧数、每帧排列方式、透明背景 | 默认：32×32 像素、12 色调色板、行走循环 8 帧（待机 4 帧）、横排一行、透明背景；用户说了就照用户的 |
+| 3D 打印 | 实际长宽高（先设尺寸再查薄壁）、实心、无悬空部件、最薄处多厚、能不能免支撑 | 默认：摆件，最长边约 8 cm，壁厚不低于 2 mm；要配合真实物件（手机、螺丝、底座）的尺寸，请用户补，不编 |
 
-## 2. 不能编，缺了就问
+## 2. 缺口：谁来补
 
-- **游戏已有的美术风格**：新资产要跟游戏里其他东西放在一起。没有参考图就问，不自己定一种风格。
-- **视角和尺寸**：等距、俯视、横版画出来完全不同；像素尺寸和帧数决定能不能直接用。
+- **游戏已有的美术风格**：新资产要跟游戏里其他东西放在一起。用户给了截图或参考图就对齐；说了「跟我的游戏一致」却没给图，请用户补图，同时先按手绘风格化做一版并写明是默认；什么都没提就当新游戏，直接用默认风格。
+- **视角和尺寸**：等距、俯视、横版画出来完全不同；像素尺寸和帧数决定能不能直接用。没说就按 §1 的默认定，写进「我替你定了」。
 - **技术规格**：引擎、面数、贴图尺寸、文件格式，影响能不能导入。用户不知道就给通用默认并说明。
-- **角色设定**：原创角色的性格、阵营、关键道具，只有用户知道。
+- **角色设定**：原创角色已有的名字、性格、阵营、关键道具，只有用户知道，请用户补，不编；没给就只按外形需要定，不写背景故事。
 - **现有 IP**：不复刻别的游戏的角色和道具；只学风格特点，不点名照抄。
-- **3D 打印的用途**：要不要受力、实际尺寸，决定结构怎么做。
+- **3D 打印的用途**：要不要受力、要配合多大的真实物件，决定结构怎么做。默认按不受力的摆件做；要受力或要配合真实物件，请用户补尺寸和用途。
 
 ## 3. 模板
 
@@ -144,7 +144,7 @@ Seamless tileable texture of <材质>, <风格>, top-down flat view, even lighti
 
 ```
 Step 1 · Concept image:
-Treasure chest concept for a 3D game asset: a small wooden chest with a domed lid, reinforced with dark iron bands and corner caps, a chunky round iron lock on the front, [style: please send 1–2 screenshots of your game; default below is stylized hand-painted], slightly exaggerated chunky proportions with rounded edges.
+Treasure chest concept for a 3D game asset: a small wooden chest with a domed lid, reinforced with dark iron bands and corner caps, a chunky round iron lock on the front, stylized hand-painted look, slightly exaggerated chunky proportions with rounded edges.
 Materials: warm oak wood with visible grain, dark scratched iron.
 View: three-quarter front view, the whole chest in frame, centered, lid closed, plain light-grey background, even soft lighting with no strong shadows, no text.
 
@@ -152,11 +152,11 @@ Step 2 · Image-to-3D:
 Stylized hand-painted treasure chest, oak wood and dark iron, game-ready, clean edges, minimal geometry.
 ```
 
-工具设置：目标面数约 3,000（手机游戏，我假设了；请按你的预算改）、贴图 1024、需要 PBR 就打开。
+工具设置，默认：目标面数约 3,000（手机游戏常见预算，可改）、贴图 1024、需要 PBR 就打开。
 
-**改了什么**：
+**为什么这样写**：
 - 分两步：先出一张干净的设定图再转 3D。图生 3D 比文生 3D 更可控，背面也更规整。
-- 风格要对齐你的游戏：宝箱要跟你游戏里其他东西放在一起，所以先要截图；没给之前，按手机游戏最常见的风格化手绘先做。
+- 风格你没说，我按手机游戏最常见的风格化手绘定了，直接写进 prompt。宝箱要跟你游戏里其他东西放在一起，有游戏截图的话，把截图一起喂给生图模型，并把 Step 1 里的风格词换成截图的样子。
 - 材质只用两种（橡木 + 旧铁）：材质越多模型越乱，手机屏幕上也看不出来。
 - 面数和贴图尺寸放进设置：手机游戏要控制性能，这两个数决定能不能直接放进游戏；写在文字里只是暗示，设置里的才是硬指标。
 - 设定图要平光、无强阴影：阴影会被 3D 工具当成颜色烤进贴图。
@@ -165,19 +165,19 @@ Stylized hand-painted treasure chest, oak wood and dark iron, game-ready, clean 
 
 **随手版**：「我要一个像素小人走路的动画素材」
 
-**升级版**（像素 sprite sheet，英文；尺寸和视角请你确认）：
+**升级版**（像素 sprite sheet，英文）：
 
 ```
-Pixel art sprite sheet of a small adventurer character with a red scarf and a brown backpack, walk cycle, 8 frames in one horizontal row, each frame 32×32 pixels, side view facing right [or top-down? please confirm the camera of your game].
+Pixel art sprite sheet of a small adventurer character with a red scarf and a brown backpack, walk cycle, 8 frames in one horizontal row, each frame 32×32 pixels, side view facing right.
 Limited palette of 12 colors, 1-pixel dark outline, no anti-aliasing, no dithering on the character.
 Transparent background; the character's feet stay on the same baseline and the body stays the same size across all frames; frame 8 loops back smoothly into frame 1.
 ```
 
 另附：生成后在像素软件里逐帧检查和修整，再导入引擎。
 
-**改了什么**：
+**为什么这样写**：
 - 写死了帧数（8 帧）和每帧尺寸（32×32）：这两个数不对，素材就放不进游戏。
-- 视角留给你确认：横版和俯视的走路动画完全不同，取决于你的游戏。
+- 视角我定成横版侧视：这是像素小人走路最常见的情形。横版和俯视的走路动画完全不同，你的游戏是俯视，就把 side view facing right 换成 top-down view。
 - 限定调色板、不要抗锯齿：像素画最怕边缘发糊。
 - 脚踩同一条基线、最后一帧接回第一帧：走路循环才不会抖。
 - 小人的外形（红围巾、棕背包）是补的辨识特征，没有改变「像素小人走路」这件事；你有自己的角色就换成你的。

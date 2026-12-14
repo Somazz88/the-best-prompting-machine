@@ -23,26 +23,26 @@ keywords: [修bug, bug, 报错, 加功能, 重构, refactor, 写测试, 单元�
 
 | 槽 | 写什么（要具体到能判对错） | 用户没给时 |
 |---|---|---|
-| 目标 | 一句话，写用户能观察到的行为：「点保存后，列表在 1 秒内出现新行」，不写「优化保存逻辑」 | 把用户的话改写成可观察行为；改不出来就问 |
+| 目标 | 一句话，写用户能观察到的行为：「点保存后，列表在 1 秒内出现新行」，不写「优化保存逻辑」 | 把用户的话改写成可观察行为；改不出来，请用户补一句他想看到什么 |
 | 背景 | 为什么要做：谁碰到了问题、什么场景。agent 据此判断取舍 | 没有就不写，不编理由 |
 | 先读什么 / 怎么跑起来 | 相关文件或目录路径；启动、跑测试、跑类型检查的命令 | 让 agent 先自己找：读 README、package.json / Makefile / pyproject，找出命令后复述给用户确认 |
 | 约束 | 不改哪些文件、保持哪些接口、不加新依赖、不顺手重构、不改格式化风格 | 默认：只动完成任务必需的文件；不加依赖；不改公开接口 |
 | 做法要求 | bug：先复现再修，修根因。功能：先写会失败的测试。改动小、可分步审 | 按任务类型套 §3 对应模板 |
 | 完成条件 | 具体命令 + 期望输出：「`npm test -- cart` 全绿，新增的 3 个用例在改动前是红的」 | 没有测试就写人工验证步骤；必须能判对错 |
 | 交付物 | 改了哪些文件、每处为什么、怎么验的、没做的事和风险 | 默认要这四项 |
-| bug 信息 | 复现步骤、期望 vs 实际、报错原文、环境（系统、版本、分支） | 必问，见 §2 |
+| bug 信息 | 复现步骤、期望 vs 实际、报错原文、环境（系统、版本、分支） | 让工具先查：agent 能读仓库时，先从日志、测试输出、`git log` 里找，找不到再问；聊天窗口才请用户贴。见 §2 |
 | 范围边界 | 哪些「看起来该一起改」的东西这次不改 | 默认列出发现的问题但不动，放进交付物的「顺便发现」 |
 | 自主程度 | 做到哪停：一路做完并验证，还是先出计划等确认；写清只有哪几种情况才允许停下来问 | 默认：任务小而清楚就直接做完，合理假设写进交付；要动公开接口、数据库结构、超过 ~8 个文件，或没有现成测试可依赖时，先给计划等确认 |
 | 风险动作 | 删数据、改数据库结构、force push、发布、花钱的 API 调用，以及不可逆、别人也看得到的操作 | 默认先停下问，不执行。本地能撤销的操作（改文件、跑测试）不用问 |
 
-## 2. 不能编，缺了就问
+## 2. 缺口：谁来补
 
-- **bug 的复现步骤和报错原文**：没有就问用户贴；不凭「大概是空指针」去猜。例：「登录不了」要问：点了什么、看到什么、控制台或终端有没有红字。
-- **业务规则**：折扣怎么叠、退款算不算销量、「活跃用户」怎么定义。代码里读不出来的，不编。写成【业务规则：待用户确认】并问。
-- **接口约定**：第三方 API 的字段、认证方式、限流。别让 agent 凭记忆写；要它读官方文档或现有调用代码，读不到就问用户。
+- **bug 的复现步骤和报错原文**：让工具先查。agent 能读仓库时，让它先读日志、最近的测试输出和 `git log`，找出报错栈和触发条件；找不到再问用户，并说明找过哪里。聊天窗口读不到，才请用户贴。不凭「大概是空指针」去猜。例：「登录不了」，agent 先翻服务日志和登录相关的测试；找不到再问：点了什么、看到什么、控制台有没有红字。
+- **业务规则**：折扣怎么叠、退款算不算销量、「活跃用户」怎么定义。代码里读不出来的，不编：请用户补，写成【业务规则：待用户确认】。
+- **接口约定**：第三方 API 的字段、认证方式、限流。别让 agent 凭记忆写；要它读官方文档或现有调用代码，读不到，请用户补。
 - **用户没说的需求**：「顺便加个缓存」「顺便换个库」是加戏。想到的好点子放进交付物的建议里，不写进任务。
-- **「能用」的标准**：测不测并发、支持多大数据量、要不要兼容旧版本。没说就问一个，或写明假设。
-- **环境和权限**：生产环境能不能碰、有没有测试库、密钥放哪。没说就默认只动本地和测试环境。
+- **「能用」的标准**：测不测并发、支持多大数据量、要不要兼容旧版本。默认：不专门测并发，按现有数据量，不兼容旧版本；写进交付的假设里，可改。
+- **环境和权限**：生产环境能不能碰、有没有测试库、密钥放哪。默认：只动本地和测试环境，可改。
 - **不要编不存在的东西**：升级版里不写具体函数名、文件名、命令，除非用户给了或你从仓库里读到了。不确定的写成「先找出……」。
 
 ## 3. 模板
@@ -52,12 +52,12 @@ keywords: [修bug, bug, 报错, 加功能, 重构, refactor, 写测试, 单元�
 ```
 目标：<一句话：修好后用户能看到什么>。
 现象：
-- 复现步骤：1) … 2) … 3) …
+- 复现步骤：<用户给了就照写；没给就写「我不确定。先从日志和现有测试里找触发条件，写成一个能复现问题的测试；找不到再问我，并说明找过哪里」>
 - 期望：…
 - 实际：…
-- 报错原文：<原样粘贴，放代码块>
-- 环境：<系统 / 语言版本 / 分支 / 是否只在某个数据下出现>
-先读：<文件或目录>。启动与测试命令：<命令>（不确定就先找出来告诉我）。
+- 报错原文：<用户贴了就原样放代码块；没贴就写「先读日志和最近的测试输出，找出对应的错误栈；找不到再问我，并说明找过哪里」>
+- 环境：<让 agent 从配置、分支和 `git log` 里自己读；聊天窗口才请用户贴系统、语言版本、分支>
+先读：<文件或目录>。启动与测试命令：先从 README、package.json 一类文件里找出来，告诉我你找到的是什么。
 约束：只改和这个 bug 有关的代码；不改公开接口；不加依赖；不顺手重构。
 做法：
 1. 先复现：写一个会失败的测试（或最小脚本），贴出失败输出。
@@ -161,19 +161,19 @@ keywords: [修bug, bug, 报错, 加功能, 重构, refactor, 写测试, 单元�
 ```
 目标：结算页的应付金额，在使用优惠券时始终等于「商品小计 − 优惠」，不再出现优惠券显示已使用但金额没变的情况。
 
-现象（我只知道这些，其余请你查）：
+现象（我只知道这些，其余你自己查）：
 - 用户反馈：优惠券「有时候」没算上。
-- 复现步骤：【请补：什么券、购物车里有什么、先加券还是先改数量】
+- 复现步骤：我不确定。先从日志和现有测试里找触发条件，写成一个能复现问题的测试；找不到再问我，并说明找过哪里。
 - 期望：金额减去优惠。
 - 实际：金额没减。
-- 报错原文：【如果控制台或日志里有，请贴】
-- 环境：【本地 / 测试 / 线上；浏览器；分支】
+- 报错原文：先读日志和最近的测试输出，找出和优惠券、结算有关的报错和错误栈；没有就说没有，并说明你找过哪里。
+- 环境：自己看分支、配置和 `git log` 里最近动过结算和优惠券的提交。只在本地和测试环境复现，不碰线上。
 
 先读：和购物车、结算、优惠券相关的代码和测试。先自己找启动命令和测试命令，告诉我你找到的是什么。
 
 约束：
 - 只改和这个问题有关的代码；不改接口和字段名；不加依赖；不顺手重构。
-- 优惠券的叠加规则（能不能和其他券同用、对哪些商品生效）我没说，不要自己定。代码里读不出来就停下问我。
+- 优惠券的叠加规则（能不能和其他券同用、对哪些商品生效）我没说，不要自己定。代码里读不出来，就先停下，列出缺哪条规则，等我补。
 
 做法：
 1. 先复现：写一个会失败的测试，贴出失败输出。「有时候」说明和某种条件有关，请列出你查到的触发条件。
@@ -189,9 +189,9 @@ keywords: [修bug, bug, 报错, 加功能, 重构, refactor, 写测试, 单元�
 交付：改了哪些文件、根因、怎么验的（命令和输出）、你发现但没动的相关问题。
 ```
 
-**改了什么**：
+**为什么这样写**：
 - 目标改成能观察的行为：agent 才知道什么叫修好，不会只让报错消失。
-- 复现步骤、报错、环境留成【占位】：只有用户知道，编一个会把 agent 带去修错的地方。
+- 复现步骤、报错、环境不向用户要，写成 agent 的第一步：日志、测试输出、`git log` 它自己读得到；找不到再问，并说明找过哪里。让用户凭记忆补，常补错，会把 agent 带去修错的地方。
 - 优惠叠加规则明说「不要自己定」：这是业务规则，代码里看不出，猜错了会上线一个错的价格。
 - 要求先写失败的测试：没有它，无法证明「有时候」真的被修了。
 - 禁止改已有断言、禁止吞异常：这是 agent 最常见的两种「假修好」。
@@ -204,9 +204,9 @@ keywords: [修bug, bug, 报错, 加功能, 重构, refactor, 写测试, 单元�
 **升级版**（写给 Cursor / Codex，英文）：
 
 ```
-Goal: the list page should show the first rows quickly with [TARGET: e.g. under 1s on my data size] — I haven't measured yet, so step 1 is to measure.
+Goal: the list page [PLACEHOLDER: route / page name] should show its first rows within 1 second on a typical data size. That target is my default; change it if the measurements say it's unrealistic. I haven't measured yet, so step 1 is to measure.
 
-Context: [fill in: which page/route, how many rows it typically loads, where it feels slow — initial load, scrolling, or filtering].
+Context: find out yourself how many rows the page typically loads and where the time goes (initial load, scrolling, filtering). Check the seed data, the query code and the logs.
 
 Read first: the route/component for this page, the data-fetching code behind it, and the existing tests for both. Find the dev-server and test commands and tell me what they are.
 
@@ -220,16 +220,18 @@ Method:
 1. Build a repeatable measurement: fixed input size, 5 runs, report the median. Post the baseline numbers. Check the network/DB query count and the render time separately.
 2. Find the single biggest cost before changing anything, and show the evidence (profile output, query log, or timing).
 3. Fix that one thing. Re-run the same measurement and post before/after.
-4. If two fixes are plausible (e.g. pagination vs. caching), prototype both on the same input, compare numbers and code size, then recommend one. Product trade-offs (e.g. does the user need all rows at once?) are mine — ask.
+4. If two fixes are plausible (e.g. pagination vs. caching), prototype both on the same input, compare numbers and code size, then recommend one. Product trade-offs (e.g. does the user need all rows at once?) are mine: list them in the delivery and don't decide them.
 
 Done when: existing tests pass unchanged; before/after numbers are posted; the page output matches a saved snapshot from before the change.
 
 Deliver: files changed, what the bottleneck was, the numbers, and anything you noticed but left alone.
 ```
 
-**改了什么**：
+**为什么这样写**：
 - 把「更快」变成先量：没有基线，谁都无法证明变快了，也可能优化错地方。
-- 目标数字留成占位：「多快算够」是用户的需求，不是技术问题。
+- 目标数字默认 1 秒内出首屏，并写明可改：「多快算够」是品味类的默认，先定一个，实测后再调。
+- 页面名留一个占位：用户只说「这个列表页」，是哪一页只有他知道。
+- 行数、慢在哪一步不向用户要：让 agent 自己从数据和日志里查。
 - 两个方案先各做小样再推荐：能用实验定的不靠猜；产品取舍留给人。
 - 要求输出前后一致：优化最常见的事故是悄悄改了结果。
 - 没有编具体文件名和命令：这些要 agent 从仓库里读出来。

@@ -20,23 +20,23 @@ keywords: [logo, 标志, 商标, 图标, 品牌, VI, 品牌视觉, 海报, 封�
 
 | 槽 | 写什么（要具体到能判对错） | 用户没给时 |
 |---|---|---|
-| 用途和尺寸 | 在哪用、多大：YouTube 缩略图 16:9、手机竖版海报、印刷 A4、社媒方图；印刷还是屏幕 | 必问；先按最常见的尺寸做 |
-| 要传达的一件事 | 看的人 1 秒内要明白的那一句 | 从用户的话里提炼，写进「我假设了」 |
-| 文字原文 | 主标题、副标题、日期、地点、价格、联系方式，一字不改，放引号，写在 prompt 靠前的位置；每段文字各写一次出现几次 | 必问；没有就留【文字】 |
+| 用途和尺寸 | 在哪用、多大：YouTube 缩略图 16:9、手机竖版海报、印刷 A4、社媒方图；印刷还是屏幕 | 默认：按用途最常见的尺寸做（缩略图 16:9、海报竖版 3:4、社媒方图 1:1）；用户说了印刷或具体尺寸就照用户的 |
+| 要传达的一件事 | 看的人 1 秒内要明白的那一句 | 从用户的话里提炼，写进「我替你定了」 |
+| 文字原文 | 主标题、副标题、日期、地点、价格、联系方式，一字不改，放引号，写在 prompt 靠前的位置；每段文字各写一次出现几次 | 用户给的照抄；没给的日期、价格、联系方式这类事实，请用户补，留【文字】，不编 |
 | 信息层级 | 第一眼看什么、第二眼、第三眼；主标题和正文的字号差距 | 主标题 > 主视觉 > 细节，三层以内 |
 | 主视觉 | 一个画面或一个物件，占画面多少 | 一个主体，占 40–60% |
 | 字体气质 | 描述字形而不是点字体名：衬线或无衬线、粗细、宽窄、大小写、字距；中文写黑体、宋体还是书法 | 按品牌调性选一种，最多两种字体 |
-| 配色 | 2–3 个主色（写色值）+ 一个强调色；背景深还是浅 | 给一套具体色板，写进「我假设了」 |
+| 配色 | 2–3 个主色（写色值）+ 一个强调色；背景深还是浅 | 给一套具体色板，写进「我替你定了」 |
 | 版式和留白 | 网格、对齐方式、边距；主体和文字的位置关系 | 左右分栏或上下分区，四周留安全边距 |
-| 品牌约束 | 已有的 logo、品牌色、字体、禁用的颜色 | 问有没有品牌规范 |
+| 品牌约束 | 已有的 logo、品牌色、字体、禁用的颜色 | 已有的 logo、品牌色、字体请用户补；没提就当没有，按行业调性定一套，写进「我替你定了」 |
 | 交付格式 | PNG / JPG / PDF / SVG；要不要透明背景；要不要黑白版 | Logo 默认要矢量和黑白版 |
 
-## 2. 不能编，缺了就问
+## 2. 缺口：谁来补
 
-- **品牌名、标语、所有文字**：一字不改照用户给的；拼写不确定就问。
+- **品牌名、标语、所有文字**：一字不改照用户给的。拼写是用户的事实，请用户核对，不替他改字、不猜字。
 - **日期、时间、地点、价格、联系方式、二维码**：一个都不能编，缺了留【占位】。
 - **品牌规范**：已有 logo、品牌色、指定字体，要用户提供文件或色值。
-- **Logo 的含义**：用户想让 logo 表达什么（行业、价值、一个故事），没说就问；给 2–3 个方向让他挑，不自己定。
+- **Logo 的含义**：用户想让 logo 表达什么（行业、价值、一个故事），默认：按行业最常见的方向定一个（面包店走温暖手作，科技公司走简洁几何，律所走稳重衬线），写进「我替你定了」，附一句「想表达别的可改」；不把选择题留在 prompt 里。
 - **封面上的真人**：用谁的脸，要本人同意和照片；不用名人的脸给自己做封面。
 - **商标冲突**：不仿照现有知名品牌的 logo 和配色；提醒用户正式使用前查商标。
 
@@ -132,12 +132,12 @@ AI 出：主视觉 / logo 概念草图（不带字或只带简单字）。
 
 **随手版**：「帮我设计个 logo，我的面包店叫麦田小屋」
 
-**升级版**（Logo 概念，英文；先出三个方向让你挑）：
+**升级版**（Logo 概念，英文）：
 
 ```
 Logo concept for a small neighborhood bakery named "麦田小屋" (Chinese, 4 characters, spelled exactly: 麦 田 小 屋).
 Type: combination mark — a simple symbol above the name.
-Idea: [what should it say? A. warm and handmade / B. fresh from the field / C. a cozy little house — please pick one; below is direction A].
+Idea: warm and handmade, like a neighborhood bakery that bakes at dawn.
 Symbol: a single wheat stalk whose curve forms the roof line of a tiny house.
 Style: flat vector, warm wheat yellow #E3B04B and dark brown #4A2E1F only, slightly rounded hand-drawn line, clean edges, no gradients, no photographic detail, no 3D effects.
 Must stay recognizable at 16 px; also works in black on white.
@@ -147,8 +147,8 @@ Centered on a plain white background with generous padding. Original design, not
 另附：
 - AI 出的是概念草图。选定方向后，在设计软件里矢量化，中文字用真字体重新排（AI 画的中文笔画常有错），再出黑白版和小图标版。
 
-**改了什么**：
-- 先问 logo 要表达什么，给了三个方向：logo 的含义只有你知道，我没替你定。
+**为什么这样写**：
+- logo 要表达什么你没说，我按面包店最常见的方向定成「温暖手作」，直接写进 prompt；想表达「麦田新鲜」或「小屋温馨」，改 Idea 那一行就行。
 - 一个图形做两件事（麦穗弯成屋顶）：名字里「麦田」和「小屋」都在一个符号里，比画一个麦穗加一个房子更好记。
 - 两个颜色、扁平、不要渐变：logo 要印在纸袋、贴纸、招牌上，复杂效果都会糊。
 - 要求 16px 认得出、能出黑白版：这是 logo 的及格线。
@@ -163,17 +163,17 @@ Centered on a plain white background with generous padding. Original design, not
 ```
 YouTube thumbnail, 16:9, readable at phone size.
 Three elements only:
-1. [your own photo — please provide one] with a surprised, wide-eyed expression, on the left half, cut out with a thin white outline.
+1. [YOUR PHOTO] with a surprised, wide-eyed expression, on the left half, cut out with a thin white outline.
 2. A glass jar stuffed with banknotes, on the right, slightly tilted toward the face.
-3. Big text: "[2–5 words that add something the title doesn't say, e.g. "只用 3 招" — please confirm the exact words]", top right, heavy rounded sans-serif, bright yellow with a thick black outline.
+3. Big text: "就这样存", top right, heavy rounded sans-serif, bright yellow with a thick black outline.
 Background: solid deep green, a soft light behind the head so the face pops.
 Nothing important in the bottom-right corner (the video length badge covers it). No other text, no fake logos.
 ```
 
-**改了什么**：
+**为什么这样写**：
 - 封面三样东西：你的脸、一个存钱罐、一句大字。缩略图在手机上只有指甲盖大，多一样就看不清。
-- 大字不重复标题，只补标题没说的：标题说「存了一万」，封面再写一遍就浪费了这块地方。具体用哪几个字由你定。
-- 用你自己的照片：频道封面用真人脸，观众认得出是你；需要你本人的照片。
+- 大字不重复标题，只补标题没说的：标题说「存了一万」，封面再写一遍就浪费了这块地方。你没给大字，我先定了「就这样存」：不编数字和方法；视频里有更抓人的词，换掉引号里的字就行。
+- 用你自己的照片：频道封面用真人脸，观众认得出是你。照片只有你有，所以留了 [YOUR PHOTO] 这个占位，请附一张正脸、表情夸张的。
 - 右下角留空：视频时长的标签会盖在那里。
 
 ## 8. 怎么验

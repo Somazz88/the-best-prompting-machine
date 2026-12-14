@@ -13,18 +13,17 @@ Build a simple app that reminds me to drink water. I am new to coding, so explai
 words and keep it small.
 ...
 Core flow:
-1. I open the app and set up once: my reminder times (e.g. every [N] minutes between [start time]
-   and [end time]) and, if I want one, my daily goal. [PLEASE FILL: I decide the goal and the
-   interval. Do not pick a health number for me.]
+1. I open the app and set up once: my reminder times (default: every 60 minutes from 9:00 to 21:00,
+   changeable in settings) and, only if I set one, a daily goal. Never suggest a health number.
 2. At each reminder time, I get a reminder.
 3. I tap "I drank water". The app adds it to today's count.
 4. The home screen shows today's progress.
 ...
 v1 does NOT: accounts or login, streaks, charts, sharing, syncing across devices, any health advice.
 
-Reminders: [PLEASE CHOOSE: A. the reminder must appear even when the app is closed, or B. it's fine
-if it only works while the app is open in a tab.] Tell me honestly which one the chosen approach can
-do. Do not pretend it works if it can't.
+Reminders: for v1 it is fine if they only work while the app is open in a browser tab. Say so plainly
+in the app, and tell me what it would take to get reminders when the app is closed. Do not pretend it
+works if it can't.
 ...
 Done when: I can set it up in under a minute, get a test reminder, tap "I drank water" and see my
 count go up, and the count is still there after I refresh the page.
@@ -33,7 +32,7 @@ Build phase 1 only: the two pages working with sample data. Then stop and tell m
 click to check it.
 ```
 
-It also tells you what it changed and why, what it assumed, up to three questions with options, and how to check the result. Full output: [evals/outputs/24.md](evals/outputs/24.md).
+It also lists what it decided for you (each one changeable, with the reason), any facts only you can supply, and how to check the result. Full output: [evals/outputs/24.md](evals/outputs/24.md).
 
 ## How it differs from "improve my prompt"
 

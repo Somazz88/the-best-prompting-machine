@@ -28,17 +28,17 @@ keywords: [分镜, 分镜头, 分镜表, 分镜脚本, 故事板, 拍摄脚本, 
 | 摄影 | 每镜：景别、机位（高度、角度、在主体哪边）、运镜起点到终点、光（光源和落点）、时长。每镜有一个用途（交代、动作、情绪、节奏）；相邻镜头的关系：同方向运动接、形状匹配接 | 景别交替，不连着三镜同一景别；不用另一个角度重复同一拍 |
 | 剪辑 | ① 节奏：每镜几秒，哪里快切、哪里停下来让人看 ② 转场写在哪两镜之间（硬切、匹配剪、甩镜、J-cut）③ 卡点：音效和重拍落在哪个字、哪个动作 ④ 收尾：最后一帧是什么，停几秒 | 开头 2 秒内必须有画面信息；收尾停 1–2 秒 |
 | 声音设计 | 环境声、拟音、音乐各一层，各自对到哪一镜；转折处人声空一拍，音乐压低，不必全静 | 至少一处环境声、一处拟音 |
-| 美术与连贯性 | ① 色板、材质、字体一张表 ② 设定表：每个反复出现的角色、产品、场景一张参照图 + 一句固定描述，每镜都用同一句 ③ 逐镜检查同一个东西长得一样不一样 | 色板 3–5 色写进「我假设了」 |
+| 美术与连贯性 | ① 色板、材质、字体一张表 ② 设定表：每个反复出现的角色、产品、场景一张参照图 + 一句固定描述，每镜都用同一句 ③ 逐镜检查同一个东西长得一样不一样 | 色板 3–5 色写进「我替你定了」 |
 | 制片 | 每镜「怎么做」：AI 生成 / 实拍 / 素材库 / 代码动画 / 剪辑合成；粗估成本（生成次数或点数）；总时长对得上目标 ±10% | 能用剪辑和代码做的不用 AI 生成，省钱也更稳。镜头按「同场景、同光、同参照图」分组连着做，表里留一列状态（待做 / 已出 / 通过），像实拍的镜头表那样按 setup 排 |
 
-## 2. 不能编，缺了就问
+## 2. 缺口：谁来补
 
-- **片子要卖或要说的那件事**：产品是什么、卖点是什么（只能用用户给的）、要观众看完做什么。
-- **台词、旁白、口播**：短剧和广告的灵魂。用户自己的东西（广告语、品牌口号、真人原话）没给，就留【台词】问他要；只是还没想，就写一版贴着原话的草稿，标明是草稿。用户给的部分一字不改。
-- **梗和反转**：搞笑片、爽剧没给梗，就挑一个最贴着原话的写进分镜，另 1–2 个放进「要你定」。角色长相、场景这类没说的，也直接定下来写进设定表，不留空格。
-- **真人、真品牌、真产品外观**：需要用户的参考图。不点名不确定的 IP。
-- **时长和平台**：直接决定镜头数。没说就问；先按 30 秒竖屏排一版。
-- **预算和素材授权**：要用实拍素材、名人、音乐，要先确认有没有授权；没有就改成 AI 生成或代码动画。
+- **片子要卖或要说的那件事**：产品是什么、卖点是什么（只能用用户给的）、要观众看完做什么。没给就请用户补，不编；只有「做个宣传片」没有产品时，写成不带具体卖点的版本。
+- **台词、旁白、口播**：短剧和广告的灵魂。用户自己的东西（广告语、品牌口号、真人原话）没给，就留【台词】请用户补；只是还没想，就写一版贴着原话的草稿，标明是草稿。用户给的部分一字不改。
+- **梗和反转**：搞笑片、爽剧没给梗，就挑一个最贴着原话的写进分镜，另 1–2 个放进「我替你定了」当备选。角色长相、场景这类没说的，也直接定下来写进设定表，不留空格。
+- **真人、真品牌、真产品外观**：需要用户的参考图，请用户补；没有就只写外形，不编品牌细节。不点名不确定的 IP。
+- **时长和平台**：直接决定镜头数。默认：竖屏 9:16、30 秒；用户说了平台就照平台的惯例改（广告 15–30 秒，预告片 30–60 秒，横屏平台用 16:9）。
+- **预算和素材授权**：授权只有用户知道。默认：没说就当没有授权，不用名人、现成音乐和别人的素材，改成 AI 生成或代码动画；用户说有，再换实拍或素材库。
 
 ## 3. 模板
 
@@ -138,38 +138,39 @@ keywords: [分镜, 分镜头, 分镜表, 分镜脚本, 故事板, 拍摄脚本, 
 
 **随手版**：「帮我做一个咖啡店开业的宣传短片」
 
-**升级版**（整片设计单 + 分镜主表，中文；每镜生成时再按 01-video 写英文 prompt）：
+**升级版**（整片设计单 + 5 列分镜表，中文；每镜生成时再按 01-video 写英文 prompt）：
 
 ```
-片型：开业宣传短片｜平台：Instagram / 小红书｜时长：20 秒｜比例：9:16
+片型：开业宣传短片｜平台：小红书、Instagram Reels｜时长：20 秒｜比例：9:16
 一句话主线：观众以为这只是街角又一家咖啡店，其实它在等你推门进来。
-观众看完记住的一句：【店名】，【开业日期】开门。（店名、日期、地址、优惠请提供，我不编）
+观众看完记住的一句：【店名】，【开业日期】开门。
 画风锁：温暖的写实电影感，清晨，低饱和暖色；色板：奶咖 #C8A27A、深木色 #4A3426、米白 #F4EDE4
-视觉母题：门上挂的「OPEN」木牌——第 1 镜是背面（CLOSED），第 6 镜翻到正面
-设定表：
-  - 店面：【请提供门面照片】，木框玻璃门，门上一块手写木牌（每镜同一句描述）
+视觉母题：门上挂的「OPEN」木牌，第 1 镜是背面（CLOSED），第 6 镜翻到正面
+设定表（每镜同一句描述，一字不改）：
+  - 店面：街角小店，木框玻璃门，门上挂一块手写的木牌
   - 咖啡杯：白色陶瓷杯，无 logo
   - 咖啡师：只拍手和围裙，不拍脸
 
-| 镜 | 秒 | 旁白/字幕 | 画面 | 景别·机位·运镜 | 转场 | 声音 | 怎么做·成本 |
-|---|---|---|---|---|---|---|---|
-| 1 | 0–2 | 字幕：【开业日期】 | 清晨，店门紧闭，木牌是 CLOSED 那一面，晨光斜照在门上 | 中景·平视·静止 | 硬切 | 街道清晨环境声 | 首帧生图 + 图生视频 · 2 次 |
-| 2 | 2–5 | — | 咖啡豆倒进磨豆机，豆子弹起 | 特写·俯拍·静止 | 匹配剪（圆形豆仓接圆形杯口） | 磨豆声 | 图生视频 · 2 次 |
-| 3 | 5–9 | — | 奶泡缓缓倒进白色杯子，拉出一片叶子 | 大特写·俯拍·极缓推近 | 硬切 | 倒奶的细声 | 图生视频 · 3 次（最难，预留重试） |
-| 4 | 9–13 | — | 阳光照进空座位，桌上一杯拿铁冒着热气 | 中景·平视·缓慢横移 | 硬切 | 音乐进入，轻吉他 | 图生视频 · 2 次 |
-| 5 | 13–17 | 字幕：【开业优惠】 | 咖啡师的手把杯子推向镜头 | 近景·平视·静止 | 硬切，卡音乐重拍 | 杯底碰桌「咔」 | 图生视频 · 2 次 |
-| 6 | 17–20 | 字幕：【店名】【地址】 | 木牌被一只手翻到 OPEN 那一面，门轻轻打开一条缝 | 中景·平视·静止，停 1.5 秒 | 结束 | 门铃「叮」，音乐收 | 首帧生图 + 图生视频 · 2 次；字幕后期加 |
+| 镜 | 秒 | 画面 | 景别·运镜 | 声音·台词 |
+|---|---|---|---|---|
+| 1 | 0–2 | 清晨，店门紧闭，木牌是 CLOSED 那一面，晨光斜照在门上 | 中景·静止 | 街道清晨环境声；字幕：【开业日期】 |
+| 2 | 2–5 | 咖啡豆倒进磨豆机，圆形豆仓里豆子弹起 | 特写·静止 | 磨豆声 |
+| 3 | 5–9 | 奶泡缓缓倒进白色杯子（圆形杯口接上一镜的圆形豆仓），拉出一片叶子 | 大特写·俯拍·极缓推近 | 倒奶的细声 |
+| 4 | 9–13 | 阳光照进空座位，桌上一杯拿铁冒着热气 | 中景·缓慢横移 | 轻吉他进入 |
+| 5 | 13–17 | 咖啡师的手把杯子推向镜头 | 近景·静止 | 杯底碰桌「咔」，卡音乐重拍 |
+| 6 | 17–20 | 木牌被一只手翻到 OPEN 那一面，门轻轻打开一条缝；停 1.5 秒 | 中景·静止 | 门铃「叮」，音乐收；字幕：【店名】 |
 
-总时长 20 秒；预计生成 13 次左右。
-制作顺序：先出店面和杯子两张参照图 → 6 镜首帧拼成 animatic 配临时音乐给你看节奏 → 你点头再逐镜生成 → 剪辑加字幕和音乐。
-完成条件：第 1 镜和第 6 镜同构图，只差木牌翻面；全片所有文字都来自你提供的信息。
+总时长 20 秒。第 3 镜拉花最难，生成时多留几次重试。
+制作顺序：先出店面和杯子两张参照图 → 6 镜首帧拼成 animatic 配临时音乐看节奏 → 再逐镜生成 → 剪辑时加字幕和音乐。
+完成条件：第 1 镜和第 6 镜同构图，只差木牌翻面；字幕里只有店名和开业日期两样文字。
 ```
 
-**改了什么**：
-- 店名、日期、地址、优惠都留了【占位】：这些只有你知道，我不编。
+**为什么这样写**：
+- 店名、开业日期留了【占位】：这两样只有你知道，我不编。地址和优惠你没提，我没加。
+- 门面、杯子、咖啡师、色板你没说，我直接定了，写进设定表，每镜用同一句。
 - 用一块「OPEN」木牌做首尾呼应：开头关着、结尾翻开，20 秒的片有了一个完整的动作，比剪一堆咖啡镜头更像「开业」。
-- 每一镜写了景别和转场，第 2 镜到第 3 镜用圆形接圆形的匹配剪。
-- 第 3 镜（拉花）标了「最难、预留重试」：这是制片的判断，提前知道钱花在哪。
+- 分镜表用 5 列轻量版：你没说要自己拍或交给团队，先给一眼能读完的；要做成片再展开成制作版（加机位、转场、成本、状态）。
+- 第 2 镜到第 3 镜用圆形接圆形的匹配剪；第 3 镜（拉花）最难，提前标出来。
 - 字幕全部后期加：AI 画的字会错。
 - 先做 animatic 再花钱生成：节奏不对，在草图阶段改最便宜。
 
@@ -180,34 +181,35 @@ keywords: [分镜, 分镜头, 分镜表, 分镜脚本, 故事板, 拍摄脚本, 
 **升级版**（English beat sheet + shot list for an AI-generated trailer）：
 
 ```
-Format: game trailer, 30 s, 16:9, for YouTube and Steam.
-Logline: [Ask the user: what is the core twist or mechanic? e.g. "the lighthouse keeps the sea monsters asleep" / "you are the last keeper and the light is failing"]
-Style lock: [use the game's own key art and in-game screenshots as references — please provide 3–5]. Palette from the game.
-Motif: the lighthouse beam — first shot it sweeps calmly, last shot it flickers out (or lights up, depending on the twist).
+Format: mood trailer for an indie game, 30 s, 16:9, for YouTube and Steam. All shots are generated (image-to-video); the title card is added in the edit.
+Logline: A lone keeper tends a failing lighthouse, and its beam is the only thing keeping something in the sea asleep.
+Style lock: moody painterly look, heavy fog, deep teal and slate with one warm amber light (the beam and the keeper's lantern). Folk-horror mood, no gore.
+Keeper (this exact sentence in every shot): an old man with a grey beard, a yellow oilskin coat and a brass lantern in his left hand.
+Motif: the lighthouse beam. In the first shot it sweeps calmly; in the last shot it flickers and almost dies.
 
 Beats: hook (0–3 s) → the routine (3–10 s) → something is wrong (10–18 s) → escalation, fastest cuts (18–26 s) → title card + release date (26–30 s).
-Draft below assumes the first logline option ("something lives in the sea"). Shots 1, 4 and 5 change if you pick another twist; the rest stays.
 
-| # | Time | Picture | Shot | Transition | Sound | How |
-|---|---|---|---|---|---|---|
-| 1 | 0–3 | The beam sweeps across a black sea; one shape in the water blinks back | Extreme wide, static | Hard cut | Low drone, a single foghorn | Gameplay capture or image-to-video from key art |
-| 2 | 3–6 | Keeper's hands wind the lamp mechanism | Close-up, static | Hard cut on the click | Ratchet clicks | Gameplay capture |
-| 3 | 6–10 | The keeper walks the spiral stairs with an oil lamp | Low angle, slow tilt up | Match cut: spiral stairs → whirlpool | Footsteps on iron, wind | Gameplay capture |
-| 4 | 10–14 | A whirlpool opens under the beam where the shape was | Wide, slow push-in | Hard cut | Music drops out, water rumble | Image-to-video from in-game screenshot |
-| 5 | 14–18 | The lamp flickers; the keeper turns toward the window | Medium, static | Hard cut | One heartbeat-like thud | Gameplay capture |
-| 6 | 18–22 | Three quick gameplay moments of the core mechanic [user to pick] | Varies, 1.3 s each | Hard cuts on the beat | Percussion builds | Gameplay capture |
-| 7 | 22–26 | The beam swings straight at the camera | Close-up on the lens, static | Flash to black | Music peaks | Gameplay capture or image-to-video |
-| 8 | 26–30 | Title card over the dark lighthouse | Static | — | Music hits and stops | Edit: real logo file, release date [user to provide] |
+| # | Time | Picture | Shot · move | Sound |
+|---|---|---|---|---|
+| 1 | 0–3 | The beam sweeps across a black sea; one shape in the water blinks back | Extreme wide, static | Low drone, a single foghorn |
+| 2 | 3–6 | The keeper's hands wind the lamp mechanism | Close-up, static | Ratchet clicks |
+| 3 | 6–10 | The keeper walks the spiral stairs with his lantern (match cut: spiral stairs to whirlpool in shot 4) | Low angle, slow tilt up | Footsteps on iron, wind |
+| 4 | 10–14 | A whirlpool opens under the beam where the shape was | Wide, slow push-in | Music drops out, water rumble |
+| 5 | 14–18 | The lamp flickers; the keeper turns toward the window | Medium, static | One heartbeat-like thud |
+| 6 | 18–22 | Three quick moments, 1.3 s each: the keeper oils the gears, swaps a cracked lens, bolts the storm shutters | Close-ups, hard cuts on the beat | Percussion builds |
+| 7 | 22–26 | The beam swings straight at the camera | Close-up on the lens, static; flash to black | Music peaks |
+| 8 | 26–30 | Title card over the dark lighthouse: [GAME TITLE] and [RELEASE DATE] | Static | Music hits and stops |
 
-Production order: confirm logline → animatic with stills at the exact timings → only then generate or capture footage.
-Done when: every shot is either real gameplay or generated from the game's own references; the title card uses the real logo; total runtime 30 s ± 3 s.
+Production order: lock the logline → animatic with stills at the exact timings → only then generate the shots → add the title card text in the edit (no AI-rendered text).
+Done when: the keeper looks the same in every shot; the only text on screen is the title and the date; total runtime 30 s ± 3 s.
 ```
 
-**改了什么**：
-- 核心反转留给用户定：预告片卖的是这个钩子，我给了两个方向让你挑，没有替你决定游戏讲什么。
-- 画风锁在游戏自己的美术上：预告片画面要跟玩家买到的游戏一致，否则就是误导。
+**为什么这样写**：
+- 核心设定你没说，我定了一个：灯塔的光压着海里的东西。预告片卖的是这个钩子，想换（比如光正在熄灭），改 logline 和第 4、5 镜就行。
+- 画风你没给，我定成雾、青灰加一点琥珀光，守塔人的外形写成一句话，每镜原样复用。
+- 没有实机画面可用，全部镜头按生成来排；有实机画面时，把第 2、3、6 镜换成实机。
 - 节拍表按预告片惯例排：越往后切得越快，最后一下音乐重拍接标题。
-- 标题卡用真 logo 文件、真发售日期：都是只有你有的东西。
+- 游戏名和发售日期只有你知道，留了两个【占位】；标题卡在剪辑里加，AI 画的字会错。
 
 ## 8. 怎么验
 

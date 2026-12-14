@@ -23,37 +23,37 @@ keywords: [做个App, 做个网站, 做个小工具, 小程序, 网页, 网站, 
 
 | 槽 | 写什么（要具体到能判对错） | 用户没给时 |
 |---|---|---|
-| 给谁用 | 一类具体的人和场景：「自己，每天晚上睡前记账」「我的瑜伽班学员，用手机」 | 必问。至少问清是自己用还是别人用 |
-| 解决什么问题 | 一句话：现在怎么做、哪里不方便 | 从用户那句话里提炼；提炼不出来就问 |
-| 核心流程 | 3–5 步，从打开到完成一件事：「打开 → 点加号 → 输金额和分类 → 保存 → 首页看到本月总额」 | 按这类产品最常见的一条主线写，并写进「我假设了」 |
+| 给谁用 | 一类具体的人和场景：「自己，每天晚上睡前记账」「我的瑜伽班学员，用手机」 | 用户说了就照写；没说，默认：只有用户自己用，主要在手机上，并写明可改。猜错会让登录和隐私都不同，所以补一句：每条记录留一个「所属人」字段，以后加人不用重做 |
+| 解决什么问题 | 一句话：现在怎么做、哪里不方便 | 从用户那句话里提炼；提炼不出来，默认写这类产品最常见的痛点，并写明可改 |
+| 核心流程 | 3–5 步，从打开到完成一件事：「打开 → 点加号 → 输金额和分类 → 保存 → 首页看到本月总额」 | 按这类产品最常见的一条主线写，并写进「我替你定了」 |
 | 页面清单 | 每页一行：名称 + 这页只做什么。第一版 ≤5 页 | 按核心流程倒推出必需的页 |
 | 数据 | 要存什么，每项的字段和类型：「一笔账：金额（数字）、分类（选一个）、日期、备注（可空）」 | 按核心流程倒推；字段名用户没给就用最直白的 |
 | 第一版做 / 不做 | 两张清单。「不做」同样重要：多币种、分享、统计图、导出…… | 默认只做核心流程；其余全进「不做」，等第一版看过再加 |
 | 账号登录 | 要不要；要的话用什么方式 | 默认不要登录（自己用 / 先做原型）。别人要各自看到各自的数据才要 |
 | 数据存哪、联不联网 | 只存在这台设备，还是多设备同步，还是多人共享 | 默认存在浏览器本机；要同步或多人，再加后端。写明理由 |
 | 平台 | 网页 / 手机浏览器 / 要不要像 App 一样装到桌面 | 默认网页，手机优先 |
-| 视觉方向 | 一两个参照 + 一个主色 + 字体气质（不是「简洁好看」）。细节转 `12-ui-ux` | 给一个克制的默认：浅色、一个主色，字体气质和主色让用户一句话定；不写「现代简洁」，AI 会交出千篇一律的模板脸（白底紫渐变那种） |
+| 视觉方向 | 一两个参照 + 一个主色 + 字体气质（不是「简洁好看」）。细节转 `12-ui-ux` | 给一个克制的默认：浅色、一个主色（先用深青绿）、无衬线字体，并写明可改；用户已有品牌色，请用户补，不编「品牌色」；不写「现代简洁」，AI 会交出千篇一律的模板脸（白底紫渐变那种） |
 | 完成条件 | 一个新用户能做到什么：「1 分钟内记下第一笔账，并在首页看到本月总额」 | 必须写；从核心流程直接改写 |
 | 分阶段 | 先做什么、看过再加什么 | 默认三步：①能点通的骨架（假数据）②真的存取数据 ③再加功能 |
 | 出错时怎么办 | 某一步坏了，是接着让它修，还是退回上一个能用的版本 | 默认：同一个问题连续两次没修好就停，让它先找原因、列出已试过的做法；仍不行就退回上一个能用的版本，再换个说法 |
 
-## 2. 不能编，缺了就问
+## 2. 缺口：谁来补
 
-- **给谁用、为什么要用**：只有用户知道。「做个记账 App」是给自己、给家人、还是做来卖？不同答案，登录、隐私、界面都不同。
-- **业务规则**：怎么分类、预约能不能取消、超时多久释放座位、折扣怎么算。不编；写成【规则：待你定】并问。
+- **给谁用、为什么要用**：用户没说，默认「只有他自己用」，写明可改，并让数据结构留好以后加人的口子。「做个记账 App」是给自己、给家人、还是做来卖？不同答案，登录、隐私、界面都不同，所以这条一定要写成「默认……，可改」，不能悄悄定死。
+- **业务规则**：怎么分类、预约能不能取消、超时多久释放座位、折扣怎么算。不编；请用户补，写成【规则：待你补】。第一版不依赖它的，先放进「不做」，不挡住开工。
 - **价格和付款**：不编价格、套餐名、币种、税。要收钱，用现成的支付服务，让用户自己去开账号；不写「假装收款」的代码当成真的。
-- **真实品牌、logo、他人 IP**：不编品牌名、不抄现有产品的名字和图标。没给名字就用「【暂定名】」。
+- **真实品牌、logo、他人 IP**：不编品牌名、不抄现有产品的名字和图标。没给名字，默认用描述性的暂定名（如「我的记账本」），不冒用现有品牌；用户有真实品牌名，请用户补。
 - **真实用户数据**：不编用户的姓名、邮箱、订单当作真实数据。界面里的示例数据要明显是示例（例如「示例：午餐 32.00」），并且只存在假数据里。
 - **法律与合规文案**：隐私政策、用户协议、医疗 / 金融 / 儿童相关的声明，不编，留【待律师或你确认】。
 - **密钥和账号**：API key、数据库密码、支付密钥只有用户有。不让用户把密钥发进聊天，不写进前端代码。
-- **规模和预期用户数**：影响架构。没说就按「几个到几十个用户」做，并写明。
+- **规模和预期用户数**：影响架构。默认：几个到几十个用户，并写明可改。
 
 ## 3. 模板
 
 **A. 一页产品说明（给 Lovable、Bolt、v0、Replit 等「说一段话就生成」的工具）**
 
 ```
-做一个【暂定名】：<一句话说明它是什么>。
+做一个叫「<描述性的暂定名>」的应用：<一句话说明它是什么>。
 
 给谁用：<具体的人 + 使用场景 + 设备>。
 解决的问题：<现在怎么做，哪里不方便>。
@@ -80,7 +80,7 @@ keywords: [做个App, 做个网站, 做个小工具, 小程序, 网页, 网站, 
 完成条件：<一个新用户能在多久内做到什么>。
 
 先做第一阶段：能点通的版本，数据先用假数据。做完停下，让我看过再继续。
-开工前，如果有会让结果完全不同的问题，先问我，不超过 3 个。
+开工前不用问我。你做的假设写在第一阶段的交付里，我看了再改。
 ```
 
 **B. 给编程 agent（Claude Code、Cursor 等，能读写文件、跑命令）**
@@ -138,14 +138,14 @@ keywords: [做个App, 做个网站, 做个小工具, 小程序, 网页, 网站, 
 | 改一处，别处坏了 | 之后改动用「这一处改成…，其余保持不变」的写法，一次只改一件事（转 `10-coding`）；每个能用的阶段存一个版本，坏了能退回去 |
 | 出错后一遍遍说「再修一下」，越修越乱 | 贴症状、位置、期望和实际、控制台原文，补一句「以前是好的」；问它「为什么会出这个错」。两次没好就退回上一个能用的版本，换个说法重来 |
 | 上线前没查谁能读写数据，也没查密钥 | 「上线前列出每张表谁能读、谁能写；任何人都能读写的要告诉我。密钥只在服务端或工具的密钥管理里。自动扫描只能当参考，涉及个人信息的，请人再审一遍」 |
-| 新手不懂技术，被问一堆选择题 | 给默认并说理由（见 §3C），只在会让结果完全不同的事上问，≤3 个 |
+| 新手不懂技术，被问一堆选择题 | 给默认并说理由（见 §3C）；只有价格、品牌名、业务规则这类只有他知道的事实，才请他补，≤3 个 |
 | 把别人的产品当模板整个抄 | 参照只借「流程和气质」，名字、图标、文案、配色自己的 |
 
 ## 6. 工具差异
 
 > 能力会变，以官方文档为准。下面是写法上的差异，不是参数表。
 
-- **Lovable、Bolt、v0、Replit Agent 这类「对话生成整个应用」的工具**：目前多数希望你先说清产品、受众、核心动作，再一块一块加；官方建议里常见「先规划、按组件逐个做、用真实内容、说清要改什么和不要动什么」。第一条 prompt 像一份简报，后面的每条是一个小改动。可以在最后写「开始前先问我几个问题」，让它把缺口问出来。
+- **Lovable、Bolt、v0、Replit Agent 这类「对话生成整个应用」的工具**：目前多数希望你先说清产品、受众、核心动作，再一块一块加；官方建议里常见「先规划、按组件逐个做、用真实内容、说清要改什么和不要动什么」。第一条 prompt 像一份简报，后面的每条是一个小改动。可以在最后写「开始前先把你的假设列出来」，让它把缺口摆出来。
 - **Lovable**：官方文档有「计划模式」，适合先讨论要做什么、出错时先查根因，不改代码；一次只改一件事；用版本历史当退路；把选定的设计关键词存进项目说明，后面的页面风格才一致。有登录和数据库时，官方强调上线前要自己查每张表的访问规则和密钥放在哪，自动检查不能代替人审。
 - **Replit Agent**：官方建议先把功能和流程列出来、分阶段一次做一段，每段成功后存检查点（Checkpoint），不对就回滚；不相关的新任务另开对话；报错时把原文、出错的文件和试过的做法一起给它；用正面写法，不写一串「别……」。
 - **v0**：官方文章把好 prompt 拆成三块：产品具体包含哪些组件和数据（surface）、谁在什么场合用（context of use）、风格设备布局等约束。「手机上能用」常得到缩小的电脑版，要明说手机优先。颜色间距这类小视觉改动，通常用它的设计模式点选，比重新写 prompt 省。
@@ -162,10 +162,10 @@ keywords: [做个App, 做个网站, 做个小工具, 小程序, 网页, 网站, 
 **升级版**（写给 Lovable / Bolt 这类对话生成工具，中文）：
 
 ```
-做一个【暂定名】记账网页应用：让我每天花十几秒记下一笔开销，月底看到花在哪。
+做一个叫「我的记账本」的记账网页应用：让我每天花十几秒记下一笔开销，月底看到花在哪。
 
-给谁用：【请确认：只有我自己用？如果还有家人或别人要用，回我，登录和隐私的做法会不同】。先按只有我自己做，主要在手机上用，每天晚上或花钱后顺手记。
-解决的问题：【请确认：你现在怎么记、哪里不方便？例如「靠记忆，月底对不上」】。
+给谁用：只有我自己，主要在手机上用，每天晚上或花钱后顺手记。这是默认，可改。每条账留一个「记账人」字段（现在都是我），以后要让别人用时不用重做数据。
+解决的问题：钱花出去就忘了，想随手记下，月底能看到花在哪。
 
 核心流程：
 1. 打开首页，看到本月总支出和最近几笔。
@@ -179,26 +179,29 @@ keywords: [做个App, 做个网站, 做个小工具, 小程序, 网页, 网站, 
 - 本月明细：按日期倒序的完整列表，可删除一条。
 
 数据（一笔账）：金额（数字，两位小数）、分类（单选）、日期、备注（可空）。
-分类：【请你定：我用这组默认的「餐饮、交通、购物、住房、其他」，可以改】。
+分类：餐饮、交通、购物、住房、其他（默认，可改）。
 
 第一版做：以上三页；列表为空时显示一句引导和一个「记第一笔」按钮；手机优先。
 第一版不做：登录、多币种、预算、统计图、导出、多设备同步、分享。
 
 账号：不需要。数据先存在这台设备的浏览器里（理由：不用服务器，最快能用；换设备数据不会跟过去，这一点我接受）。
-视觉：浅色背景，一个主色（【请你定颜色，或回「你来选」】）只用在「+」按钮和保存按钮上；金额用大号数字，其他文字小一档；文案用中文。放 8 条看得出是示例的假数据。
+视觉：浅色背景，一个主色（深青绿，可改）只用在「+」按钮和保存按钮上；金额用大号数字，其他文字小一档；文案用中文。放 8 条看得出是示例的假数据。
 
 完成条件：一个新用户打开后，1 分钟内能记下第一笔账，并在首页看到本月总额；刷新页面后数据还在。
 
 先做第一阶段：三页能点通，用假数据。做完停下，我看过再让你接真正的保存。
-开工前如果有会让结果完全不同的问题，先问我，不超过 3 个。
+开工前不用问我。你做的假设写在第一阶段的交付里，我看了再改。
 ```
 
-**改了什么**：
-- 补了「给谁用」，先按「只有我自己」做并留确认格：这是最常见的情况，它决定了不做登录；但只有用户知道对不对，所以要用户确认，不是我拍板。
+**为什么这样写**：
+- 补了「给谁用」，按「只有我自己」写成默认并标明可改：这是最常见的情况，它决定了不做登录；猜错会影响登录和隐私，所以另补一句，数据里留「记账人」字段，以后加人不用重做。
+- 「解决的问题」只从「记账」两个字提炼，没编用户现在的记法。
 - 核心流程写成 4 步：AI 照流程生成页面，不会做出一堆你没要的页。
 - 写了「第一版不做」清单：防止 AI 自作主张加预算、图表、登录。
 - 数据存本机并写明代价：新手不用在「后端还是前端」之间选，但知道换设备会丢。
-- 主色只用在两个按钮：这是让界面不像模板的一个具体办法；颜色没给就留占位让用户定。
+- 主色只用在两个按钮：这是让界面不像模板的一个具体办法；颜色没给，默认深青绿，可改。分类同样直接定好。
+- 名字用描述性的「我的记账本」，不留占位：自己用的工具，名字只是工作名。
+- 去掉「开工前先问我」：缺口都已经定了默认，不让用户先答题。
 - 完成条件是一个新用户 1 分钟能做到的事：用户自己能打开试，不用懂代码。
 - 分阶段并让它做完停下：先看能点通的，再接数据，出问题好定位。
 
@@ -211,7 +214,7 @@ keywords: [做个App, 做个网站, 做个小工具, 小程序, 网页, 网站, 
 ```
 Build a small web app where my yoga students can reserve a spot in a class, and I can see who's coming.
 
-Users: (1) students on their phones, (2) me, the teacher, on a laptop. About [HOW MANY STUDENTS?] students.
+Users: (1) students on their phones, (2) me, the teacher, on a laptop. Expect a few dozen students at most.
 Problem: sign-ups currently happen over messages and I lose track of who is in which class.
 
 Core flow (student):
@@ -225,28 +228,29 @@ Pages: class list, sign-up form, confirmation, teacher dashboard (login required
 Data:
 - Class: title, start time, capacity (number), location text.
 - Booking: class, student name, student email, created time.
-Rules I have NOT decided — ask me before building: [class capacity default? can students cancel? what happens when a class is full — waitlist or just "full"? time zone?]. Do not invent these.
+Rules I have not decided: cancellation policy and waitlist. Do not invent them. Capacity is a per-class field the teacher types in; there is no default capacity. Store times in UTC and show them in the viewer's browser time zone.
 
 v1 does: the pages above; a full class shows "Full" and can't be booked; the teacher can add and edit classes.
-v1 does NOT: payments, reminders by email, student accounts, waitlist, recurring classes.
+v1 does NOT: payments, reminders by email, student accounts, student cancellation, waitlist, recurring classes. The teacher can delete a booking from the dashboard.
 
-Auth/data: only the teacher has an account. Student emails are personal data: only the teacher can read bookings; never expose them on public pages or in client-visible API responses. Store data in [a hosted database you recommend, with one line of reasoning].
+Auth/data: only the teacher has an account. Student emails are personal data: only the teacher can read bookings; never expose them on public pages or in client-visible API responses. Store data in a mainstream hosted database that includes auth and row-level security (default; name the one you pick and give one line of reasoning in the README).
 
 Visual: calm, light, one accent color used only on the "Reserve" button and the teacher's primary actions. Plain readable sans-serif, big tap targets (≥44px). Use realistic sample classes ("Morning Flow, Tue 07:30") — marked as sample data.
 
 Engineering: README with install/run/test commands. Secrets only via env vars; provide .env.example with names only. Before using any third-party library, check it exists and read its usage; don't guess parameters. Don't add features outside the list.
 
-Phases: (1) clickable UI with sample data, no backend — stop and show me. (2) real database and teacher login. (3) only then, ask what I want next.
+Phases: (1) clickable UI with sample data, no backend — stop and show me. (2) real database and teacher login. (3) stop after phase 2 and list suggested next steps without building them.
 
 Done when (phase 2): a new student can book a class in under a minute on a phone; the teacher sees that booking on the dashboard; a booking on a full class is rejected by the server, not just hidden in the UI; student emails are not visible when logged out. Paste the commands you ran and what they printed.
 ```
 
-**改了什么**：
+**为什么这样写**：
 - 把「sign up」拆成两类用户：学员和老师要的页面完全不同，这样 agent 不会做成一个什么都混在一起的页。
-- 容量、取消、候补、时区留成待定并要求先问：这些是老师的规则，agent 编了会直接做进产品。
+- 取消和候补是老师的规则，不编：第一版不做，老师能在后台删预约。容量是每节课老师自己填的字段，不设默认值。时区按浏览器显示、存 UTC。agent 编了规则会直接做进产品。
+- 人数规模按「几十个学员」写成默认，不留占位。
 - 学员邮箱写成个人数据，限定谁能读：新手最容易漏的隐私底线，也要求在服务端拒绝而不只是在界面隐藏。
-- 技术栈让它推荐并说理由：新手不用选；不给理由的选择无法评判。
-- 分三阶段，第一阶段先不接后端：先看界面对不对，改起来最便宜。
+- 技术栈写成默认（带登录和行级权限的托管数据库）并要它写明选了哪个、一句理由：新手不用选；不给理由的选择无法评判。
+- 分三阶段，第一阶段先不接后端，第三阶段只列建议不动手：先看界面对不对，改起来最便宜。
 - 完成条件写了可验证的行为（满员由服务器拒绝）：这类 bug 只靠看界面发现不了。
 
 ## 8. 怎么验

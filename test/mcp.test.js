@@ -54,7 +54,7 @@ test('MCP server: initialize, list and call every tool, prompt and resource', as
 
     const tools = await request('tools/list');
     const names = tools.result.tools.map(t => t.name).sort();
-    assert.deepEqual(names, ['get_domain_guide', 'list_domains', 'upgrade_prompt']);
+    assert.deepEqual(names, ['check_upgrade', 'get_domain_guide', 'list_domains', 'upgrade_prompt']);
     const up = tools.result.tools.find(t => t.name === 'upgrade_prompt');
     assert.ok(up.inputSchema.properties.domain.enum.includes('video'));
 
@@ -82,7 +82,7 @@ test('MCP server: initialize, list and call every tool, prompt and resource', as
     assert.equal(list.result.content[0].text.split('\n- ').length, 20);
 
     const guide = await request('tools/call', { name: 'get_domain_guide', arguments: { domain: 'coding' } });
-    assert.match(guide.result.content[0].text, /## 2\. 不能编，缺了就问/);
+    assert.match(guide.result.content[0].text, /## 2\. 缺口：谁来补/);
 
     const prompts = await request('prompts/list');
     assert.deepEqual(prompts.result.prompts.map(p => p.name), ['upgrade']);

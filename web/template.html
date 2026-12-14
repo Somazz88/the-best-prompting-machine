@@ -49,6 +49,9 @@ input,select{min-height:44px}
 .btn[hidden]{display:none}
 .btn:disabled{opacity:.5;cursor:default}
 .note{font-size:13px;color:var(--mute);margin:0}
+.checks{margin-top:14px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font-size:13px}
+.checks ul{margin:6px 0 0;padding-inline-start:1.2em}
+.checks .bad{color:#b42318}
 .outhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .outhead span{font-size:14px;color:var(--mute)}
 .result{flex:1;overflow:auto;max-height:70vh}
@@ -215,10 +218,10 @@ const T = {
     run: '直接升级', stop: '停止', copy: '复制完整指令', copied: '已复制',
     hintCopy: '复制后粘到任何 AI 聊天里（ChatGPT、Claude、Gemini、DeepSeek、Kimi……），它就会按行家的方法帮你升级。',
     hintRun: '「直接升级」用你自己的 Claude 来升级；也可以复制完整指令，粘到任何 AI 聊天里。',
-    outTitle: '升级结果', empty: '升级后的 prompt 会出现在这里，附带：改了什么、我假设了什么、要你定什么、拿到结果后怎么验。',
+    outTitle: '升级结果', empty: '升级后的 prompt 会出现在这里，附带：替你定了什么（每条可换）、只有你知道要补的事、拿到结果后怎么验。',
     emptyCopy: '在这个页面里不能直接调用 AI。\n点左边「复制完整指令」，粘到你常用的 AI 聊天里，就能得到升级结果。',
     auto: '自动判断', detected: '自动判断为', none: '没有对上 20 个领域，按通用方法升级', also: '，附带',
-    instr: n => `完整指令（约 ${n} 字）`, working: '升级中……', done: '完成', stopped: '已停止', err: '出错了：',
+    instr: n => `完整指令（约 ${n} 字）`, working: '升级中……', checkTitle: '自动检查（代码检查，不靠模型）', done: '完成', stopped: '已停止', err: '出错了：',
     notGranted: '没有获得调用 Claude 的许可。可以改用「复制完整指令」。', busy: '调用太频繁，请稍后再试。',
     howTitle: '它不是把 prompt 写长，是替你把决定做全',
     howLead: '行家写 prompt，赢在写清了外行想不到的决定：光从哪来、镜头停在哪、验收标准是什么、读者是谁。升级器按这几步走，每个领域再配一份行家手册。',
@@ -237,7 +240,7 @@ const T = {
       ['锐化', '行家会多做什么、从什么原始材料下手、用哪几个行家词、什么能证明结果对。'],
       ['按模板写', '照这个领域、这个工具最吃的顺序和语言写。'],
       ['删空话', '删掉 masterpiece、8k、「高质量」，换成具体的决定。'],
-      ['自查后交付', '升级后的 prompt + 改了什么 + 我假设了 + 要你定 + 怎么验。'],
+      ['自查后交付', '拿去就能用的 prompt + 替你定了什么 + 只有你知道的事 + 怎么验。'],
     ],
     ways: [
       ['Agent Skill', 'Claude Code、Codex、Cursor 等支持 Agent Skills 的编程 agent。装好后说「升级这个 prompt」，或直接给一句粗糙的任务。', 'npx skills add Somazz88/prompt-upgrader'],
@@ -255,10 +258,10 @@ const T = {
     run: 'Upgrade now', stop: 'Stop', copy: 'Copy full instruction', copied: 'Copied',
     hintCopy: 'Paste it into any AI chat (ChatGPT, Claude, Gemini, DeepSeek…) and it will upgrade your request the expert way.',
     hintRun: '"Upgrade now" uses your own Claude. You can also copy the full instruction into any AI chat.',
-    outTitle: 'Upgraded prompt', empty: 'The upgraded prompt appears here, with what changed, what was assumed, what you need to decide, and how to check the result.',
+    outTitle: 'Upgraded prompt', empty: 'The upgraded prompt appears here, with what was decided for you (each one changeable), facts only you can supply, and how to check the result.',
     emptyCopy: 'This page cannot call an AI here.\nCopy the full instruction on the left and paste it into the AI chat you use.',
     auto: 'Auto-detect', detected: 'Detected', none: 'No domain matched; the general method will be used', also: ', plus',
-    instr: n => `Full instruction (about ${n} characters)`, working: 'Upgrading…', done: 'Done', stopped: 'Stopped', err: 'Error: ',
+    instr: n => `Full instruction (about ${n} characters)`, working: 'Upgrading…', checkTitle: 'Automatic checks (code, not the model)', done: 'Done', stopped: 'Stopped', err: 'Error: ',
     notGranted: 'Permission to call Claude was not granted. Use "Copy full instruction" instead.', busy: 'Too many requests. Try again shortly.',
     howTitle: 'It doesn\'t make your prompt longer. It makes the decisions you left out.',
     howLead: 'Experts win by stating the decisions beginners don\'t think of: where the light comes from, where the camera ends, what counts as done, who the reader is. The upgrader follows these steps, with an expert guide for each domain.',
@@ -277,7 +280,7 @@ const T = {
       ['Sharpen', 'What would an expert add, from what raw material, with which terms, and what proves it worked.'],
       ['Use the template', 'The order and language that this domain and tool respond to best.'],
       ['Cut filler', 'Masterpiece, 8k and "high quality" go; concrete decisions replace them.'],
-      ['Check and deliver', 'Upgraded prompt + what changed + assumptions + questions + how to check.'],
+      ['Check and deliver', 'A prompt that works as-is + what was decided for you + facts only you know + how to check.'],
     ],
     ways: [
       ['Agent Skill', 'Claude Code, Codex, Cursor and other agents that support Agent Skills. Say "upgrade this prompt", or just give a rough task.', 'npx skills add Somazz88/prompt-upgrader'],
@@ -407,6 +410,15 @@ async function copyText(text, btn) {
 
 function status(s) { $('status').textContent = s; }
 
+// Deterministic checks from mcp/check.js: shown only when something needs a look.
+function checksHtml(original, reply) {
+  const r = checkUpgrade(original, reply);
+  if (!r.issues.length) return '';
+  const pick = m => { const [zh, en] = m.split(' / '); return lang === 'en' && en ? en : zh; };
+  const items = r.issues.map(i => `<li class="${i.level === 'error' ? 'bad' : ''}">${i.level === 'error' ? '✗' : '!'} ${esc(pick(i.message))}</li>`).join('');
+  return `<div class="checks"><strong>${T[lang].checkTitle}</strong><ul>${items}</ul></div>`;
+}
+
 async function run(e) {
   e.preventDefault();
   if (!sample) return;
@@ -419,7 +431,7 @@ async function run(e) {
   $('result').innerHTML = '';
   try {
     const r = await sample(c.instruction, { signal: ctrl.signal, modelTier: 'default', onText: ({ text }) => { $('result').innerHTML = md(text); } });
-    $('result').innerHTML = md(r.text);
+    $('result').innerHTML = md(r.text) + checksHtml(c.prompt, r.text);
     status(T[lang].done);
   } catch (err) {
     if (err?.name === 'AbortError' || ctrl.signal.aborted) status(T[lang].stopped);

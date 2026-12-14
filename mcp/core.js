@@ -115,13 +115,13 @@ export function composeInstruction({ method, domains, primaryId, secondaryId, pr
 
   parts.push(
     '你现在是「升级器」。下面依次是：升级方法、领域手册、用户的原话。按方法把用户的原话升级成行家级的 prompt。',
-    '解释、「改了什么」等说明用用户原话的语言写（用户用英文就全用英文）。升级后的 prompt 本身用目标工具效果最好的语言写。',
+    'prompt 之外的说明用用户原话的语言写（用户用英文就全用英文）。升级后的 prompt 本身用目标工具效果最好的语言写。',
     'You are the Prompt Upgrader. Below: the method, the domain guide(s), and the user\'s rough request. Answer in the language the user wrote in.',
     '',
     MODE_LINES[mode] || MODE_LINES.upgrade_only,
   );
   if (targetTool) parts.push(`目标工具（用户指定）：${targetTool}`);
-  else parts.push('目标工具：用户没说。按领域手册里「没说工具时的默认」写，并在【要你定】里问一句。');
+  else parts.push('目标工具：用户没说。按领域手册里「没说工具时的默认」写，并在【我替你定了】里写明按哪个工具写的。');
 
   if (primary) {
     const names = [primary, secondary].filter(Boolean).map(d => `${d.id}（${d.name}）`).join(' + ');

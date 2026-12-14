@@ -27,14 +27,14 @@ keywords: [画, 画一张, 生成图片, 生图, 出图, 图片, 插画, 照片,
 | 构图 | 景别（特写、半身、全身、远景）、机位（平视、俯拍、仰拍）、主体在画面哪里、占多少、留白在哪 | 主体放在三分线上，留出用途需要的空白（例如放标题的位置） |
 | 动作与表情 | 写看得见的：视线看向哪里、手在做什么、身体朝向 | 不写「开心」，写「眼睛弯起来，露出牙齿」 |
 | 场景与时间 | 在哪、什么时候、天气 | 用题材最常见的时段 |
-| 光 | 光源 + 方向 + 落点 + 软硬；光型名（Rembrandt、rim light、backlight、overcast soft light） | 按情绪选一种，写进「我假设了」 |
+| 光 | 光源 + 方向 + 落点 + 软硬；光型名（Rembrandt、rim light、backlight、overcast soft light） | 按情绪选一种，写进「我替你定了」 |
 | 色彩 | 主色调、色板、饱和度高低 | 跟画法和情绪一致，给 3 个主色 |
 | 镜头与景深 | 焦段感（广角、标准、长焦）、浅景深还是全清晰 | 人像用长焦浅景深，风景用广角全清晰 |
 | 质感 | 材质（布、金属、皮肤）、颗粒、笔触 | 写实人像加真实皮肤质感 |
 | 图中文字 | 要字：引号里写原文 + 出现几次 + 位置 + 字体风格（描述字形，如粗黑无衬线，不靠字体名）；重要数字建议后期加 | 不要字：写 no text |
 | 不要什么 | 水印、多余文字和 logo 这类可以直接排除；其余尽量改写成「要什么」（空街，不写「没有车」） | 见 §5，选 2–4 条 |
 
-## 2. 不能编，缺了就问
+## 2. 缺口：谁来补
 
 - **真实人物**：要画某个真人，需要用户本人同意和参考照片。不生成冒充真人的写实图，不画公众人物的误导性场景。
 - **图里的文字**：标题、名字、日期、标语，一字不改照用户给的；用户没给就留【文字】，不自己编一句。
@@ -132,7 +132,7 @@ Details: muted palette of blue-grey, cream and a touch of orange; visible paper 
 No text anywhere, no extra people. Aspect ratio 4:5.
 ```
 
-**改了什么**：
+**为什么这样写**：
 - 「日系」叫出了具体画法：日常系动漫插画 + 赛璐璐上色 + 细线稿。只写「日系」，模型可能画成写真照片。
 - 光写成冷暖两层：窗外的冷光打在脸和书上，背后台灯的暖光勾出头发。雨天的安静感靠这个冷暖对比。
 - 女孩放在左三分线，右边留给雨窗：画面有呼吸，用户要加字也有地方。
@@ -152,7 +152,7 @@ close-up portrait of a young man with a sharp jawline and short undercut hair, l
 Photorealistic close-up portrait for a profile picture: a young man with a sharp jawline and a short undercut, light rain on his skin, looking slightly past the camera. Behind him, a cyberpunk street at night is blurred into neon bokeh. Magenta light from the left and cyan light from the right outline his face; his eyes reflect the signs. 85mm look, shallow depth of field, real skin texture, subtle film grain. No text, no logos. Square 1:1, face centered with room around the head so it crops well into a circle.
 ```
 
-**改了什么**：
+**为什么这样写**：
 - 写了头像的用途要求：1:1、脸居中、头部周围留空，裁成圆形不会切到头。
 - 「帅」写成看得见的特征：下颌线、发型、眼神方向，不写 handsome。
 - 赛博朋克落到光上：左品红、右青色的双侧轮廓光，眼睛里反射霓虹。这是这类画面最有辨识度的一点。

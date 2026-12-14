@@ -53,7 +53,7 @@ writeFileSync(
 // 4. web page
 const data = JSON.stringify({ method, domains: domains.map(({ id, file, name, name_en, summary, keywords, body }) => ({ id, file, name, name_en, summary, keywords, body })) })
   .replace(/</g, '\\u003c');
-const core = readFileSync(out('mcp/core.js'), 'utf8').replace(/^export /gm, '');
+const core = ['mcp/core.js', 'mcp/check.js'].map(f => readFileSync(out(f), 'utf8').replace(/^export /gm, '')).join('\n');
 const template = readFileSync(out('web/template.html'), 'utf8');
 if (!template.includes('__DATA__') || !template.includes('/*__CORE__*/')) throw new Error('web/template.html is missing a placeholder');
 const html = template.replace('__DATA__', () => data).replace('/*__CORE__*/', () => core);

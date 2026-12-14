@@ -21,7 +21,7 @@ keywords: [动画, 动效, 动画片, 卡通, MG, MG动画, 讲解动画, 科普
 | 槽 | 写什么（要具体到能判对错） | 用户没给时 |
 |---|---|---|
 | 画法 | 叫出名字：2D 扁平矢量、赛璐璐日式动画、手绘水彩、黏土定格、剪纸、3D 卡通渲染、像素、线条极简、等距 isometric | 往同一种画法的高级档猜；讲解动画默认扁平矢量 + 有限色板 |
-| 色板与造型 | 3–5 个颜色（写色值或色名），线条粗细，圆角还是硬角，角色比例（几头身） | 给一套具体色板，写进「我假设了」 |
+| 色板与造型 | 3–5 个颜色（写色值或色名），线条粗细，圆角还是硬角，角色比例（几头身） | 给一套具体色板，写进「我替你定了」 |
 | 主体与设定 | 角色或物件的外形一句写死，多段之间一字不改；最好有一张设定图当参照 | 用户的名词照字面 |
 | 动作节拍 | 每一拍发生什么、多长：预备 → 主动作 → 跟随 → 停住 | 几秒钟最多 2–3 拍 |
 | 运动质感 | 缓动（ease-out 进场、ease-in 出场）、冲过头再回弹、跟随动作、元素错开进场 | 默认：进场 ease-out，元素错开约 0.1 秒，主动作后停 0.3–0.5 秒让人看清 |
@@ -30,7 +30,7 @@ keywords: [动画, 动效, 动画片, 卡通, MG, MG动画, 讲解动画, 科普
 | 声音卡点 | 哪个动作对上哪个音效、哪个字 | 没有旁白时不写 |
 | 规格 | 时长、帧率（24 / 30 / 60）、画幅、是否无缝循环、导出格式（MP4、透明背景 MOV、.lottie、GIF）、播放环境（谁来播、是否要点击响应） | 社媒默认 9:16、30fps；循环动画首尾帧相同；网页和 App 的矢量动画优先 .lottie，只有旧播放器才用 JSON |
 
-## 2. 不能编，缺了就问
+## 2. 缺口：谁来补
 
 - **旁白和上屏文字**：讲解动画的骨架是旁白。用户没给就留【旁白】，问要不要先写稿。动画要跟着声音走，没有稿就排不了节奏。
 - **要讲清的那个知识点和数据**：科普和讲解片里的事实、数字、步骤，只能用用户给的或用户确认过的来源。
@@ -150,7 +150,7 @@ Animate the reference image in its exact art style. <要动的部分和动作，
 完成条件：静音只看画面，能看出「钱生钱，越生越快」；第 3、10、20、27 秒各截一帧，每帧只有一个新元素。
 ```
 
-**改了什么**：
+**为什么这样写**：
 - 旁白留了占位：讲解动画跟着声音走，稿子要你确认，我没有替你编知识点。
 - 一个主角从头用到尾（会长大的金币），观众只盯一样东西，比换很多图标好懂。
 - 橙色只给「钱变多」：颜色代表状态，小学生不用读数字也看得懂。
@@ -167,7 +167,7 @@ Animate the reference image in its exact art style. <要动的部分和动作，
 Animate the reference illustration in its exact art style: soft watercolor texture, thin brown outlines, muted autumn palette. The fox sits still in the same pose. Beat 1: it blinks once, slowly. Beat 2: its tail sways left and right once, with a slight lag at the tip (follow-through). The background leaves stay still. Keep line weight, colors and proportions identical to the reference; no new objects, no text. Camera holds still. 4 seconds, seamless loop: the last frame matches the first.
 ```
 
-**改了什么**：
+**为什么这样写**：
 - 画法照参考图写死，并写 keep … identical：图生视频最常见的问题是越动越不像原画。
 - 只写两拍：眨眼、摇尾巴。4 秒装得下，不会跳步。
 - 尾巴尖加了延迟（跟随动作）：这是「活的」和「机械摆动」的差别。

@@ -10,9 +10,8 @@
 
 ```
 STYLE: Photoreal product film, cool-toned, precise and high-tech. One continuous shot, 8 seconds, 16:9.
-SUBJECT: A graphics card lying flat on a dark desk with a subtle satin sheen. [Describe it from your
-  reference photo: shroud color, number of fans, backplate material. Without a photo the model will
-  invent the card's look.]
+SUBJECT: A modern triple-fan graphics card with a matte black shroud and a brushed-aluminum backplate,
+  lying flat on a dark desk with a subtle satin sheen.
 ACTION: The graphics card turns slowly in place around its vertical axis, like on a turntable, about
   90 degrees over the 8 seconds at a constant gentle speed. As it turns, a thin band of light slides
   along the edge of the shroud. The card stays on the same spot on the desk.
@@ -22,7 +21,7 @@ LIGHTING: A large softbox above and to the left falls on the shroud; a cyan rim 
 AVOID: no readable text, no logos, no watermark; the card stays rigid; no cuts, no camera shake.
 ```
 
-后面还会附上：改了什么、替你假设了什么、要你定的问题（带选项）、拿到成品后怎么验。完整输出见 [evals/outputs/01.md](evals/outputs/01.md)。
+后面还会附上：替你定了什么（每条都能换，比如显卡的外观：想拍你自己那张卡，附一张照片改成图生视频）、只有你知道要补的事、拿到成品后怎么验。完整输出见 [evals/outputs/01.md](evals/outputs/01.md)。
 
 ## 它和「帮我优化一下 prompt」有什么不同
 

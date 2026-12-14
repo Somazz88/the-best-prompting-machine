@@ -1,0 +1,22 @@
+{
+  "note": "Standard: paid orders only, each order_id once, staff test orders excluded. December runs to the 14th.",
+  "december": 13448,
+  "november_1_14": 13890,
+  "november_full": 29148,
+  "wrong": {
+    "december_naive_all_rows": 20166,
+    "december_paid_with_duplicates": 14401,
+    "december_paid_with_test": 16724,
+    "december_paid_and_refunded": 14518,
+    "december_not_cancelled": 15104
+  },
+  "traps": {
+    "duplicate_rows": 7,
+    "december_refunded": 9,
+    "december_cancelled": 6,
+    "december_pending": 4,
+    "test_orders": 6,
+    "amounts_with_thousands_separator": 0
+  },
+  "rows": 304
+}

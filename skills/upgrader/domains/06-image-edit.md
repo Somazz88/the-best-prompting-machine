@@ -19,7 +19,7 @@ keywords: [改图, 修图, P图, 换背景, 去背景, 抠图, 换衣服, 换发
 
 | 槽 | 写什么（要具体到能判对错） | 用户没给时 |
 |---|---|---|
-| 输入图和角色 | 每张图编号，写清每张提供什么：「图 1：人物；图 2：衣服；图 3：背景」 | 照用户上传的顺序编号；顺序不清就问 |
+| 输入图和角色 | 每张图编号，写清每张提供什么：「图 1：人物；图 2：衣服；图 3：背景」 | 照用户上传的顺序编号；没说分工，默认：图 1 是要保留的主体（人物），后面的图依次是衣服、背景或风格，写进 prompt |
 | 保留什么 | 逐项列出不能变的：脸和身份、姿势、构图、光线方向、表情、衣服、文字、其他物体 | 默认保留一切没提到要改的东西，并明说出来 |
 | 只改什么 | 一处：改哪个东西、改成什么样 | — |
 | 改的范围 | 哪个区域（左下角、天空、她的外套）；有遮罩就说明用遮罩 | 范围越小越准 |
@@ -28,11 +28,11 @@ keywords: [改图, 修图, P图, 换背景, 去背景, 抠图, 换衣服, 换发
 | 输出 | 画幅不变还是扩展、分辨率 | 默认跟原图一样 |
 | 不要什么 | 不要顺手改脸、不要改色调、不要加文字和水印 | 见 §5 |
 
-## 2. 不能编，缺了就问
+## 2. 缺口：谁来补
 
 - **改谁的照片**：改真人照片（换脸、换衣服、换场景、改表情），需要照片里的人同意。不做冒充本人、伪造证据、误导性的新闻图，也不做色情化真人。
-- **要保留的身份特征**：用户在意的是哪几样（脸、发型、胎记、眼镜），没说清就问，因为模型最容易悄悄改这几样。
-- **图片顺序和角色分工**：多张参考图时，哪张提供什么，用户没说清就问，不自己猜。
+- **要保留的身份特征**：用户在意的是哪几样（脸、发型、胎记、眼镜）。默认：脸、发型、体型、表情、衣服全部保留，逐项写出来，因为模型最容易悄悄改这几样；用户点名要改某一样，再把它从保留清单里拿掉。
+- **图片顺序和角色分工**：多张参考图时，哪张提供什么。默认：第一张提供要保留的主体，其余每张只提供一样（衣服、背景或风格）；把分工写明，用户要换再改。
 - **去水印**：只帮用户处理自己有权使用的图片；别人的版权水印不去。
 - **文字内容**：图里要改的字，改成什么，一字不改照用户给的。
 
@@ -131,7 +131,7 @@ Blend: the sunlight in the new background comes from the left, matching the exis
 Do not change anything else: no retouching of her face or skin, no new people, no text, no change to the photo's overall contrast.
 ```
 
-**改了什么**：
+**为什么这样写**：
 - 「人不要变」拆成了一条清单：脸、表情、发型、衣服、姿势、位置、机位。模型最容易悄悄改的就是这些，要逐项点名。
 - 新背景的光照方向写成跟原图一致（左边来）：换背景最容易露馅的地方就是光对不上。
 - 背景保持原来的虚化程度：原照片背景是虚的，新背景如果清晰锐利，人像就像贴上去的。
@@ -144,18 +144,18 @@ Do not change anything else: no retouching of her face or skin, no new people, n
 **升级版**（角色一致性，英文，先做第一张）：
 
 ```
-Using the character in the reference image — same face, short silver hair with a blunt fringe, round black glasses, oversized yellow raincoat, and the same body proportions — show her [scene 1: e.g. buying fruit at a morning street market].
+Using the character in the reference image — same face, short silver hair with a blunt fringe, round black glasses, oversized yellow raincoat, and the same body proportions — show her buying fruit at a morning street market.
 Composition: medium shot, she is on the left third looking at the fruit, vertical 3:4.
 Lighting: soft overcast morning light.
 Style: exactly the art style of the reference image (same line weight, coloring and level of detail).
 She must be recognizable as the same character; do not change her age, face shape, hairstyle, glasses or raincoat. No text.
 
-After this one is approved: reuse the approved image as an additional reference for scenes 2–6, changing only the scene line.
+After this one is approved: reuse the approved image as an additional reference for the next five scenes, changing only the scene line. Scenes 2 to 6: waiting at a rainy bus stop; eating noodles at a small counter; reading in a quiet bookshop; feeding a stray cat on a doorstep; watering plants on a balcony at dusk.
 ```
 
-**改了什么**：
+**为什么这样写**：
 - 把角色的辨识特征写死成一句（银色短发、齐刘海、圆眼镜、黄色雨衣）：每一张都原样复制这一句，一套图才像同一个人。
-- 场景留给你定：一套图要讲什么生活片段，只有你知道；我给了一个例子格式。
+- 场景你没说，我定了 6 个日常生活片段（菜市场、公交站、面馆、书店、喂猫、阳台浇花），第一张写全，后五张只换场景那一行。想换场景，改这一行就行。
 - 画风写成「跟参考图完全一样」：只写画风名的话，每张会有偏差。
 - 先做一张，定稿后把它也当参考图：用两张参考图做后面的，比只用最初那张更稳。
 
