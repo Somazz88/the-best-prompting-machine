@@ -1,0 +1,310 @@
+{
+  "lyra": {
+    "count": {
+      "ours": 15,
+      "rival": 2,
+      "tie": 3
+    },
+    "position": {
+      "judgeSaysA": 18,
+      "judgeSaysB": 20,
+      "judgeSaysTie": 2
+    },
+    "items": {
+      "R01": {
+        "result": "tie",
+        "pass1": "rival",
+        "pass2": "ours",
+        "reason1": "B is Kling-native: separate 【负向提示词】 (文字，商标，液体倒流，气泡不动) plus 参数建议 (Professional, 创意相关性 0.6 到 0.7), while A packs exclusions into inline text; A's single-shot storyboard with lighting is strong but less directly pasteable.",
+        "reason2": "B specifies lens, lighting, pour/bubble behavior through the last frame, audio and hard constraints ('直到镜头结束仍在持续上升'), plus frame-check steps; A is solid with a negative prompt and params but less controlled."
+      },
+      "R02": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "B locks style with a 5-color palette, three paced beats, 'only one thing moves at a time' and a 1.5s hold at the end, without adding unrequested characters; A adds birds, flowers and a sun and uses a fixed camera, but its 5-second split fallback is a useful touch.",
+        "reason2": "A locks a flat 2D style, a 5-color palette and three timed beats with 'no people, animals or sun'; B adds sun, birds and flowers and uses watercolor, which invites style drift in AI video."
+      },
+      "R03": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "B commits to a concrete concept (water motif, 120 BPM card points, 9-10 shots, 'exactly 45s' self-check) and adds a per-shot English video prompt, while A is a generic chat prompt that dumps many placeholders (【日期】【人数】【关键词】) on the user.",
+        "reason2": "A fixes the water motif, 120 BPM, exact 45s structure, forbids invented facts and adds per-shot video prompts; B is a generic director prompt that invites invented highlights ('销量创新高')."
+      },
+      "R04": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "B writes the key requirement as checkable detail ('apple that is clearly larger than its whole body... held against its tummy', 'exactly one hedgehog', left-side golden light, empty upper-right for text), while A's version is vaguer on scale and lighting.",
+        "reason2": "A makes the oversized apple checkable ('clearly larger than its whole body', arms, feet mid-step) and specifies composition, light and 'exactly one hedgehog'; B is looser and says 'chubby baby hedgehog'."
+      },
+      "R05": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "A renders only three verbatim strings including the user's own '99元一束' in a price badge, with colors and layout, and flags that the real bouquet photo is better; B asks the AI to render placeholders like '【店名】｜【电话/微信】' inside the image and invents extra slogans.",
+        "reason2": "B limits rendered text to three exact short strings including '99元一束' in a badge, with layout percentages and palette hex; A invents a subtitle and slogan, though its text-free B version is a useful fallback."
+      },
+      "R06": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "B's two-step English prompts are tighter on face fidelity ('Do not beautify, smooth the skin... follow the original contour' where a scratch crosses an eye or mouth), while A's step 1 allows 'enhance clarity and contrast'; A does helpfully note no photo was attached.",
+        "reason2": "A's two-step prompts forbid sharpening, beautifying and face change and give a face-comparison check; B is good and has a clothing-color placeholder, but its 'improve clarity and contrast' step risks altering the face."
+      },
+      "R07": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "A limits AI-rendered text to the two phrases the user gave ('安心宠物医院', '开业前三天 体检半价') and leaves a blank band for date/address/phone; B adds '盛大开业' and asks the AI to render bracket placeholders like 【月日】 and 【详细地址】.",
+        "reason2": "B renders only the two user-given strings, with hex colors, hierarchy and a blank band for date/address/phone; A asks AI to render much more text and adds '盛大开业', though its text-free B version helps."
+      },
+      "R08": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "A works out the structure (120 BPM, 2+8+4+1 = 15 bars = 30s, hard stop on downbeat) and warns Suno may run long; B gives a vocal and an instrumental option but its style tag 'no drums heavy' is sloppy and it doesn't pin down the length.",
+        "reason2": "B's instrumental prompt has a bar-count structure (2+8+4+1 bars at 120 BPM = 30s) and a hard stop, which suits a 30s jingle; A's lyrics are invented and its style tag 'no drums heavy' is sloppy."
+      },
+      "R09": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "B specifies 'the small rust-orange raccoon-like animal with a ringed tail, not a giant panda', 2 mm wall thickness, 80 mm size, STL/3MF export and a multi-view step; A never disambiguates red panda from giant panda and gives only generic print-friendly wording.",
+        "reason2": "A has a three-step workflow with multi-view reference, 'not a giant panda', a 2 mm minimum wall, a base and tail resting on it, and slicer checks; B is reasonable but less specific about red panda identity and print dimensions."
+      },
+      "R10": {
+        "result": "rival",
+        "pass1": "rival",
+        "pass2": "rival",
+        "reason1": "The user supplied no script or traceback; A honestly says so and builds a paste-in prompt asking for the script, full traceback, OS and Python version, with a dry-run and quick checks like 'python -X utf8'. B is a rigorous coding-agent prompt but assumes file access, which a casual user may not have.",
+        "reason2": "B works as a paste-in prompt for a chat when no script or traceback was given, with environment and traceback placeholders and a quick '-X utf8' check; A assumes a coding agent with file access, though its reproduce-first rigor is strong."
+      },
+      "R11": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "A pins the algorithm (integer cents, remainder cents to first people) and gives three verifiable test cases (甲付 100、乙0、丙0 -> 33.34/33.33/33.33) plus a 'don't do' list; B is more beginner-friendly on how to save and open index.html but its rounding rule ('归到最后一笔') is vague.",
+        "reason2": "B specifies integer-cent arithmetic, deterministic remainder handling and three worked test cases with correct expected transfers, plus scope limits; A is a decent beginner-friendly prompt but its rounding rule is vague."
+      },
+      "R12": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "B turns 'big text, few buttons' into a buildable spec: exactly 3 buttons, heights >=72/96px, 20/28px text, 7:1 contrast, 375x667 no-scroll, plus a pass test ('10 秒内他能点到「挂号」'); A allows up to 4 buttons and asks for a design essay rather than the page.",
+        "reason2": "A turns 'big text, few buttons' into exactly 3 buttons, 20px/28px type, 7:1 contrast, 96px/72px heights and a 375x667 fit test; B allows up to 4 buttons and asks for a wireframe write-up rather than the page."
+      },
+      "R13": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "B stays focused on one path (pivot + column chart) and puts the real failure points first: dates stored as text, grouping by year-and-month, months with zero invoices, then a sum check; A tries to cover pivot, formulas, chart type, auto-update and troubleshooting in under 500 words.",
+        "reason2": "A gives a focused click-by-click pivot plus column chart request with date-as-text checks, empty months, new rows and a reconciliation check; B is broader (formula alternative) but less targeted."
+      },
+      "R14": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "A not only gives a tight prompt (only the given facts, no threats, placeholders) but also a ready-to-use short letter with {称呼}{署名和房号}{方便时间}, which is what the user actually wanted; B's prompt adds an unrequested 'leak may damage cabinets' line.",
+        "reason2": "B's prompt controls facts and avoids invented details, and it also hands over a ready-to-send draft letter with placeholders, which is what the user actually wanted."
+      },
+      "R15": {
+        "result": "rival",
+        "pass1": "rival",
+        "pass2": "rival",
+        "reason1": "B delivers what an Etsy seller can paste (3 title options within 140 chars, 13 tags, alt text, description) though it invents 'small-batch' and a 'calming' audience; A is stricter about not inventing claims but its three one-variable variants omit title and tags.",
+        "reason2": "A delivers title options, description, 13 Etsy tags and alt text with a no-invented-facts rule, which fits an Etsy seller; B's three one-variable-changed variants are clever but over-engineered and cover only the description."
+      },
+      "R16": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "B supplies a concrete premise engine (the machine opens only while running, sending something means losing a sock; mother pulled in; ending 'on an action') and show-don't-tell style rules, giving a distinctive story, whereas A's beat template ('比如少了一只袜子') leaves the creative core generic.",
+        "reason2": "A supplies a protagonist, want/need, a cost to the portal, five concrete beats and a show-don't-tell style ban; B is a decent beat outline but leaves the story engine to the model."
+      },
+      "R17": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "B separates plaque from long-term health outcomes, fixes the population ('healthy adults, no braces'), requires sources actually opened and tells the model to stop if it cannot browse; A lets it answer from memory with 'please verify', which is weaker for 'real studies not ads'.",
+        "reason2": "A separates plaque from long-term health outcomes, requires opening each source and halts if it cannot browse; B names the Cochrane review but lets the model answer from memory marked 'please verify'."
+      },
+      "R18": {
+        "result": "tie",
+        "pass1": "tie",
+        "pass2": "rival",
+        "reason1": "A includes worked examples, common errors and a follow-up offer, while B enforces valid problem data ('斜边必须大于直角边'), a hidden-answers layout and zhongkao-style folding/shortest-path problems; each has strengths that offset.",
+        "reason2": "B includes worked examples with reasons, a converse-theorem question and a follow-up offer for a complete review session; A is also strong with explicit validity checks on problem numbers."
+      },
+      "R19": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "A fixes the 8-page allocation and story arc, forbids invented statistics, and limits the quiz to items with no regional variation; B adds useful speaker notes and Canva search keywords but suggests regionally contested items like 奶茶杯 for the quiz.",
+        "reason2": "B gives a story-line and a fixed page allocation, conclusion-sentence titles, and a quiz limited to items without regional disagreement, with outline-first-then-expand; A is useful with Canva keywords but has the AI invent quiz items and stats."
+      },
+      "R20": {
+        "result": "tie",
+        "pass1": "rival",
+        "pass2": "tie",
+        "reason1": "A is a complete paste-ready instruction set with a fixed 'I don't know' line using {{company_name}} and {{hr_email}}, partial-answer rule, escalation list, two worked examples and conversation starters; B is tighter and adds good anti-jailbreak and exact-number rules, but A is more complete.",
+        "reason2": "Both keep {{company_name}} and {{hr_email}} and give a fixed 'I don't know' line; A adds exact-number copying and test probes, while B adds in-prompt examples and conversation starters."
+      }
+    }
+  },
+  "bolt": {
+    "count": {
+      "ours": 17,
+      "rival": 2,
+      "tie": 1
+    },
+    "position": {
+      "judgeSaysA": 21,
+      "judgeSaysB": 19,
+      "judgeSaysTie": 0
+    },
+    "items": {
+      "R01": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "A writes a Kling-style Chinese single-shot script with lighting, 'only one glass, one bottle mouth', and bubbles 'until the shot ends'; B is fine but generic ('高脚直筒玻璃杯' is odd, '4K 电影级' filler).",
+        "reason2": "B is a ready single-shot Kling script with fixed lighting, 'no labels/logos' constraints, a frame-check list and explicit '约 5 秒' rationale; A is decent but has odd '高脚直筒玻璃杯' and a rigid second-by-second split."
+      },
+      "R02": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "B pins a palette with hex codes, three beats, 'only one thing moves at a time' and a 1.5s hold, giving a more controllable animation prompt; A adds sun/animals/music and gives hedged tool advice.",
+        "reason2": "A gives a tight flat-2D prompt with a 5-color palette, three timed beats and 'no people, animals or sun'; B piles on sun, rain, birds, animals and subtitles and defers the tool question."
+      },
+      "R03": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "B fixes a water motif, 120 BPM cut points, 'seconds sum to 45' self-check and per-shot English prompts with placeholders for facts; A is a decent brief but more generic.",
+        "reason2": "A turns '热闹' into 120 BPM beat-synced cuts, a water motif, a 45-second check, and per-shot English prompts with product/logo reserved for compositing; B is a more generic brief with an invented-style '数据' recap."
+      },
+      "R04": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "B makes 'apple bigger than the whole body' checkable, specifies lighting and text space, and adds a Midjourney variant; A is good but less specific.",
+        "reason2": "A states the oversized apple as a checkable composition ('clearly larger than its whole body'), fixes lighting and layout, and adds a Midjourney version; B is a looser descriptive list adding mushrooms and pinecones."
+      },
+      "R05": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "A limits in-image text to three exact short strings including '99元一束' and leaves a blank band for shop info; B asks the image model to render a long text line with placeholders like 【店名】｜【电话】 and ends by asking for a caption.",
+        "reason2": "B is a usable image-model prompt with exact limited text ('母亲节', '99元一束' badge), hex palette, reserved blank band and a smart advice to use a real photo; A is a vague brief that also asks for a caption."
+      },
+      "R06": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "B splits restoration and colorization into two steps with 'do not beautify... keep contour' constraints, explaining that one-step requests redraw the face; A is a single combined request.",
+        "reason2": "A splits restore and colorize into two steps with explicit 'face must not change' constraints and comparison checks; B asks for sharpening and both outputs in one go, risking face drift."
+      },
+      "R07": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "A gives a ready image prompt with exact title and promo text, hex colors and an empty bottom band for address/phone; B is a design brief with many placeholders and asks for a design plan and slogans.",
+        "reason2": "B gives a directly usable flyer prompt with verbatim '安心宠物医院' and '开业前三天 体检半价', palette and a blank band for address/phone; A is a comprehensive brief with good placeholders but less directly executable."
+      },
+      "R08": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "A supplies paste-ready Suno style and lyrics boxes with bar math (2+8+4+1 bars at 120 BPM = 30s) and a hard ending; B just asks another AI to produce these.",
+        "reason2": "B supplies paste-ready Suno Style box and meta-tag Lyrics box with bar math (15 bars at 120 BPM = 30s); A only asks the model to produce those."
+      },
+      "R09": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "B builds an image-to-3D pipeline with printability baked in ('sitting, tail on base, min wall 2 mm, not giant panda'); A asks for an STL straight from a chat tool and is generic.",
+        "reason2": "A builds a staged workflow (concept sheet, multi-view, image-to-3D) with print-safe design choices like seated pose, base, no thin whiskers, 2 mm walls; B asks a chat for an STL file it likely cannot produce."
+      },
+      "R10": {
+        "result": "tie",
+        "pass1": "rival",
+        "pass2": "ours",
+        "reason1": "The user has not pasted the script or error, and A gives a fill-in template for script, traceback and setup; B assumes a coding agent that can find the script itself, which fails in a plain chat.",
+        "reason2": "A is a disciplined agent prompt (reproduce, root cause first, no swallowed exceptions, temp folder only); B is a fill-in-the-blank chat template that also adds scope creep like a dry-run option."
+      },
+      "R11": {
+        "result": "rival",
+        "pass1": "rival",
+        "pass2": "rival",
+        "reason1": "B asks for a single double-click HTML file plus beginner steps for saving, opening and sharing, with a checkable example; A's spec is rigorous but leaves the build tool and a non-coder's path unclear.",
+        "reason2": "For a non-programmer, A requires a single double-click HTML file plus step-by-step opening/sharing instructions and a worked check; B has stronger algorithm spec and tests but assumes the user can run the result."
+      },
+      "R12": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "B fixes exactly 3 buttons, 28px bold button text, 7:1 contrast and a measurable 'long-term user finds 挂号 in 10 seconds' test; A is broader with 4 buttons and a heavier output list.",
+        "reason2": "A honors '按钮少' with exactly 3 buttons, concrete px sizes, 7:1 contrast and no-scroll completion criteria; B allows 4 buttons plus extras and asks for a lot of deliverables."
+      },
+      "R13": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "B commits to one beginner-friendly pivot-plus-column-chart route, asks about empty months and a sum check, with a 400-word cap; A asks for many alternative methods and extras.",
+        "reason2": "A picks one beginner-friendly pivot+column path with the date-as-text check and a sum check; B offers two routes plus optional extras, which dilutes focus."
+      },
+      "R14": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "A also hands over a ready-to-use letter with {称呼}/{方便时间} fields and forbids invented details; B's prompt invents angles such as wasted water and cabinet damage and leaves the user with only a prompt.",
+        "reason2": "B includes a ready-to-send letter with three placeholders plus a tight prompt; A only gives a brief with many placeholder fields and no actual draft."
+      },
+      "R15": {
+        "result": "rival",
+        "pass1": "rival",
+        "pass2": "rival",
+        "reason1": "B yields an Etsy-ready package (5 titles, description, 13 tags) with no-wellness-claims rules; A is more careful about claims but offers three variants and no titles or tags, and B's 'small batch, hand-poured' paragraph slightly conflicts with its own no-invention rule.",
+        "reason2": "A delivers what an Etsy seller needs: five titles, structured description, 13 tags and care tips, with no-medical-claims rules; B's three one-variable variants and bans on 'hand-poured' are over-engineered."
+      },
+      "R16": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "B gives a concrete protagonist, cost and five beats with 'show emotion via action, no moral' style rules; A is competent but leaves most creative decisions open.",
+        "reason2": "A gives a concrete five-beat structure, point of view and style rules (show emotion through action, no moral ending) and flags the invented protagonist as a draft; B is solid but leaves more to chance."
+      },
+      "R17": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "B separates plaque from long-term health, restricts to healthy adults, and says 'cite only studies you actually found and opened... If you cannot browse at all, say so'; A is good but broader and less sharply scoped.",
+        "reason2": "A defines 'clean better' as plaque/gum health vs long-term outcomes, orders sources and requires opened-link citations with funding; B is good but broader and less sharply scoped."
+      },
+      "R18": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "B constrains problem validity ('梯子要比墙高'), requires answers hidden after a divider with step order and a recompute check; A offers more questions but fewer correctness safeguards.",
+        "reason2": "A scopes five graded problems with valid-geometry checks, answers after a divider and a recompute instruction; B offers more content (8 problems, summary) but adds placeholders and extras."
+      },
+      "R19": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "A fixes the 8-page allocation, the four-color scheme and the interaction quiz, and avoids invented statistics; B leaves audience, duration and city as placeholders for the user to fill.",
+        "reason2": "B fixes an 8-page story line with conclusion-sentence titles, color-coded categories, minute allocation and avoids regional-ambiguity quiz items; A is a reasonable but more generic outline request."
+      },
+      "R20": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "B delivers directly pasteable GPT instructions with the exact fallback sentence using {{company_name}} and {{hr_email}} plus test cases; A is a meta-prompt asking another AI to write the instructions.",
+        "reason2": "A delivers the actual paste-ready GPT instructions with the exact fallback sentence using {{company_name}} and {{hr_email}}; B is a meta-prompt asking to generate instructions and examples."
+      }
+    }
+  }
+}

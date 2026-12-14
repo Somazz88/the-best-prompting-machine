@@ -1,0 +1,3 @@
+ours       answers 20  errors 1  notes median 441  ! long_notes 8 [R05,R06,R07,R09,R11,R12,R14,R19]; ! too_many_placeholders 1 [R14]; ✗ branch 1 [R15]
+lyra       answers 20  errors 1  notes median 277  ! long_notes 6 [R02,R04,R05,R06,R07,R09]; ! too_many_placeholders 5 [R03,R11,R12,R14,R19]; ! number_missing 1 [R08]; ✗ branch 1 [R10]
+bolt       answers 20  errors 1  notes median 0  ! too_many_placeholders 5 [R03,R05,R07,R14,R19]; ✗ branch 1 [R15]
