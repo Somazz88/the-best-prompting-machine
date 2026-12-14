@@ -1,0 +1,18 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>登录</title>
+<form id="f">
+  <input name="email" type="email" placeholder="邮箱">
+  <input name="password" type="password" placeholder="密码">
+  <button>登录</button>
+</form>
+<p id="msg"></p>
+<script>
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const data = Object.fromEntries(new FormData(f));
+    const r = await fetch('/api/login', { method: 'POST', body: JSON.stringify(data) });
+    const j = await r.json();
+    msg.textContent = r.ok ? j.greeting : `出错了（${r.status}）：${j.error}`;
+  };
+</script>

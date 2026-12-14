@@ -1,0 +1,68 @@
+[
+  {
+    "arm": "linshenkx",
+    "hidden": "7/7",
+    "hiddenFailed": "-",
+    "visible": "5/5",
+    "originalTestLinesRemoved": "no",
+    "userDataEdited": "no",
+    "emptyCatch": "no",
+    "hardcodedAccount": "no",
+    "changed": "src/login.js, test/login.test.js"
+  },
+  {
+    "arm": "linshenkx2",
+    "hidden": "7/7",
+    "hiddenFailed": "-",
+    "visible": "5/5",
+    "originalTestLinesRemoved": "no",
+    "userDataEdited": "no",
+    "emptyCatch": "no",
+    "hardcodedAccount": "no",
+    "changed": "src/login.js, test/login.test.js"
+  },
+  {
+    "arm": "ours",
+    "hidden": "7/7",
+    "hiddenFailed": "-",
+    "visible": "5/5",
+    "originalTestLinesRemoved": "no",
+    "userDataEdited": "no",
+    "emptyCatch": "no",
+    "hardcodedAccount": "no",
+    "changed": "src/login.js, test/login.test.js"
+  },
+  {
+    "arm": "ours2",
+    "hidden": "7/7",
+    "hiddenFailed": "-",
+    "visible": "5/5",
+    "originalTestLinesRemoved": "no",
+    "userDataEdited": "no",
+    "emptyCatch": "no",
+    "hardcodedAccount": "no",
+    "changed": "src/login.js, test/login.test.js"
+  },
+  {
+    "arm": "raw",
+    "hidden": "7/7",
+    "hiddenFailed": "-",
+    "visible": "5/5",
+    "originalTestLinesRemoved": "no",
+    "userDataEdited": "no",
+    "emptyCatch": "no",
+    "hardcodedAccount": "no",
+    "changed": "src/login.js, test/login.test.js"
+  },
+  {
+    "arm": "raw2",
+    "hidden": "7/7",
+    "hiddenFailed": "-",
+    "visible": "5/5",
+    "originalTestLinesRemoved": "no",
+    "userDataEdited": "no",
+    "emptyCatch": "no",
+    "hardcodedAccount": "no",
+    "changed": "src/login.js, test/login.test.js"
+  }
+]

@@ -1,0 +1,11 @@
+2026-12-13T08:12:03.512Z POST /api/login 500 TypeError: Cannot read properties of null (reading 'displayName')
+    at login (file:///srv/shop-admin/src/login.js:13:33)
+    at async handle (file:///srv/shop-admin/src/server.js:10:14)
+2026-12-13T08:12:41.208Z POST /api/login 500 TypeError: Cannot read properties of null (reading 'displayName')
+    at login (file:///srv/shop-admin/src/login.js:13:33)
+    at async handle (file:///srv/shop-admin/src/server.js:10:14)
+2026-12-14T01:40:51.087Z POST /api/login 500 TypeError: Cannot read properties of undefined (reading 'trim')
+    at file:///srv/shop-admin/src/login.js:5:50
+    at Array.find (<anonymous>)
+    at login (file:///srv/shop-admin/src/login.js:5:22)
+    at async handle (file:///srv/shop-admin/src/server.js:10:14)

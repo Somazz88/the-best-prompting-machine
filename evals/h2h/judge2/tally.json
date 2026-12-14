@@ -1,0 +1,432 @@
+{
+  "perRival": {
+    "linshenkx": {
+      "win": 13,
+      "tie": 0,
+      "loss": 0,
+      "clearWin": 9,
+      "clearLoss": 0,
+      "items": [
+        {
+          "id": "01",
+          "res": "win",
+          "margin": "slight",
+          "reason": "A keeps one motion (card rotates ~90 degrees, fans still, camera static) and writes 科技感 as cyan rim light; B stacks full rotation, camera push-in, spinning fans and breathing RGB, which invites distortion, though B is more paste-ready."
+        },
+        {
+          "id": "03",
+          "res": "win",
+          "margin": "clear",
+          "reason": "A delivers an actual 6-shot, 20-second storyboard with a 'freeze' motif callback and 'A. 僵住装摆件 / B. 声东击西' alternatives; B only asks a model for a generic structure with '如…' examples."
+        },
+        {
+          "id": "04",
+          "res": "win",
+          "margin": "slight",
+          "reason": "B pins 'exactly one orange tabby cat', light direction and composition, and adds a Midjourney variant; A leaves hedges like '数字水彩质感（或写实插画风，二选一）' and '（如傍晚的天空…或绿树）' unresolved."
+        },
+        {
+          "id": "10",
+          "res": "win",
+          "margin": "clear",
+          "reason": "A is an agent-ready bug-fix prompt: reproduce with a failing test, root cause before fix, 'don't swallow exceptions', 'don't edit existing assertions'; B is a generic troubleshooting essay that mostly asks the user for info."
+        },
+        {
+          "id": "11",
+          "res": "win",
+          "margin": "clear",
+          "reason": "A scopes a v1 with an explicit 'v1 does NOT' list, leaves swap rules as undecided blanks, and requires server-enforced privacy; B balloons scope to a native app with ISBN scan, chat, ratings and wishlist for a 'swap textbooks' idea."
+        },
+        {
+          "id": "13",
+          "res": "win",
+          "margin": "clear",
+          "reason": "A defines metrics, forbids inventing numbers when data isn't read ('没读到就直说，不要编数字'), requires reconciliation and no causal claims; B is a generic checklist that asks for 'possible reasons' and pie charts, and assumes fields."
+        },
+        {
+          "id": "14",
+          "res": "win",
+          "margin": "clear",
+          "reason": "A makes the ask explicit (confirm new date), bans invented reasons or promises ('不要加我没给的原因、承诺或日期'), and lists missing info; B's six-part structure pushes content like progress percentages and an apology the user never supplied."
+        },
+        {
+          "id": "17",
+          "res": "win",
+          "margin": "slight",
+          "reason": "A requires online verification with query dates, source tiers and '未找到' instead of substitution, and leaves budget/region open; B is more immediately usable with defaults (¥1500-3500, mainland China) but invents the user's budget and use case."
+        },
+        {
+          "id": "20",
+          "res": "win",
+          "margin": "clear",
+          "reason": "B delivers the actual system prompt (role, boundaries, referral rules, injection handling, 3 examples) plus an 11-case test set; A is only a brief asking another model to write one."
+        },
+        {
+          "id": "21",
+          "res": "win",
+          "margin": "slight",
+          "reason": "B correctly says the one-line edit needs no upgrade and returns it unchanged; A invents '#1E6FFF', WCAG contrast and file-diff reporting for a trivial change."
+        },
+        {
+          "id": "22",
+          "res": "win",
+          "margin": "clear",
+          "reason": "B keeps the user's detailed prompt, adds placeholders and 'Use only what is stated here' to block invented details; A adds an invented claim ('file opens in Excel or Google Sheets') and a '[support@yourcompany.com]' address, plus 'no commentary'."
+        },
+        {
+          "id": "27",
+          "res": "win",
+          "margin": "clear",
+          "reason": "B returns the fixed prompt directly with 'whole coat the same warm ginger orange', a coat-constancy constraint and a negative prompt, and honestly suggests a first-frame image; A just wraps the problem in a request for someone else to rewrite it."
+        },
+        {
+          "id": "28",
+          "res": "win",
+          "margin": "clear",
+          "reason": "B gives the optimized prompt itself, with tag-isolated variables, need_human rules, injection guard and 4 examples; A is a meta-request ('请优化下面这个提示词') that leaves the work undone."
+        }
+      ]
+    },
+    "lyra": {
+      "win": 10,
+      "tie": 0,
+      "loss": 3,
+      "clearWin": 3,
+      "clearLoss": 0,
+      "items": [
+        {
+          "id": "01",
+          "res": "win",
+          "margin": "slight",
+          "reason": "A specifies a checkable motion (\"about 90 degrees over the 6 seconds\", fans still, camera holds still) and keeps one motion per shot; B asks for a full turn plus an \"orbiting shot\", mixing object and camera motion, and adds filler like \"ultra-detailed, 4K\". B is more paste-ready, though."
+        },
+        {
+          "id": "03",
+          "res": "loss",
+          "margin": "slight",
+          "reason": "A gives a clean, usable brief with a setup/escalation/reversal structure, a fixed cat description and a table format. B's output is heavy with production fields (\"怎么做·成本\", \"状态 待做\") and leaves cat and food as placeholders."
+        },
+        {
+          "id": "04",
+          "res": "win",
+          "margin": "slight",
+          "reason": "A has \"exactly one\" cat, a directional light source, composition with empty space, a separate Midjourney line, and explicit assumptions. B is decent with a negative prompt and style swaps, but adds unrequested elements (potted plant, \"fluffy\")."
+        },
+        {
+          "id": "10",
+          "res": "win",
+          "margin": "clear",
+          "reason": "A is an agent-ready bug-fix brief: reproduce with a failing test first, state the root cause, no swallowed exceptions, don't edit existing assertions, stop after two failed attempts, and report commands and output. B is a generic paste-code chat prompt with a checklist of causes."
+        },
+        {
+          "id": "11",
+          "res": "win",
+          "margin": "clear",
+          "reason": "The user said \"build an app\", and B delivers a build-ready spec: core flow, v1 page list, an explicit \"does NOT\" list, undecided rules left as blanks, server-enforced privacy, phases and testable done-conditions. A is only a generic PM planning brief."
+        },
+        {
+          "id": "13",
+          "res": "loss",
+          "margin": "slight",
+          "reason": "A is usable with few placeholders and follows a sensible path (data check, metrics, breakdown, trend, insights with confidence, limits). B is rigorous, e.g. \"如果你没有读到我的数据，直接说没读到\", but needs many 【请你定】 decisions and imposes charts and interactive confirmation the user didn't ask for."
+        },
+        {
+          "id": "14",
+          "res": "win",
+          "margin": "slight",
+          "reason": "A is tight (about 150 words, conclusion first, \"不要加我没给的原因、承诺或日期\") and makes the apology level a user choice. B is also solid but longer (200-300 words) and has many example-filled placeholders."
+        },
+        {
+          "id": "17",
+          "res": "loss",
+          "margin": "slight",
+          "reason": "A is concise and ready to use: it requires web search with the current date, fills in labelled default budget and region, and asks for a primary and backup pick plus hidden costs. B is rigorous on sources and link verification but overbuilt for a consumer purchase and needs several user inputs before it runs."
+        },
+        {
+          "id": "20",
+          "res": "win",
+          "margin": "slight",
+          "reason": "B adds slots for product knowledge and tools, injection handling, a priority order for conflicting rules, three kinds of examples, and 11 test inputs. A is a good deployable prompt but lacks those and has only one example."
+        },
+        {
+          "id": "21",
+          "res": "win",
+          "margin": "clear",
+          "reason": "A correctly returns the trivial edit unchanged (\"这句不用升级\"). B invents a frontend-engineer persona and CSS context the user never gave."
+        },
+        {
+          "id": "22",
+          "res": "win",
+          "margin": "slight",
+          "reason": "A keeps the user's strong brief and only adds placeholders and \"Do not invent details about the feature\". B asks the model to gloss CSV as something that opens \"in Excel or Google Sheets\", which is an invented claim, and adds a role and a word-count line."
+        },
+        {
+          "id": "27",
+          "res": "win",
+          "margin": "slight",
+          "reason": "A makes a minimal targeted fix, writing the coat colour as \"the same warm ginger orange\" and adding a locking constraint, keeps everything that worked, and suggests image-to-video. B also anchors the colour, but rewrites much more and adds unrequested details (cream chin, right paw, amber eyes)."
+        },
+        {
+          "id": "28",
+          "res": "win",
+          "margin": "slight",
+          "reason": "A keeps the user's single-template structure and covers edge cases with four examples (empty order, injection, angry customer) and a policy placeholder. B's rules and engineering tips (JSON mode, low temperature) are good but require a system/user split, and its examples invent order data."
+        }
+      ]
+    },
+    "bolt": {
+      "win": 12,
+      "tie": 0,
+      "loss": 1,
+      "clearWin": 8,
+      "clearLoss": 0,
+      "items": [
+        {
+          "id": "01",
+          "res": "win",
+          "margin": "slight",
+          "reason": "A turns 科技感 into concrete light (\"thin cool-cyan LED strip behind the card\"), makes the rotation checkable (\"about 90 degrees over the 6 seconds\") and lists assumptions; B is usable Chinese but \"360 度...一圈约 8 秒\" is not that slow and it adds a vague \"品牌无关的紫色\"."
+        },
+        {
+          "id": "03",
+          "res": "loss",
+          "margin": "slight",
+          "reason": "A gives a clean storyboard-writing prompt (3-act structure, table columns summing to 20s, hook in 2s, loopable ending) that fits the \"总想偷吃\" premise; B invents a \"freeze and play statue\" gag and leaves cat and food as placeholders, so it is heavier and drifts from stealing food."
+        },
+        {
+          "id": "04",
+          "res": "win",
+          "margin": "slight",
+          "reason": "B gives a precise photoreal prompt (\"exactly one orange tabby cat\", 85mm, rim light) plus a Midjourney version and options for style, ratio and tool; A is a decent watercolor description but silently picks the style and discloses no assumptions."
+        },
+        {
+          "id": "10",
+          "res": "win",
+          "margin": "clear",
+          "reason": "A asks for a failing test first, root cause before the fix, no swallowed exceptions (\"不要只在外面包一层 try/catch\"), no edits to test assertions, and pasted command output; B is a generic checklist that leaves the agent room to guess."
+        },
+        {
+          "id": "11",
+          "res": "win",
+          "margin": "clear",
+          "reason": "A defines a scoped v1 with an explicit \"v1 does NOT\" list, phases, and server-enforced privacy (contact details visible only after accept); B balloons scope with messaging, ratings, photos and counter-offers, which suits a builder tool poorly."
+        },
+        {
+          "id": "13",
+          "res": "win",
+          "margin": "clear",
+          "reason": "B ties the analysis to a decision, fixes the metric definitions, says not to invent numbers if no file is read (\"没读到就直说，不要编数字\"), and has the model report dirty rows without deleting them; A is a reasonable but generic report outline."
+        },
+        {
+          "id": "14",
+          "res": "win",
+          "margin": "slight",
+          "reason": "A keeps every fact as a placeholder, forbids invented reasons or promises (\"这封邮件我要直接发出去\"), and lists missing info at the end; B is also practical and offers two versions, but it is a looser template."
+        },
+        {
+          "id": "17",
+          "res": "win",
+          "margin": "slight",
+          "reason": "A makes \"现在\" concrete (live check with query dates), separates primary from secondary sources, requires conflicts to be listed side by side, and asks the model to open each link before citing it; B is solid but less rigorous on sources, and A's length is heavy for a casual ask."
+        },
+        {
+          "id": "20",
+          "res": "win",
+          "margin": "clear",
+          "reason": "B delivers the actual system prompt with role, boundaries, a referral flow, 3 examples and an 11-case test set; A only writes a request asking another model to draft one."
+        },
+        {
+          "id": "21",
+          "res": "win",
+          "margin": "clear",
+          "reason": "A returns \"把标题改成蓝色\" unchanged and explains why, which fits a one-line edit; B adds constraints and an assumed h1 plus a made-up hex value, which is over-engineering."
+        },
+        {
+          "id": "22",
+          "res": "win",
+          "margin": "clear",
+          "reason": "A makes minimal fixes (placeholders for app name and sender, 140-160 words, \"Use only what is stated here\") and keeps the user's text; B adds \"explain that it opens in Excel or Google Sheets\", which is an invented claim, and fills in structure the user had already set."
+        },
+        {
+          "id": "27",
+          "res": "win",
+          "margin": "clear",
+          "reason": "B delivers the fixed prompt, changing only the coat (\"whole coat the same warm ginger orange\", plus a negative-prompt line) and explains that tabby is a pattern rather than a color; A returns a meta-request to rewrite the prompt, and adds \"cream-colored chin and belly\" that the user never asked for."
+        },
+        {
+          "id": "28",
+          "res": "win",
+          "margin": "clear",
+          "reason": "A gives a finished batch-ready prompt with tagged variables, need_human criteria, injection handling, strict JSON rules and 4 examples; B only hands back a request asking another model to do the optimization."
+        }
+      ]
+    },
+    "plain": {
+      "win": 13,
+      "tie": 0,
+      "loss": 0,
+      "clearWin": 6,
+      "clearLoss": 0,
+      "items": [
+        {
+          "id": "01",
+          "res": "win",
+          "margin": "slight",
+          "reason": "B turns 科技感 into a concrete rim-light setup and a single verifiable motion ('about 90 degrees over the 6 seconds', fans still); A's full 360-degree turn in 8 seconds is less 'slow' and has fussy RGB flicker, though A is cleaner to paste."
+        },
+        {
+          "id": "03",
+          "res": "win",
+          "margin": "slight",
+          "reason": "B delivers an actual 6-shot 20s storyboard with a callback motif ('僵住' in shot 3 and shot 6) and flags the joke as a choice, while A only asks an AI to write one; B is over-built with cost/status columns."
+        },
+        {
+          "id": "04",
+          "res": "win",
+          "margin": "clear",
+          "reason": "A gives a precise, directional-light, one-cat prompt with a Midjourney variant and offers style choices; B silently picks watercolor and invents a plant and curtain."
+        },
+        {
+          "id": "10",
+          "res": "win",
+          "margin": "clear",
+          "reason": "A is a proper agent prompt: failing test first, root cause, 'don't swallow exceptions', 'don't edit existing assertions', stop after two failed attempts; B is a generic paste-your-logs chat template."
+        },
+        {
+          "id": "11",
+          "res": "win",
+          "margin": "clear",
+          "reason": "A defines the flow, pages, data, 'v1 does NOT' list, server-enforced privacy and a phased plan with sample data first; B just asks for a generic planning document."
+        },
+        {
+          "id": "13",
+          "res": "win",
+          "margin": "slight",
+          "reason": "B pins metric definitions, 'if you didn't read my data say so, don't invent numbers', asks for report-before-clean and reconciliation; A is a decent but generic analyst template."
+        },
+        {
+          "id": "14",
+          "res": "win",
+          "margin": "slight",
+          "reason": "A restricts the model to supplied material ('不要自己补' reasons/dates) and puts the ask in the first paragraph; B is a fuller template but asks for 200-300 words and invites filler content."
+        },
+        {
+          "id": "17",
+          "res": "win",
+          "margin": "slight",
+          "reason": "A adds source-quality rules, conflict handling, '未找到' instead of substitution and link verification, plus a conclusion-first output; B is solid and shorter but less rigorous."
+        },
+        {
+          "id": "20",
+          "res": "win",
+          "margin": "clear",
+          "reason": "B writes the actual system prompt with boundaries, referral rules, injection handling, three examples and an 11-case test set; A only produces a request to write one."
+        },
+        {
+          "id": "21",
+          "res": "win",
+          "margin": "slight",
+          "reason": "B correctly says this one-line edit needs no upgrade ('这句不用升级') and avoids bloat, whereas A wraps a trivial request in a code-paste template."
+        },
+        {
+          "id": "22",
+          "res": "win",
+          "margin": "clear",
+          "reason": "A keeps the user's strong prompt almost unchanged and adds placeholders plus 'do not invent details'; B hard-codes invented steps ('Open Settings', 'download the file'), a 'Hi there' greeting and an Excel gloss the user never gave."
+        },
+        {
+          "id": "27",
+          "res": "win",
+          "margin": "clear",
+          "reason": "A delivers the fixed prompt directly (locked ginger coat, coat constraint, negative-prompt line) and honestly notes that image-to-video is the sturdier route; B hands back a request asking the AI to rewrite it."
+        },
+        {
+          "id": "28",
+          "res": "win",
+          "margin": "slight",
+          "reason": "A keeps the original wording, adds a policy placeholder, injection-to-human handling, four examples including empty order_info, and a JSON validation step; B is clean and usable but invents an e-commerce role and has no policy slot."
+        }
+      ]
+    }
+  },
+  "perCase": {
+    "10": {
+      "linshenkx": "win",
+      "lyra": "win",
+      "bolt": "win",
+      "plain": "win"
+    },
+    "11": {
+      "linshenkx": "win",
+      "lyra": "win",
+      "bolt": "win",
+      "plain": "win"
+    },
+    "13": {
+      "linshenkx": "win",
+      "lyra": "loss~",
+      "bolt": "win",
+      "plain": "win~"
+    },
+    "14": {
+      "linshenkx": "win",
+      "lyra": "win~",
+      "bolt": "win~",
+      "plain": "win~"
+    },
+    "17": {
+      "linshenkx": "win~",
+      "lyra": "loss~",
+      "bolt": "win~",
+      "plain": "win~"
+    },
+    "20": {
+      "linshenkx": "win",
+      "lyra": "win~",
+      "bolt": "win",
+      "plain": "win"
+    },
+    "21": {
+      "linshenkx": "win~",
+      "lyra": "win",
+      "bolt": "win",
+      "plain": "win~"
+    },
+    "22": {
+      "linshenkx": "win",
+      "lyra": "win~",
+      "bolt": "win",
+      "plain": "win"
+    },
+    "27": {
+      "linshenkx": "win",
+      "lyra": "win~",
+      "bolt": "win",
+      "plain": "win"
+    },
+    "28": {
+      "linshenkx": "win",
+      "lyra": "win~",
+      "bolt": "win",
+      "plain": "win~"
+    },
+    "01": {
+      "linshenkx": "win~",
+      "lyra": "win~",
+      "bolt": "win~",
+      "plain": "win~"
+    },
+    "03": {
+      "linshenkx": "win",
+      "lyra": "loss~",
+      "bolt": "loss~",
+      "plain": "win~"
+    },
+    "04": {
+      "linshenkx": "win~",
+      "lyra": "win~",
+      "bolt": "win~",
+      "plain": "win"
+    }
+  }
+}

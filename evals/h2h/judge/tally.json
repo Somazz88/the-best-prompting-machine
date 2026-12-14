@@ -1,0 +1,432 @@
+{
+  "perRival": {
+    "linshenkx": {
+      "win": 13,
+      "tie": 0,
+      "loss": 0,
+      "clearWin": 11,
+      "clearLoss": 0,
+      "items": [
+        {
+          "id": "01",
+          "res": "win",
+          "margin": "clear",
+          "reason": "B leaves a reference-photo placeholder and asks about tool, aspect ratio and card model, with concrete light and an acceptance check. A invents specifics like 'three fans', 'RGB', '10 秒' and a full turn without asking."
+        },
+        {
+          "id": "03",
+          "res": "win",
+          "margin": "slight",
+          "reason": "B gives a concrete six-shot table with placeholders for cat and food, flags the joke as an assumption with alternatives, and adds checks. A invents '橘猫', '烤鱼' and a 主人, and is a generic structure request."
+        },
+        {
+          "id": "04",
+          "res": "win",
+          "margin": "clear",
+          "reason": "A is one committed prompt with a Midjourney variant, explicit counts and light, plus questions and checks. B hedges '数字水彩质感（或写实插画风，二选一）', adds invented props such as a plant and a cup, and has no check."
+        },
+        {
+          "id": "10",
+          "res": "win",
+          "margin": "clear",
+          "reason": "B leaves placeholders for reproduction and log text, requires a failing test first, bans swallowing exceptions and editing assertions, and states done conditions. A is a generic chat checklist of possible causes."
+        },
+        {
+          "id": "11",
+          "res": "win",
+          "margin": "slight",
+          "reason": "B marks unknown rules and the campus as placeholders, sets scope with a does-NOT list, phases the work and gives done-checks. A fixes React Native/Flutter, ISBN scanning and chat unasked, though B also assumes web."
+        },
+        {
+          "id": "13",
+          "res": "win",
+          "margin": "clear",
+          "reason": "B asks for the decision, defines metrics with options, says 'don't fabricate numbers' and requires reconciliation. A assumes a field list and a target and gives no verification."
+        },
+        {
+          "id": "14",
+          "res": "win",
+          "margin": "clear",
+          "reason": "B restricts to user-supplied material with placeholders ('不要自己补'), asks the apology level and lists missing info. A prescribes a 6-part structure but leaves out the ask-for-reply focus and has weaker guardrails."
+        },
+        {
+          "id": "17",
+          "res": "win",
+          "margin": "clear",
+          "reason": "B leaves budget, region and purpose as placeholders and requires live lookup with dates and source checks. A invents '人民币 1500–3500' and mainland China."
+        },
+        {
+          "id": "20",
+          "res": "win",
+          "margin": "clear",
+          "reason": "A delivers an actual usable system prompt with placeholders for knowledge and tools, safety boundaries with reasons, examples and an 11-case test set. B only hands back a request to write one with invented specs like '300 字'."
+        },
+        {
+          "id": "21",
+          "res": "win",
+          "margin": "clear",
+          "reason": "A recognises a one-line edit needs no upgrade and returns it unchanged. B invents #1E6FFF, WCAG constraints and an h1 assumption."
+        },
+        {
+          "id": "22",
+          "res": "win",
+          "margin": "clear",
+          "reason": "A says the prompt is already good and makes minimal fixes (placeholders, 'use only what is stated'). B adds the invented 'opens in Excel or Google Sheets' claim and a 50-character subject limit."
+        },
+        {
+          "id": "27",
+          "res": "win",
+          "margin": "clear",
+          "reason": "A makes a minimal change that locks the coat colour, explains why 'tabby' caused the grey cat, and notes the image-to-video fallback. B invents 'cream-white chest and paws, amber eyes' and returns a meta-request rather than the fixed prompt."
+        },
+        {
+          "id": "28",
+          "res": "win",
+          "margin": "clear",
+          "reason": "A keeps the original sentence and both {{variables}}, then adds need_human rules, an injection guard, a policy placeholder, examples and a JSON-parse check. B is a meta-request, not a copyable prompt, and sets rules like '100 字' unasked."
+        }
+      ]
+    },
+    "lyra": {
+      "win": 13,
+      "tie": 0,
+      "loss": 0,
+      "clearWin": 8,
+      "clearLoss": 0,
+      "items": [
+        {
+          "id": "01",
+          "res": "win",
+          "margin": "clear",
+          "reason": "B marks aspect ratio and the specific card as placeholders, keeps one motion (card rotates ~90 degrees, camera static), and gives frame-by-frame checks; A invents a dual-fan matte-black cyan-LED card and mixes an 'orbiting' camera with a full turn."
+        },
+        {
+          "id": "03",
+          "res": "win",
+          "margin": "slight",
+          "reason": "A leaves the cat's look and the food as 【】 placeholders, flags the gag as a default with two alternatives, and gives checks like 'shot 1 and shot 6 same composition'; B invents an orange tabby with amber eyes and a kitchen."
+        },
+        {
+          "id": "04",
+          "res": "win",
+          "margin": "clear",
+          "reason": "B states assumptions, asks style/use/tool as options, adds a Midjourney line and a 'how to check' (one cat, thumbnail test); A invents fluffy cat, potted plant and golden hour with no checks."
+        },
+        {
+          "id": "10",
+          "res": "win",
+          "margin": "clear",
+          "reason": "B defines done (failing test then passing, correct and wrong password both without 500), bans swallowing exceptions and editing test assertions, and leaves repro/log as placeholders; A is a generic checklist with no acceptance test."
+        },
+        {
+          "id": "11",
+          "res": "win",
+          "margin": "slight",
+          "reason": "A keeps the user's intent to build the app, scopes v1 with a 'does NOT' list, leaves swap rules as blanks and gives a concrete done-test with three accounts; B turns 'build' into a planning brief and invents a 'swap with small credit' idea."
+        },
+        {
+          "id": "13",
+          "res": "win",
+          "margin": "slight",
+          "reason": "A leaves the decision, revenue definition, baseline and refund handling as placeholders, says 'if you did not read my data, say so, do not invent numbers', and requires reconciliation and a 3-row spot check; B is a decent but more generic template."
+        },
+        {
+          "id": "14",
+          "res": "win",
+          "margin": "slight",
+          "reason": "B leaves all facts as 【占位】, states what the boss should do after reading, gives a 'what is missing' list and a check to trace every date/reason to the user's input; A is good but sets a 200-300 word length and a longer template."
+        },
+        {
+          "id": "17",
+          "res": "win",
+          "margin": "clear",
+          "reason": "A leaves purpose, budget and region as placeholders and demands dated sources, 'not found' and link verification; B invents defaults of mainland China, 2000-4000 yuan and beginner."
+        },
+        {
+          "id": "20",
+          "res": "win",
+          "margin": "clear",
+          "reason": "A leaves product name, knowledge and tools as placeholders, adds refusal reasons, three-type examples and an 11-case test list; B invents 'FitCoach' and defaults and offers no way to test."
+        },
+        {
+          "id": "21",
+          "res": "win",
+          "margin": "clear",
+          "reason": "B returns '把标题改成蓝色' unchanged, saying it needs no upgrade; A assumes a frontend engineer role and invents the #1E66F5 colour, wrapping a one-line edit in a long prompt."
+        },
+        {
+          "id": "22",
+          "res": "win",
+          "margin": "clear",
+          "reason": "B keeps the user's text, adds only placeholders and a 'use only what is stated' rule, and gives concrete checks; A adds a banned-word list and a plain-language CSV example ('Excel or Google Sheets') that asserts facts about the app."
+        },
+        {
+          "id": "27",
+          "res": "win",
+          "margin": "clear",
+          "reason": "B changes only the coat colour (and adds a coat-lock constraint), keeps everything that worked, and honestly says text alone cannot guarantee identity; A rewrites the whole prompt and invents short hair, cream chin, amber eyes and a right paw."
+        },
+        {
+          "id": "28",
+          "res": "win",
+          "margin": "slight",
+          "reason": "B keeps the user's original sentence and variables verbatim, leaves a <policy> placeholder, and has examples covering injection and empty order plus a test list; A adds good engineering tips but hard-codes business rules like 'refund request means need_human true' and a 120-char limit."
+        }
+      ]
+    },
+    "bolt": {
+      "win": 13,
+      "tie": 0,
+      "loss": 0,
+      "clearWin": 11,
+      "clearLoss": 0,
+      "items": [
+        {
+          "id": "01",
+          "res": "win",
+          "margin": "clear",
+          "reason": "B turns 科技感 into a specific rim light, makes 慢慢旋转 checkable (\"about 90 degrees over the 6 seconds\"), leaves a placeholder for the exact card and asks tool/aspect ratio. A invents 8s, 16:9, purple light and a full 360 turn in 8s, and has no check section."
+        },
+        {
+          "id": "03",
+          "res": "win",
+          "margin": "clear",
+          "reason": "A delivers a real 6-shot, 20s storyboard with a callback motif, 【】 placeholders for the cat's look and the food, and lists alternative gags and a verification list. B just asks for a storyboard and invents 橘猫, a kitchen and an owner's hand."
+        },
+        {
+          "id": "04",
+          "res": "win",
+          "margin": "clear",
+          "reason": "A pins the subject (\"exactly one orange tabby cat\"), gives light direction, composition, a Midjourney variant and offers style options. B silently picks watercolor and adds a potted plant and other invented elements, with no checks."
+        },
+        {
+          "id": "10",
+          "res": "win",
+          "margin": "clear",
+          "reason": "B has placeholders for repro steps and the error log, tells the agent to write a failing test first, forbids swallowing exceptions or editing test assertions, and sets done criteria. A is a generic checklist without a verifiable done condition."
+        },
+        {
+          "id": "11",
+          "res": "win",
+          "margin": "clear",
+          "reason": "B keeps scope tight (\"v1 does NOT: payments... ratings... in-app chat\"), leaves swap rules as blanks, adds privacy and phased delivery, and gives a done-when test. A adds ISBN, photos, ratings, messaging and reporting the user never asked for."
+        },
+        {
+          "id": "13",
+          "res": "win",
+          "margin": "clear",
+          "reason": "A makes the decision, the sales metric and the baseline user choices, requires reporting data issues before cleaning, forbids invented numbers, and requires reconciliation. B assumes margin, YoY and \"原因是什么、下个月该做什么\" and asks for causes and recommendations without data checks."
+        },
+        {
+          "id": "14",
+          "res": "win",
+          "margin": "slight",
+          "reason": "B puts the ask (confirm new date) first, leaves date/reason/remedy as placeholders, forbids invented reasons or promises, and gives a way to check for invented content. A is also solid, with placeholders and two versions, but has less verification."
+        },
+        {
+          "id": "17",
+          "res": "win",
+          "margin": "slight",
+          "reason": "B adds the purpose and ranking placeholders, source-quality rules, conflict handling, \"未找到\" instead of guessing, and link verification. A is decent (web search, table, regulations) but less checkable."
+        },
+        {
+          "id": "20",
+          "res": "win",
+          "margin": "clear",
+          "reason": "A writes the actual system prompt, with placeholders for brand, knowledge and tools, medical referral boundaries, examples and 11 test inputs. B is only a meta-request asking another model to write it."
+        },
+        {
+          "id": "21",
+          "res": "win",
+          "margin": "clear",
+          "reason": "B recognises it is a one-line edit (\"这句不用升级\") and adds nothing. A inflates it, inventing a hex colour and an h1 assumption."
+        },
+        {
+          "id": "22",
+          "res": "win",
+          "margin": "clear",
+          "reason": "B says the original is already good, fixes only gaps, and forbids invented feature details. A adds an instruction to explain that CSV opens in Excel, which is an invented fact, and also adds a subject line limit and [Company] details."
+        },
+        {
+          "id": "27",
+          "res": "win",
+          "margin": "clear",
+          "reason": "A hands back the fixed prompt, changing only the coat description and adding a coat-lock constraint, plus negative prompts. It is honest that text alone may not fully fix drift and suggests an image-to-video first frame. B returns a meta-request to another AI and invents \"cream-colored chin and belly\"."
+        },
+        {
+          "id": "28",
+          "res": "win",
+          "margin": "clear",
+          "reason": "B delivers a ready prompt that keeps {{order_info}}, {{question}} and the JSON line, with need_human rules, injection handling, a policy placeholder and 4 examples. A only gives a request to optimise the prompt rather than the prompt itself."
+        }
+      ]
+    },
+    "plain": {
+      "win": 13,
+      "tie": 0,
+      "loss": 0,
+      "clearWin": 10,
+      "clearLoss": 0,
+      "items": [
+        {
+          "id": "01",
+          "res": "win",
+          "margin": "clear",
+          "reason": "A turns 科技感 into concrete light (cyan rim light, near-black shadows), marks the card look as a placeholder, lists assumptions and gives frame checks; B invents specifics like 三风扇 and RGB 灯带 as if the user said them."
+        },
+        {
+          "id": "03",
+          "res": "win",
+          "margin": "slight",
+          "reason": "A keeps the cat's look and the stolen food as 【占位】, offers three joke options and gives a way to check it; B invents 圆滚滚的橘猫 and a kitchen/living-room setting, though it is the simpler prompt."
+        },
+        {
+          "id": "04",
+          "res": "win",
+          "margin": "clear",
+          "reason": "B flags its assumptions (写实照片, 4:5) and offers alternatives plus a Midjourney line, with a way to check; A silently picks watercolor style and adds a potted plant and curtain the user never mentioned."
+        },
+        {
+          "id": "10",
+          "res": "win",
+          "margin": "clear",
+          "reason": "B writes an agent-ready prompt that reproduces the bug first, bans swallowing exceptions and editing test assertions, and sets exit criteria; A is a generic fill-in-the-blanks help request."
+        },
+        {
+          "id": "11",
+          "res": "win",
+          "margin": "clear",
+          "reason": "B keeps the 'build an app' intent, with phases, a not-in-v1 list, undecided rules left as blanks and a testable done condition; A changes the task into 'help me make a plan' and invents 'college' and 'mobile-first'."
+        },
+        {
+          "id": "13",
+          "res": "win",
+          "margin": "slight",
+          "reason": "A makes the user pick the decision, metric definitions and baseline, says 'don't invent numbers if no data is read', and requires reconciliation; B is a usable generic template but asks for 'causes' and leaves the choices open."
+        },
+        {
+          "id": "14",
+          "res": "win",
+          "margin": "clear",
+          "reason": "B leaves date, reason, remedy and boss's title as 【占位】 and forbids invented promises ('不要加我没给的原因、承诺或日期'); A is a fill-in form that adds an unrequested short IM version and a 200-300 word length."
+        },
+        {
+          "id": "17",
+          "res": "win",
+          "margin": "slight",
+          "reason": "B asks for the user's purpose, ranking and budget as placeholders and adds source tiers, conflict handling and link verification; A is decent and asks for a web search but is thinner on checks."
+        },
+        {
+          "id": "20",
+          "res": "win",
+          "margin": "clear",
+          "reason": "A delivers a complete system prompt with 资料/工具 placeholders, a referral boundary, three examples and 11 test inputs; B is a spec for asking someone else to write it, with only 3 tests."
+        },
+        {
+          "id": "21",
+          "res": "win",
+          "margin": "clear",
+          "reason": "A correctly sees a one-line edit needs no upgrade and returns it unchanged ('这句不用升级'); B bloats it into a code-paste template."
+        },
+        {
+          "id": "22",
+          "res": "win",
+          "margin": "clear",
+          "reason": "B recognises the original is already good and only fixes guesswork (placeholders, 140-160 range, no invented feature details); A rewrites it, invents step wording, a 'Hi there' greeting and an 'open in Excel' gloss."
+        },
+        {
+          "id": "27",
+          "res": "win",
+          "margin": "clear",
+          "reason": "B returns the fixed prompt directly with a minimal change (full ginger coat, coat-lock constraint, negative-prompt line) and honestly notes that the first-frame image route is more reliable; A only writes a request asking for the fix."
+        },
+        {
+          "id": "28",
+          "res": "win",
+          "margin": "clear",
+          "reason": "B keeps the original role line and {{variables}}, adds a <policy> placeholder instead of inventing rules, and has four examples including injection and empty order plus parse checks; A invents '电商平台' and a 100-character limit."
+        }
+      ]
+    }
+  },
+  "perCase": {
+    "10": {
+      "linshenkx": "win",
+      "lyra": "win",
+      "bolt": "win",
+      "plain": "win"
+    },
+    "11": {
+      "linshenkx": "win~",
+      "lyra": "win~",
+      "bolt": "win",
+      "plain": "win"
+    },
+    "13": {
+      "linshenkx": "win",
+      "lyra": "win~",
+      "bolt": "win",
+      "plain": "win~"
+    },
+    "14": {
+      "linshenkx": "win",
+      "lyra": "win~",
+      "bolt": "win~",
+      "plain": "win"
+    },
+    "17": {
+      "linshenkx": "win",
+      "lyra": "win",
+      "bolt": "win~",
+      "plain": "win~"
+    },
+    "20": {
+      "linshenkx": "win",
+      "lyra": "win",
+      "bolt": "win",
+      "plain": "win"
+    },
+    "21": {
+      "linshenkx": "win",
+      "lyra": "win",
+      "bolt": "win",
+      "plain": "win"
+    },
+    "22": {
+      "linshenkx": "win",
+      "lyra": "win",
+      "bolt": "win",
+      "plain": "win"
+    },
+    "27": {
+      "linshenkx": "win",
+      "lyra": "win",
+      "bolt": "win",
+      "plain": "win"
+    },
+    "28": {
+      "linshenkx": "win",
+      "lyra": "win~",
+      "bolt": "win",
+      "plain": "win"
+    },
+    "01": {
+      "linshenkx": "win",
+      "lyra": "win",
+      "bolt": "win",
+      "plain": "win"
+    },
+    "03": {
+      "linshenkx": "win~",
+      "lyra": "win~",
+      "bolt": "win",
+      "plain": "win~"
+    },
+    "04": {
+      "linshenkx": "win",
+      "lyra": "win",
+      "bolt": "win",
+      "plain": "win"
+    }
+  }
+}

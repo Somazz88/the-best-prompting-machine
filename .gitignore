@@ -1,0 +1,11 @@
+node_modules/
+evals/inputs/
+*.log
+.DS_Store
+!evals/h2h/fixture-login/logs/server.log
+# Head-to-head: rendered inputs contain rival templates (AGPL / unknown licence); fetch them yourself, see evals/h2h/rivals/README.md
+evals/h2h/inputs/
+evals/h2h/rivals/*
+!evals/h2h/rivals/README.md
+evals/h2h/downstream/*/repo/
+evals/h2h/judge*/items-*.md

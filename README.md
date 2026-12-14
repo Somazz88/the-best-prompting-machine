@@ -1,0 +1,171 @@
+# 升级器 · Prompt Upgrader
+
+把一句大白话，改写成行家会写的 prompt。覆盖 20 个最常用的领域，可以装成 Agent Skill 或 MCP 服务器，也能直接贴进 GPTs、Gemini Gems、Claude Projects。开源，不需要 API key。
+
+[English](README.en.md)
+
+```
+你说：  做一个显卡在桌上慢慢旋转的视频，要有科技感
+```
+
+```
+STYLE: Photoreal product film, cool-toned, precise and high-tech. One continuous shot, 8 seconds, 16:9.
+SUBJECT: A graphics card lying flat on a dark desk with a subtle satin sheen. [Describe it from your
+  reference photo: shroud color, number of fans, backplate material. Without a photo the model will
+  invent the card's look.]
+ACTION: The graphics card turns slowly in place around its vertical axis, like on a turntable, about
+  90 degrees over the 8 seconds at a constant gentle speed. As it turns, a thin band of light slides
+  along the edge of the shroud. The card stays on the same spot on the desk.
+CAMERA: Medium close-up, low angle about 20 degrees above the desk, static, 85mm look, shallow depth of field.
+LIGHTING: A large softbox above and to the left falls on the shroud; a cyan rim light from behind-right
+  outlines the card's edges and the metal fins; near-black shadows.
+AVOID: no readable text, no logos, no watermark; the card stays rigid; no cuts, no camera shake.
+```
+
+后面还会附上：改了什么、替你假设了什么、要你定的问题（带选项）、拿到成品后怎么验。完整输出见 [evals/outputs/01.md](evals/outputs/01.md)。
+
+## 它和「帮我优化一下 prompt」有什么不同
+
+**不是把 prompt 写长，是把决定做全。**行家的 prompt 赢在写清了外行想不到的决定：光从哪来、镜头停在哪、验收标准是什么、读者是谁。「科技感」「高质量」「8k」这种词模型只能猜，升级器把它们换成具体的决定。
+
+**你写了的不换，事实不编，拿去就能用。**你说「显卡」，它不会变成「GPU 芯片」。数字、品牌、价格、业务规则这类只有你知道的事实，它一个都不替你编：缺了就留【占位】，在最后问你，最多 3 个。画幅、光、长相、结构、预算区间这类品味和惯例，它按行家做法替你定好、写进 prompt，再告诉你定了什么、还能换成什么。
+
+**每个领域一份行家手册。**同一句「做个 logo」，写给 Midjourney 和写给设计师是两条 prompt。每份手册都有：行家会写清的槽位、不能编缺了就问、模板、行家词（附白话）、常见坑、工具差异、示例、怎么验，以及官方文档出处。
+
+**手册对照过各行的标杆。**每份手册都拿该领域打得开的官方提示指南和标杆写法对过一遍（Veo、Sora、可灵、Seedance、GPT Image、Gemini、FLUX、Ideogram、ElevenLabs、Meshy、Lovable、v0、Google Ads……），过时的说法换掉了；打不开的几家（如 Suno、Recraft）没有据此改动，都记在 [docs/benchmarks/](docs/benchmarks/)。也和 19 个有名的升级器、优化器做了横评（大多是 GitHub 开源项目，也有 Anthropic、OpenAI 的官方优化器和网上流传的 Lyra），借了 8 条，不借的也写了原因：[docs/comparison.md](docs/comparison.md)。
+
+**该不升级的时候不升级。**「把标题改成蓝色」「价格改成 99」照字面做。原 prompt 已经写得很好，就只查四类不改就会出错的问题（指令打架、输出格式不清、示例和指令对不上、会逼模型编造的缺口）。你自己 prompt 里的 `{{变量}}`、JSON 格式原样保留。
+
+**跑完不对，回来说一句。**告诉它你看到了什么（「猫的花色每次都不一样」），它只改那一处，不把整条重写。
+
+**两种模式。**只交出升级后的 prompt，拿去别的工具用；或者在 Claude Code、Cursor 这类 agent 里，升级完直接去做。
+
+## 20 个领域
+
+| | 领域 | 例子 |
+|---|---|---|
+| 01 | 视频生成（单镜头） | 做一个咖啡倒进杯子的慢动作视频 |
+| 02 | 动画与动效 | 把 logo 做成 3 秒片头动画 |
+| 03 | 分镜与整片设计 | 20 秒的猫咪搞笑短视频分镜 |
+| 04 | 图像生成 | 画一只坐在窗台上的橘猫 |
+| 05 | 商品图与广告素材 | 给保温杯做电商主图 |
+| 06 | 改图与参考图编辑 | 把背景换成海边，人不要变 |
+| 07 | 平面设计：Logo / 海报 / 封面 | 奶茶店 logo、海报、YouTube 缩略图 |
+| 08 | 音乐、配音与音效 | 用 Suno 写一首夏天的歌 |
+| 09 | 3D 模型与游戏美术 | 低多边形宝剑模型 |
+| 10 | 现有代码库里改代码 | 登录页报错 500，帮我修 |
+| 11 | 从零做 App / 网站 / 小工具 | 我想做一个记账 App |
+| 12 | 界面与体验设计 | 设计一个设置页，要好看 |
+| 13 | 数据分析、表格与图表 | 分析这个月的销售数据 |
+| 14 | 写作、改稿、翻译、总结 | 写封邮件给老板说项目要延期 |
+| 15 | 营销文案与社媒内容 | 新品的 Instagram 文案 |
+| 16 | 小说、故事与剧本 | 给 5 岁小孩的睡前故事 |
+| 17 | 查资料与调研 | 入门无人机哪款值得买 |
+| 18 | 学习与讲解 | 教我什么是复利 |
+| 19 | 方案与演示文稿 | 年终总结 PPT 给老板看 |
+| 20 | 给 AI 写指令（system prompt / agent / 自动化） | 健身问答助手的 system prompt |
+
+为什么是这 20 个，依据和来源见 [docs/sources.md](docs/sources.md)。表外的需求（比如旅行规划）也能升级，只是不套领域手册。
+
+## 安装
+
+### 1. Agent Skill（Claude Code、Codex、Cursor 等）
+
+```
+npx skills add Somazz88/prompt-upgrader
+```
+
+需要 Node.js 22.20 以上（[skills CLI](https://github.com/vercel-labs/skills) 的要求）。也可以手动装：把 `skills/upgrader` 整个文件夹复制到 `~/.claude/skills/`（Claude Code）或你的 agent 读取 skills 的目录。
+
+装好后说「升级一下这个 prompt：……」，或者直接给一句粗糙的任务。想让它每次都自动先升级再动手，见 [integrations/auto-upgrade.md](integrations/auto-upgrade.md)。
+
+### 2. MCP 服务器（Claude Desktop、Cursor、Windsurf 等）
+
+Claude Code：
+
+```
+claude mcp add prompt-upgrader -- npx -y github:Somazz88/prompt-upgrader
+```
+
+Claude Desktop（`claude_desktop_config.json`）、Cursor（`.cursor/mcp.json`）等：
+
+```json
+{
+  "mcpServers": {
+    "prompt-upgrader": {
+      "command": "npx",
+      "args": ["-y", "github:Somazz88/prompt-upgrader"]
+    }
+  }
+}
+```
+
+需要 Node.js 20 以上。服务器不调用任何模型，所以不需要 API key：它把方法、对应的领域手册和你的原话交给你正在用的那个 AI，由它来写升级版。
+
+| 提供的东西 | 用途 |
+|---|---|
+| 工具 `upgrade_prompt` | 参数：`prompt`（原话）、`domain`（可选，不填自动判断）、`target_tool`（可选，例如 Midjourney）、`mode`（`upgrade_only` 或 `upgrade_and_do`） |
+| 工具 `list_domains` | 列出 20 个领域 |
+| 工具 `get_domain_guide` | 读某个领域的完整手册 |
+| 提示词 `upgrade` | 支持 prompts 的客户端里可以直接选 |
+| 资源 `upgrader://method`、`upgrader://domains/{id}` | 方法和手册原文 |
+
+### 3. GPTs、Gemini Gems、Claude Projects
+
+- 把 [dist/system-prompt.md](dist/system-prompt.md) 贴进说明框（6,500 字左右，放得进 GPTs 的 8,000 字上限）。
+- 把 [dist/upgrader-full.md](dist/upgrader-full.md) 上传为知识文件。
+
+只有一个普通聊天窗口？把 `dist/upgrader-full.md` 整份贴进去，再说你的需求，也能用。
+
+### 4. 网页版
+
+`web/index.html` 是一个单文件网页，什么都不用装：输入一句话，复制完整指令，粘到任何 AI 聊天里。在 Claude 里打开时，可以直接点「直接升级」。
+
+## 实测
+
+结果都在 [evals/](evals/)，用例、输入、输出、打分全部公开。简要说：
+
+- **24 条用例**（20 个领域各一条，加只改一处、原 prompt 已很好、表外领域、英文新手），第一轮 22 条通过、2 条部分通过；改了方法后复测，都通过了。
+- **和不装升级器比**：同一个强模型直接「帮我改进 prompt」也能写得不错，写邮件、写文案差距小。差距最大的是写代码、数据分析、调研、写 AI 指令：升级器给出的是能直接交给 agent 执行、能验收的版本。
+- **自动判断领域**：在没见过的 32 条说法上，调关键词前对 25 条（78%）。所以 MCP 优先让宿主 AI 自己选领域，关键词只做兜底；网页上的判断可以手动改。
+- **没测的**：升级后的 prompt 喂给生图、视频、音乐工具，成品是不是更好，还没做盲评。打分人是作者本人。
+
+## 说明
+
+- 方法和领域手册用中文写成，升级器会用你的语言回复；写给生图、视频模型的 prompt 会按那个工具最吃的语言写（多半是英文）。
+- 工具说明（时长、字数上限、参数）来自各家官方文档，链接在每份手册的「参考」里。工具更新很快，以官方最新说明为准。
+- 升级器只改写 prompt，不替你核实事实。调研、数据类的 prompt 会要求下游 AI 给来源、对账，但最后还是要你看。
+
+## 开发
+
+```
+npm install
+npm test          # 路由 100 条 + MCP 端到端测试
+npm run build     # 从 skills/ 重新生成 dist/ 和 web/index.html
+```
+
+```
+skills/upgrader/SKILL.md        方法（9 步）
+skills/upgrader/domains/        20 份领域手册 + 模板
+mcp/                            MCP 服务器（core.js 是纯函数，网页版也用它）
+dist/                           生成的 GPTs / Gems / Projects 文件
+web/                            网页版模板和生成结果
+evals/                          实测
+integrations/                   自动升级的配置片段
+docs/sources.md                 为什么是这 20 个领域
+docs/benchmarks/                各领域对照官方指南和标杆写法的记录
+docs/comparison.md              和 GitHub 上 19 个升级器 / 优化器的横评
+```
+
+加领域、改手册，见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+
+## 致谢
+
+- 最核心的几条规矩来自作者自己做视频时用的升级器（未公开）和它的实测：只有你知道的事实不编；梗和结尾贴着你的原话写；不加戏；主题名词照字面留；视频只写模型真能出的秒数，步骤跟着砍。
+- 第 5 步「锐化四问」受 Lauren Tan（[@poteto](https://x.com/poteto)）开源的 [pstack](https://github.com/cursor/plugins/tree/main/pstack) 里 `/sharpen` 的启发：动手前先问清楚行家会多做什么、什么能证明做对了。本项目没有复制它的内容。
+- 第二轮最小改动、保留用户变量、先查再问、已有 prompt 的体检清单等几条，借鉴了 [linshenkx/prompt-optimizer](https://github.com/linshenkx/prompt-optimizer)、[severity1/claude-code-prompt-improver](https://github.com/severity1/claude-code-prompt-improver)、OpenAI 的 GPT-5 提示指南和 prompt optimizer，逐条出处见 [docs/comparison.md](docs/comparison.md)。
+- 各领域的工具说明参考了 OpenAI、Anthropic、Google、Midjourney、Runway、可灵、火山方舟、ElevenLabs、Ideogram、Meshy、Lovable、Replit 等的官方文档，出处见各手册。
+
+## License
+
+[MIT](LICENSE)

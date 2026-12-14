@@ -1,0 +1,42 @@
+{
+  "name": "prompt-upgrader",
+  "version": "0.1.0",
+  "description": "Turn a plain-language request into an expert-level prompt. 20 domains (video, animation, storyboard, image, UI, coding, app building, writing, data, research, slides, agent prompts and more). Ships as an Agent Skill, an MCP server, a web page and a single-file system prompt.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "prompt-upgrader": "mcp/server.js",
+    "prompt-upgrader-mcp": "mcp/server.js"
+  },
+  "files": [
+    "skills",
+    "mcp",
+    "dist",
+    "README.md",
+    "README.en.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "node scripts/build.js",
+    "test": "node --test test/*.test.js",
+    "mcp": "node mcp/server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "prompt",
+    "prompt-engineering",
+    "prompt-upgrader",
+    "agent-skills",
+    "mcp",
+    "model-context-protocol",
+    "claude",
+    "chatgpt",
+    "vibe-coding"
+  ],
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.5.0",
+    "zod": "^4.6.7"
+  }
+}

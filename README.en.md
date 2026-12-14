@@ -1,0 +1,169 @@
+# Prompt Upgrader
+
+Turns a rough, plain-language request into the prompt an expert would write. Covers 20 of the most common things people ask AI to do. Install it as an Agent Skill or an MCP server, or paste it into a custom GPT, a Gemini Gem or a Claude Project. Open source, no API key.
+
+[中文](README.md)
+
+```
+You say:  im new to coding, i want an app that reminds me to drink water lol
+```
+
+```
+Build a simple app that reminds me to drink water. I am new to coding, so explain things in plain
+words and keep it small.
+...
+Core flow:
+1. I open the app and set up once: my reminder times (e.g. every [N] minutes between [start time]
+   and [end time]) and, if I want one, my daily goal. [PLEASE FILL: I decide the goal and the
+   interval. Do not pick a health number for me.]
+2. At each reminder time, I get a reminder.
+3. I tap "I drank water". The app adds it to today's count.
+4. The home screen shows today's progress.
+...
+v1 does NOT: accounts or login, streaks, charts, sharing, syncing across devices, any health advice.
+
+Reminders: [PLEASE CHOOSE: A. the reminder must appear even when the app is closed, or B. it's fine
+if it only works while the app is open in a tab.] Tell me honestly which one the chosen approach can
+do. Do not pretend it works if it can't.
+...
+Done when: I can set it up in under a minute, get a test reminder, tap "I drank water" and see my
+count go up, and the count is still there after I refresh the page.
+
+Build phase 1 only: the two pages working with sample data. Then stop and tell me exactly what to
+click to check it.
+```
+
+It also tells you what it changed and why, what it assumed, up to three questions with options, and how to check the result. Full output: [evals/outputs/24.md](evals/outputs/24.md).
+
+## How it differs from "improve my prompt"
+
+**It doesn't make your prompt longer. It makes the decisions you left out.** Expert prompts win by stating what beginners don't think of: where the light comes from, where the camera ends, what counts as done, who the reader is. Words like "high-tech", "high quality" or "8k" leave the model guessing; the upgrader replaces them with concrete decisions.
+
+**What you wrote stays. Facts aren't invented. The prompt works as-is.** Your nouns, lines, numbers, brand and business rules are kept as written. Facts only you know (prices, data, rules) become a [placeholder] and a question, three at most. Matters of taste and convention (aspect ratio, lighting, looks, structure, a budget range) are decided the way an expert would, written into the prompt, and listed so you can change them.
+
+**One expert guide per domain.** "Make a logo" for Midjourney and "make a logo" for a designer are two different prompts. Each guide covers the slots experts fill in, what never to invent, a template, the vocabulary with plain-language glosses, common pitfalls, tool differences, worked examples, how to check the result, and links to official docs.
+
+**Checked against each field's benchmarks.** Every guide was compared with the official prompting guides and best-known prompts we could open for its field (Veo, Sora, Kling, Seedance, GPT Image, Gemini, FLUX, Ideogram, ElevenLabs, Meshy, Lovable, v0, Google Ads and more), and outdated advice was replaced. Vendors whose pages would not open (Suno and Recraft, for example) drove no changes; all of it is logged in [docs/benchmarks/](docs/benchmarks/). We also compared 19 well-known upgraders and optimizers (mostly open-source GitHub projects, plus Anthropic's and OpenAI's official optimizers and the widely shared Lyra prompt), borrowed 8 ideas and wrote down why we skipped the rest: [docs/comparison.md](docs/comparison.md) (in Chinese).
+
+**It knows when not to upgrade.** "Make the title blue" or "set the price to 99" are done literally. A prompt that is already good is checked for four kinds of real problems only (conflicting instructions, an unclear output format, examples that contradict the instructions, gaps that force the model to make things up), gets at most three fixes, and is otherwise left alone. Your own `{{variables}}` and JSON shapes stay exactly as they are.
+
+**Ran it and it's off? Say what you saw.** Tell it what went wrong ("the cat's coat changes every take") and it patches that one thing instead of rewriting the whole prompt.
+
+**Two modes.** Hand back an upgraded prompt to use elsewhere, or, inside an agent such as Claude Code or Cursor, upgrade the task and then do it.
+
+## The 20 domains
+
+| | Domain | Example |
+|---|---|---|
+| 01 | Video generation (single shot) | slow-motion coffee pouring into a cup |
+| 02 | Animation & motion graphics | a 3-second logo intro |
+| 03 | Storyboard & full-film planning | a 20-second funny cat short |
+| 04 | Image generation | an orange cat on a windowsill |
+| 05 | Product photos & ad creatives | an e-commerce hero shot for a thermos |
+| 06 | Image editing & reference-based generation | replace the background, keep the person |
+| 07 | Graphic design: logos, posters, covers | a logo, a poster, a YouTube thumbnail |
+| 08 | Music, voice-over & sound effects | a summer song in Suno |
+| 09 | 3D models & game art | a low-poly sword |
+| 10 | Coding in an existing codebase | the login page returns 500 |
+| 11 | Building an app, site or tool from scratch (vibe coding) | a budgeting app |
+| 12 | UI / UX design | a settings page that looks good |
+| 13 | Data analysis, spreadsheets and charts | this month's sales |
+| 14 | Writing, editing, translation and summarizing | an email telling my boss the project is late |
+| 15 | Marketing copy and social content | an Instagram caption for a new product |
+| 16 | Fiction, scripts and interactive storytelling | a bedtime story for a five-year-old |
+| 17 | Research, fact-checking and deep research | which beginner drone to buy |
+| 18 | Learning and tutoring | teach me compound interest |
+| 19 | Slides, proposals and decks | a year-end review for my boss |
+| 20 | Writing instructions for AI (system prompts, agents, automations) | a system prompt for a fitness Q&A bot |
+
+Why these 20: [docs/sources.md](docs/sources.md) (in Chinese). Requests outside the table still get upgraded with the general method.
+
+## Install
+
+### 1. Agent Skill (Claude Code, Codex, Cursor and others)
+
+```
+npx skills add Somazz88/prompt-upgrader
+```
+
+Needs Node.js 22.20 or later (a requirement of the [skills CLI](https://github.com/vercel-labs/skills)). Or copy the `skills/upgrader` folder into `~/.claude/skills/` (Claude Code) or wherever your agent reads skills.
+
+Then say "upgrade this prompt: ...", or just give a rough task. To make your agent upgrade every rough request before acting, see [integrations/auto-upgrade.md](integrations/auto-upgrade.md).
+
+### 2. MCP server (Claude Desktop, Cursor, Windsurf and others)
+
+Claude Code:
+
+```
+claude mcp add prompt-upgrader -- npx -y github:Somazz88/prompt-upgrader
+```
+
+Claude Desktop (`claude_desktop_config.json`), Cursor (`.cursor/mcp.json`) and others:
+
+```json
+{
+  "mcpServers": {
+    "prompt-upgrader": {
+      "command": "npx",
+      "args": ["-y", "github:Somazz88/prompt-upgrader"]
+    }
+  }
+}
+```
+
+Needs Node.js 20 or later. The server calls no model, so there is no API key: it hands the method, the matching domain guide and your words to the AI you are already using, and that AI writes the upgrade.
+
+| What it provides | |
+|---|---|
+| Tool `upgrade_prompt` | `prompt` (your words), `domain` (optional, auto-detected otherwise), `target_tool` (optional, e.g. Midjourney), `mode` (`upgrade_only` or `upgrade_and_do`) |
+| Tool `list_domains` | the 20 domains |
+| Tool `get_domain_guide` | one domain's full guide |
+| Prompt `upgrade` | for clients that support MCP prompts |
+| Resources `upgrader://method`, `upgrader://domains/{id}` | the method and guides as text |
+
+### 3. Custom GPTs, Gemini Gems, Claude Projects
+
+- Paste [dist/system-prompt.md](dist/system-prompt.md) into the instructions (about 6,500 characters, under the 8,000 limit for GPTs).
+- Upload [dist/upgrader-full.md](dist/upgrader-full.md) as a knowledge file.
+
+Only have a plain chat window? Paste all of `dist/upgrader-full.md`, then your request.
+
+### 4. Web page
+
+`web/index.html` is a single-file page with nothing to install: type a request, copy the full instruction, paste it into any AI chat. Opened inside Claude, it can upgrade directly.
+
+## Results
+
+Everything is in [evals/](evals/): cases, inputs, outputs and grades. In short:
+
+- **24 cases** (one per domain, plus a one-word edit, an already-good prompt, an off-table request and an English-speaking beginner). First round: 22 passed, 2 partly passed. After fixing the method, both were re-run and passed.
+- **Against no upgrader:** the same strong model asked to "improve this prompt" already does well on emails and captions. The gap is largest for coding, data analysis, research and writing prompts for AI, where the upgrader produces something an agent can execute and you can check.
+- **Domain auto-detection:** on 32 unseen phrasings, keyword routing got 25 right (78%) before tuning. So the MCP server lets the host AI choose the domain and uses keywords only as a fallback; the web page lets you override it.
+- **Not tested:** whether the upgraded prompts produce better images, video or music when fed to those tools. That needs paid generation and blind rating. The grader was the author.
+
+## Notes
+
+- The method and guides are written in Chinese. The upgrader replies in your language, and prompts for image and video models are written in the language those tools respond to best (usually English).
+- Tool notes (durations, length limits, parameters) come from each vendor's official docs, linked under "参考" (references) in each guide. Tools change fast; their latest docs win.
+- The upgrader rewrites prompts. It doesn't fact-check. Research and data prompts ask the downstream AI for sources and reconciliation, but you still need to look.
+
+## Development
+
+```
+npm install
+npm test          # 100 routing cases + an end-to-end MCP test
+npm run build     # regenerates dist/ and web/index.html from skills/
+```
+
+Adding a domain or improving a guide: [CONTRIBUTING.md](CONTRIBUTING.md) (in Chinese).
+
+## Credits
+
+- The core rules come from the author's own, unpublished upgrader for making videos, and from testing it: never invent facts only you know; keep jokes and endings tied to your own words; add nothing you didn't ask for; keep your subject nouns as written; write only the clip length the model can actually make, and cut the steps to fit.
+- Step 5, "sharpen", is inspired by `/sharpen` in [pstack](https://github.com/cursor/plugins/tree/main/pstack), open-sourced by Lauren Tan ([@poteto](https://x.com/poteto)): before acting, ask what an expert would do beyond the obvious and what would prove it worked. No pstack content is copied here.
+- The second-round patch, keeping your variables, looking before asking and the audit checklist for good prompts borrow from [linshenkx/prompt-optimizer](https://github.com/linshenkx/prompt-optimizer), [severity1/claude-code-prompt-improver](https://github.com/severity1/claude-code-prompt-improver), and OpenAI's GPT-5 prompting guide and prompt optimizer. Sources for each are in [docs/comparison.md](docs/comparison.md).
+- Tool notes draw on official documentation from OpenAI, Anthropic, Google, Midjourney, Runway, Kling, Volcengine, ElevenLabs, Ideogram, Meshy, Lovable, Replit and others, cited in each guide.
+
+## License
+
+[MIT](LICENSE)

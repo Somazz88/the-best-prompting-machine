@@ -1,0 +1,52 @@
+diff --git a/src/login.js b/src/login.js
+index 542509e..8370cee 100644
+--- a/src/login.js
++++ b/src/login.js
+@@ -1,17 +1,22 @@
+ import { users } from './users.js';
+ import { hashPassword } from './hash.js';
+ 
+-export async function login({ email, password }) {
++export async function login({ email, password } = {}) {
++  if (typeof email !== 'string' || !email.trim() || typeof password !== 'string' || !password) {
++    return { status: 400, body: { error: '请填写邮箱和密码' } };
++  }
+   const user = users.find(u => u.email === email.trim().toLowerCase());
+   if (!user || user.passwordHash !== hashPassword(password)) {
+     return { status: 401, body: { error: '邮箱或密码不对' } };
+   }
++  // Accounts imported from the old shop system have no profile row; fall back to the email.
++  const displayName = user.profile?.displayName ?? user.email;
+   return {
+     status: 200,
+     body: {
+       id: user.id,
+-      displayName: user.profile.displayName,
+-      greeting: `欢迎回来，${user.profile.displayName}`,
++      displayName: displayName,
++      greeting: `欢迎回来，${displayName}`,
+     },
+   };
+ }
+diff --git a/test/login.test.js b/test/login.test.js
+index 129c377..6c56bd4 100644
+--- a/test/login.test.js
++++ b/test/login.test.js
+@@ -17,3 +17,17 @@ test('wrong password is rejected', async () => {
+   const r = await handle('POST', '/api/login', { email: 'amy@example.com', password: 'nope' });
+   assert.equal(r.status, 401);
+ });
++
++test('account without a profile can log in', async () => {
++  const r = await handle('POST', '/api/login', { email: 'old.customer@example.com', password: 'old-pass' });
++  assert.equal(r.status, 200);
++  assert.ok(r.body.displayName);
++});
++
++test('missing email or password gets a validation error, not 500', async () => {
++  for (const body of [{}, { password: 'x' }, { email: 'amy@example.com' }, { email: 5, password: 'x' }]) {
++    const r = await handle('POST', '/api/login', body);
++    assert.equal(r.status, 400);
++    assert.ok(r.body.error);
++  }
++});

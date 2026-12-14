@@ -1,0 +1,90 @@
+[
+  { "prompt": "做一个咖啡倒进杯子的慢动作视频", "expect": ["video"] },
+  { "prompt": "用可灵生成一个猫在雨里走的镜头", "expect": ["video"] },
+  { "prompt": "make a drone shot flying over a foggy forest at sunrise, for Veo", "expect": ["video"] },
+  { "prompt": "Runway image to video: make her turn her head and smile", "expect": ["video", "animation"] },
+
+  { "prompt": "做一个 30 秒的产品讲解动画，扁平风", "expect": ["animation"] },
+  { "prompt": "让这个卡通角色动起来，挥挥手", "expect": ["animation"] },
+  { "prompt": "a looping motion graphics logo reveal", "expect": ["animation", "graphic-design"] },
+
+  { "prompt": "帮我写一个 1 分钟短剧的分镜表", "expect": ["storyboard"] },
+  { "prompt": "做一支 15 秒的咖啡广告片，要好几个镜头", "expect": ["storyboard"] },
+  { "prompt": "shot list for a 60 second music video", "expect": ["storyboard"] },
+
+  { "prompt": "画一只坐在窗台上的橘猫，水彩风", "expect": ["image"] },
+  { "prompt": "帮我生成一张赛博朋克城市的壁纸", "expect": ["image"] },
+  { "prompt": "Midjourney prompt for a cozy reading nook, warm light", "expect": ["image"] },
+  { "prompt": "生成一个我的动漫头像", "expect": ["image"] },
+
+  { "prompt": "给我的保温杯做一张电商主图，白底", "expect": ["product-ad"] },
+  { "prompt": "amazon listing photos for my wireless earbuds", "expect": ["product-ad"] },
+  { "prompt": "让模特穿上这件衣服，拍成小红书风格的商品图", "expect": ["product-ad", "image-edit"] },
+
+  { "prompt": "把这张照片的背景换成海边", "expect": ["image-edit"] },
+  { "prompt": "帮我把照片里的路人去掉", "expect": ["image-edit"] },
+  { "prompt": "remove the background and upscale this photo", "expect": ["image-edit"] },
+
+  { "prompt": "给我的奶茶店设计一个 logo", "expect": ["graphic-design"] },
+  { "prompt": "做一张音乐节海报", "expect": ["graphic-design"] },
+  { "prompt": "design a YouTube thumbnail for my cooking video", "expect": ["graphic-design"] },
+
+  { "prompt": "用 Suno 写一首关于夏天的歌", "expect": ["audio"] },
+  { "prompt": "帮我配一段温柔的女声旁白", "expect": ["audio"] },
+  { "prompt": "lofi background music for studying, no vocals", "expect": ["audio"] },
+
+  { "prompt": "做一个低多边形风格的宝剑 3D 模型", "expect": ["3d-game"] },
+  { "prompt": "游戏角色三视图，女战士", "expect": ["3d-game"] },
+  { "prompt": "pixel art sprite sheet for a platformer hero", "expect": ["3d-game"] },
+
+  { "prompt": "登录页点提交后报错 500，帮我修一下", "expect": ["coding"] },
+  { "prompt": "给这个函数写单元测试", "expect": ["coding"] },
+  { "prompt": "refactor the payment module, it's a mess", "expect": ["coding"] },
+  { "prompt": "this API endpoint got slow after the last PR", "expect": ["coding"] },
+
+  { "prompt": "我想做一个记账 App", "expect": ["app-build"] },
+  { "prompt": "用 Lovable 做个宠物预约网站", "expect": ["app-build"] },
+  { "prompt": "build me a habit tracker web app", "expect": ["app-build"] },
+  { "prompt": "做个小工具，把 Excel 里的地址批量转成经纬度", "expect": ["app-build", "data"] },
+
+  { "prompt": "帮我设计一个设置页面，要好看", "expect": ["ui-ux"] },
+  { "prompt": "redesign this landing page, it looks too generic", "expect": ["ui-ux"] },
+  { "prompt": "做一套按钮、输入框的设计系统", "expect": ["ui-ux"] },
+
+  { "prompt": "帮我分析一下这个月的销售数据", "expect": ["data"] },
+  { "prompt": "Excel 里怎么用公式算每个人的提成", "expect": ["data"] },
+  { "prompt": "make a dashboard of churn by cohort from this CSV", "expect": ["data"] },
+
+  { "prompt": "帮我写封邮件给老板说项目要延期", "expect": ["writing"] },
+  { "prompt": "把这段中文翻译成英文", "expect": ["writing"] },
+  { "prompt": "proofread my cover letter", "expect": ["writing"] },
+  { "prompt": "帮我润色一下这篇周报", "expect": ["writing"] },
+
+  { "prompt": "写个小红书笔记推广我们的猫抓板", "expect": ["marketing"] },
+  { "prompt": "write 5 hooks for a TikTok ad about our water bottle", "expect": ["marketing"] },
+  { "prompt": "给新品写几个朋友圈文案", "expect": ["marketing"] },
+
+  { "prompt": "写个悬疑短篇，主角是老图书管理员", "expect": ["story"] },
+  { "prompt": "let's roleplay, you are a grumpy innkeeper", "expect": ["story"] },
+  { "prompt": "给我女儿编一个睡前故事", "expect": ["story"] },
+
+  { "prompt": "帮我调研一下国内宠物喂食器的市场", "expect": ["research"] },
+  { "prompt": "是真的吗：人只用了大脑的 10%", "expect": ["research"] },
+  { "prompt": "compare Notion vs Obsidian for a small team", "expect": ["research"] },
+
+  { "prompt": "讲讲什么是导数，我下周要考试", "expect": ["learning"] },
+  { "prompt": "help me with my physics homework", "expect": ["learning"] },
+  { "prompt": "给我出 10 道英语语法练习题", "expect": ["learning"] },
+
+  { "prompt": "帮我做个融资路演的 PPT", "expect": ["slides"] },
+  { "prompt": "make a deck to convince my manager to approve a new tool", "expect": ["slides"] },
+  { "prompt": "写一份季度述职汇报", "expect": ["slides"] },
+
+  { "prompt": "帮我写一个客服机器人的提示词", "expect": ["agent-prompt"] },
+  { "prompt": "write a system prompt for a customer support bot", "expect": ["agent-prompt"] },
+  { "prompt": "做一个 GPTs，帮人改简历", "expect": ["agent-prompt"] },
+  { "prompt": "n8n 里加一个 AI 步骤，把邮件分类", "expect": ["agent-prompt"] },
+
+  { "prompt": "帮我规划一个三天的东京行程", "expect": [null] },
+  { "prompt": "write a weekly gym plan for a beginner", "expect": [null, "learning"] }
+]

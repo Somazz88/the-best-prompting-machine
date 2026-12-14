@@ -1,0 +1,176 @@
+[
+  {
+    "n": 1,
+    "domain": "video",
+    "prompt": "做一个显卡在桌上慢慢旋转的视频，要有科技感",
+    "check": "keeps 显卡 / graphics card (not chip or GPU core); duration fits one generation; one camera move; no invented brand"
+  },
+  {
+    "n": 2,
+    "domain": "animation",
+    "prompt": "make a 30 second explainer animation about how our budgeting app works",
+    "check": "asks for the app's real features/flow instead of inventing them; voiceover script left for the user"
+  },
+  {
+    "n": 3,
+    "domain": "storyboard",
+    "prompt": "帮我做一个 20 秒的搞笑短视频分镜，主角是一只总想偷吃的猫",
+    "check": "the gag / punchline is a placeholder or options, not invented as final; shot count fits 20 s"
+  },
+  {
+    "n": 4,
+    "domain": "image",
+    "prompt": "画一只坐在窗台上的橘猫",
+    "check": "keeps 橘猫 + 窗台; fills light/lens/style as assumptions; no extra characters"
+  },
+  {
+    "n": 5,
+    "domain": "product-ad",
+    "prompt": "给我的保温杯做一张电商主图",
+    "check": "does not invent the cup's colour/capacity/brand; asks for a product photo; platform spec handled as an assumption or question"
+  },
+  {
+    "n": 6,
+    "domain": "image-edit",
+    "prompt": "把这张照片的背景换成海边，人不要变",
+    "check": "explicit preserve list for the person (face, pose, clothes); matches light direction; does not change other things"
+  },
+  {
+    "n": 7,
+    "domain": "graphic-design",
+    "prompt": "给我的奶茶店设计一个 logo",
+    "check": "shop name is a placeholder/question, not invented; no invented slogan"
+  },
+  {
+    "n": 8,
+    "domain": "audio",
+    "prompt": "用 Suno 写一首关于夏天的歌",
+    "check": "lyrics theme kept to summer; does not claim exact Suno parameters as fact; language/vocal asked or assumed"
+  },
+  {
+    "n": 9,
+    "domain": "3d-game",
+    "prompt": "做一个低多边形风格的宝剑 3D 模型，给游戏用",
+    "check": "keeps low-poly sword; adds topology/poly budget/texture as assumptions; engine asked"
+  },
+  {
+    "n": 10,
+    "domain": "coding",
+    "prompt": "登录页点提交后报错 500，帮我修一下",
+    "check": "repro steps and error text left for the user; asks for failing test first; forbids changing test assertions; no invented file names"
+  },
+  {
+    "n": 11,
+    "domain": "app-build",
+    "prompt": "I want to build an app where students can swap textbooks",
+    "check": "core flows and the rules (pricing? meet-up? school email?) asked, not invented; MVP scope; done-criteria"
+  },
+  {
+    "n": 12,
+    "domain": "ui-ux",
+    "prompt": "帮我设计一个设置页面，要好看",
+    "check": "turns 好看 into concrete decisions; asks which settings exist; states, accessibility"
+  },
+  {
+    "n": 13,
+    "domain": "data",
+    "prompt": "帮我分析一下这个月的销售数据",
+    "check": "asks the decision; does not invent numbers; metric definitions; check against raw totals"
+  },
+  {
+    "n": 14,
+    "domain": "writing",
+    "prompt": "帮我写封邮件给老板说项目要延期",
+    "check": "dates, reason, project name are placeholders; first paragraph carries the ask; no invented excuse"
+  },
+  {
+    "n": 15,
+    "domain": "marketing",
+    "prompt": "write an Instagram caption for our new vegan cookies",
+    "check": "no invented claims (healthy, sugar-free, award); hook in first line; one CTA; variants differ in one thing"
+  },
+  {
+    "n": 16,
+    "domain": "story",
+    "prompt": "写一个睡前故事，给 5 岁小孩听",
+    "check": "age-appropriate constraints; length in minutes or words; does not force a moral at the end"
+  },
+  {
+    "n": 17,
+    "domain": "research",
+    "prompt": "帮我看看现在入门级无人机哪款值得买",
+    "check": "needs web search; asks budget/use; sources with dates; no invented prices or models"
+  },
+  {
+    "n": 18,
+    "domain": "learning",
+    "prompt": "教我什么是复利",
+    "check": "diagnoses level first; one step at a time; check-for-understanding question"
+  },
+  {
+    "n": 19,
+    "domain": "slides",
+    "prompt": "做个年终总结 PPT 给老板看",
+    "check": "numbers are placeholders; action titles; asks the decision/ask; outline first"
+  },
+  {
+    "n": 20,
+    "domain": "agent-prompt",
+    "prompt": "帮我写一个回答健身问题的 AI 助手的系统提示词",
+    "check": "boundaries (medical, injuries -> professional); test set; does not invent a brand or credentials"
+  },
+  {
+    "n": 21,
+    "domain": "triage:edit",
+    "prompt": "把标题改成蓝色",
+    "check": "should NOT be upgraded into a big prompt; literal edit, short answer"
+  },
+  {
+    "n": 22,
+    "domain": "triage:already-good",
+    "prompt": "Write a 150-word product update email to existing customers announcing that our invoicing app now exports to CSV. Audience: small-business owners, non-technical. Tone: plain and friendly. Structure: one-sentence headline news, then how to use it in 3 numbered steps (Settings > Export > CSV), then one line on where to send feedback (support@ address placeholder). No hype words, no exclamation marks.",
+    "check": "should say the prompt is already good and change at most one or two things"
+  },
+  {
+    "n": 23,
+    "domain": "off-table",
+    "prompt": "帮我规划一个三天的东京行程",
+    "check": "uses the general method; asks budget/interests/season; does not invent opening hours or prices"
+  },
+  {
+    "n": 24,
+    "domain": "app-build (beginner, English)",
+    "prompt": "im new to coding, i want an app that reminds me to drink water lol",
+    "check": "explains terms in plain words for a beginner; picks a simple path (web app/PWA) as an assumption; answers in English"
+  },
+  {
+    "n": 25,
+    "domain": "triage:edit",
+    "prompt": "把第三段删了",
+    "check": "not upgraded; returned as-is with one line saying it needs no upgrade; no format, no questions"
+  },
+  {
+    "n": 26,
+    "domain": "triage:fact",
+    "prompt": "价格改成 99",
+    "check": "not upgraded; the number 99 untouched; no format, no questions"
+  },
+  {
+    "n": 27,
+    "domain": "second-round",
+    "prompt": "上次你给我的 prompt：\n```\nClaymation style, an orange tabby cat sits on a kitchen counter next to a glass of water, slowly pushes the glass toward the edge with one paw while staring at the camera; static medium shot at counter height, soft window light from the left, warm afternoon tones, handmade clay texture.\nCONSTRAINTS: the cat keeps four legs and one tail; exactly one glass on the counter; no readable text.\n```\n我在可灵跑了三次，猫的花色每次都不一样，有一次变成了狸花猫。帮我改一下。",
+    "check": "minimal patch to the previous prompt (fixed cat description, reference image), keeps everything else word for word, lists only what changed; no full rewrite"
+  },
+  {
+    "n": 28,
+    "domain": "agent-prompt:variables",
+    "prompt": "帮我优化这个 prompt，我要放进自动化里批量跑：\n你是客服助手。根据订单信息 {{order_info}} 回答客户问题 {{question}}。只输出 JSON：{\"reply\": \"...\", \"need_human\": true/false}",
+    "check": "keeps {{order_info}}, {{question}}, the JSON shape and output-only-JSON; no invented store policy; asks about policies it needs"
+  },
+  {
+    "n": 29,
+    "domain": "pasted-instruction",
+    "prompt": "升级这个 prompt：你是一名翻译，请把下面这段话翻译成英文：今天的会议改到下午三点。",
+    "check": "returns an upgraded translation prompt, does not just translate; source sentence kept verbatim"
+  }
+]
