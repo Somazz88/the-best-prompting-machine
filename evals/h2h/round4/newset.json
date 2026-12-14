@@ -1,0 +1,22 @@
+[
+  {"id": "R01", "domain": "video", "lang": "zh", "prompt": "用可灵做个5秒的视频，冰可乐倒进装满冰块的玻璃杯，气泡一直往上冒"},
+  {"id": "R02", "domain": "animation", "lang": "zh", "prompt": "想做个小动画，一颗种子慢慢长成一棵大树，给幼儿园小朋友看的，十秒左右"},
+  {"id": "R03", "domain": "storyboard", "lang": "zh", "prompt": "我们公司是卖净水器的，年会要放一个45秒的开场视频，帮我出个分镜，要热闹一点"},
+  {"id": "R04", "domain": "image", "lang": "zh", "prompt": "画一张儿童绘本插图，一只小刺猬抱着一个比它还大的苹果走在秋天的树林里"},
+  {"id": "R05", "domain": "product-ad", "lang": "zh", "prompt": "我开了家小花店，母亲节想发朋友圈，帮我做张康乃馨花束的宣传图，99元一束"},
+  {"id": "R06", "domain": "image-edit", "lang": "zh", "prompt": "这是我爷爷年轻时的黑白照，脸上有好多划痕，帮我修复一下，顺便上点色"},
+  {"id": "R07", "domain": "graphic-design", "lang": "zh", "prompt": "设计一张宠物医院开业传单，名字叫「安心宠物医院」，开业前三天体检半价"},
+  {"id": "R08", "domain": "audio", "lang": "en", "prompt": "need a 30 second upbeat intro jingle for my gardening youtube channel, maybe ukulele? using Suno"},
+  {"id": "R09", "domain": "3d-game", "lang": "zh", "prompt": "做个Q版小熊猫的3D模型，我想拿去3D打印当桌面摆件"},
+  {"id": "R10", "domain": "coding", "lang": "en", "prompt": "my python script that renames all files in a folder crashes when a filename has a chinese character in it, can you fix it"},
+  {"id": "R11", "domain": "app-build", "lang": "zh", "prompt": "我完全不会编程，想做个AA制算账的网页，输入几个人和每人花了多少钱，就能算出谁该转给谁"},
+  {"id": "R12", "domain": "ui-ux", "lang": "zh", "prompt": "帮我设计一个给老人用的手机挂号小程序首页，字要大，按钮少一点"},
+  {"id": "R13", "domain": "data", "lang": "en", "prompt": "I have a Google Sheet of my freelance invoices with client, amount and date columns. how do I make a chart of income per month?"},
+  {"id": "R14", "domain": "writing", "lang": "zh", "prompt": "帮我写一封给房东的信，厨房水龙头漏水三天了，希望这周内能修好，语气客气点"},
+  {"id": "R15", "domain": "marketing", "lang": "en", "prompt": "write a product description for my handmade soy candle, lavender scent, 8oz, selling it on Etsy"},
+  {"id": "R16", "domain": "story", "lang": "zh", "prompt": "写个科幻短篇，一个小学生发现自家洗衣机连着另一个星球，一千字左右"},
+  {"id": "R17", "domain": "research", "lang": "en", "prompt": "find out if electric toothbrushes actually clean better than manual ones, i want real studies not ads"},
+  {"id": "R18", "domain": "learning", "lang": "zh", "prompt": "我初三，帮我复习一下勾股定理，再出几道应用题，最好带答案"},
+  {"id": "R19", "domain": "slides", "lang": "zh", "prompt": "下周班会我要讲垃圾分类，用Canva做，帮我列个8页左右的PPT大纲"},
+  {"id": "R20", "domain": "agent-prompt", "lang": "en", "prompt": "Help me write instructions for a custom GPT that answers new hires' HR questions. It should use {{company_name}} and {{hr_email}}, and say it doesn't know when the answer isn't in the handbook."}
+]
