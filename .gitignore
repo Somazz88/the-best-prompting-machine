@@ -9,3 +9,4 @@ evals/h2h/rivals/*
 !evals/h2h/rivals/README.md
 evals/h2h/downstream/*/repo/
 evals/h2h/judge*/items-*.md
+evals/h2h/round3/**/items-*.md

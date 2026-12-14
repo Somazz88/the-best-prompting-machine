@@ -1,0 +1,3 @@
+ours       answers 20  errors 0  notes median 392  ! long_notes 6 [N02,N11,N12,N18,N19,N20]; ! number_missing 1 [N05]
+lyra       answers 20  errors 2  notes median 407  ! number_missing 2 [N05,N09]; ! long_notes 7 [N05,N07,N08,N11,N12,N14,N20]; ✗ branch 2 [N06,N15]; ! filler 1 [N16]
+bolt       answers 20  errors 0  notes median 0  

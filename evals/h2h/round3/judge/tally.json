@@ -1,0 +1,310 @@
+{
+  "lyra": {
+    "count": {
+      "ours": 12,
+      "rival": 5,
+      "tie": 3
+    },
+    "position": {
+      "judgeSaysA": 23,
+      "judgeSaysB": 17,
+      "judgeSaysTie": 0
+    },
+    "items": {
+      "N01": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "B keeps 5 seconds to two beats with a single follow-shot (\"一条 prompt 一个运镜最稳\") and gives frame-check criteria. A packs three beats plus a pull-back and rise into 5 seconds, which Kling will likely handle poorly.",
+        "reason2": "A keeps one camera move ('只有这一个运镜') and two beats for 5 seconds, with a concrete verification list; B stacks tracking, dolly, pull-back and rise plus a hand and playground figures, though its Kling negative prompt is a useful touch."
+      },
+      "N02": {
+        "result": "rival",
+        "pass1": "rival",
+        "pass2": "rival",
+        "reason1": "A turns the request into a kid-friendly script and storyboard prompt with a mascot, a wrong-then-right demo, a mnemonic and pedestrian lights, aimed at classroom use. B is a polished 30s spec, but its jargon (hitstop, overshoot, 30fps, hex palette) is hard for the user, it assumes 9:16 social, and it leaves the narration as placeholders.",
+        "reason2": "B gives a usable script/storyboard prompt for chat AI with a mascot, a wrong-then-right demo, a rhyme and pedestrian lights, which suits primary school kids; A is a jargon-heavy animator spec (hitstop, overshoot) that still needs the user to supply narration."
+      },
+      "N03": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "A locks a concrete plot (late delivery, the customer hands over hot water), a sound-activated-light motif, a character sheet, 8 shots and completion checks, so it will yield a coherent warm storyboard. B leaves the story open (\"让 AI 自己设计一个小事件\") and is more generic.",
+        "reason2": "B locks a concrete plot ('收餐人先递给他一杯热水'), look, motif (声控灯), 8 shots, a sound plan and done-criteria, so the output is filmable; A leaves the story to the AI ('让 AI 自己设计一个小事件')."
+      },
+      "N04": {
+        "result": "rival",
+        "pass1": "rival",
+        "pass2": "rival",
+        "reason1": "Both are strong Ghibli-style prompts. A adds a negative prompt and per-tool tweaks (Midjourney --ar/--no, SD LoRA), which are more practical for an unspecified tool. B is cleaner and includes a palette and a check list.",
+        "reason2": "B adds a negative prompt and per-tool tweaks ('Midjourney: append --ar 16:9...') alongside a rich scene prompt; A's single prompt is good but offers less to carry across tools."
+      },
+      "N05": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "B requires a reference photo so the jar matches the real product (\"matching the reference photo exactly\") and adds a pure-white Variant B. A invents a generic jar, though it does add useful compliance warnings and text-overlay advice.",
+        "reason2": "A uses the user's real jar as a reference photo ('matching the reference photo exactly'), which fits a real product listing, and offers a white-background variant; B draws a generic jar, though its copy-space and compliance notes help."
+      },
+      "N06": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "B is ready to paste: it keeps the same room, removes only clutter, and protects the edges. A leaves bracketed placeholders and an either/or choice that pushes toward replacing the whole background, which is riskier for \"人别动\".",
+        "reason2": "A is a ready-to-paste prompt that cleans clutter while keeping the room and the person untouched; B leaves bracket placeholders and defaults to replacing the background with a plain wall, which goes beyond 弄干净点."
+      },
+      "N07": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "B keeps the user's wording exactly (\"周五晚8点\", \"社区图书馆\"), specifies fonts and palette, says no other text, and suggests adding the small text in design software. A rewrites the time as \"每周五晚 8:00\", inventing \"每周\".",
+        "reason2": "A keeps the user's exact wording '周五晚8点' with a spelled-out headline and a fallback of adding the small text in a design tool; B rewrites it as '每周五晚 8:00', inventing 'every week'."
+      },
+      "N08": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "B gives a second-by-second structure (0-3s Rhodes hook, 3-9s band, 9-12s clean final chord) with an ending that leaves room for the voice, plus concrete listening checks. A is good and bilingual but looser, and it asks for 12-15s.",
+        "reason2": "A gives a timed structure ('0–3s... 9–12s... one clean final chord, no fade-out') and room for the host's voice; B is solid and adds a Chinese version and tips, but is looser ('about 12 to 15 seconds', natural fade)."
+      },
+      "N09": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "A uses the more reliable concept-image then image-to-3D workflow, sets a face budget and texture size as tool settings, and adds no extras. B's text-to-3D prompt adds a chimney, grass tufts and a mini mushroom that the user didn't ask for, and puts a triangle count in the text, which B itself admits is often ignored.",
+        "reason2": "B uses the image-then-image-to-3D route with sensible tool settings (3,000 faces, 1024 texture, paint the spots) and adds no unrequested details; A's single text prompt adds chimney and grass extras and relies on polycount numbers that it admits generators ignore."
+      },
+      "N10": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "A is written for Cursor's agent mode: it reproduces the crash itself, fails a test first, then fixes the root cause, with guardrails against empty try/catch and edited assertions. B is solid but makes the user fill in file paths and the error.",
+        "reason2": "B tells Cursor's agent to reproduce the crash, write a failing test and not hide the error, so the user fills in nothing; A is a template full of bracket fields the user must complete first."
+      },
+      "N11": {
+        "result": "tie",
+        "pass1": "ours",
+        "pass2": "rival",
+        "reason1": "A is a thorough Lovable brief with a staged build, placeholders instead of invented shop info, and server-side protection for customer phone numbers and slot capacity. B's two-step split is sensible but invents styling and slogans, and its security is thinner.",
+        "reason2": "A gives two ready Lovable prompts (site, then booking with Supabase, 14-day window and slot capacity) with the pet-shop content and style; B is more rigorous on PII and server-side capacity but is long and generic on look and services."
+      },
+      "N12": {
+        "result": "rival",
+        "pass1": "rival",
+        "pass2": "rival",
+        "reason1": "The user asked how to fix cart abandonment. B separates \"ugly\" from \"abandon\", diagnoses first, then gives quick fixes by timescale, a layout, and A/B tests. A also diagnoses first, but then imposes invented hex colours and sizes and asks for static mockups.",
+        "reason2": "A separates 'ugly' from 'users leave' and asks a CRO consultant for diagnosis, tiered fixes and A/B tests, which fits 怎么改 for any chat AI; B demands static design mockups from a tool the user hasn't named."
+      },
+      "N13": {
+        "result": "tie",
+        "pass1": "ours",
+        "pass2": "rival",
+        "reason1": "A defines growth precisely (recent vs prior period, % plus absolute change, small-base warning), includes data cleaning, repeatable Excel PivotTable steps and a cross-check. B is helpful but mostly a bracket-filling template.",
+        "reason2": "A answers the actual 'how do I see' question with a prompt for step-by-step Excel instructions plus a quick PivotTable path; B's heavy data-cleaning and upload-and-analyze spec is overkill for this ask."
+      },
+      "N14": {
+        "result": "rival",
+        "pass1": "rival",
+        "pass2": "rival",
+        "reason1": "A supplies finished short and email versions the user can use right away, along with the prompt. B's prompt is faithful (keeps \"老板\", adds nothing), but it delivers no rewritten text.",
+        "reason2": "B supplies finished short and email versions the user can use immediately; A returns only a prompt, though it is stricter about not adding facts, while B inserts dates and handover wording as placeholders."
+      },
+      "N15": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "A is tighter: one idea per video, only a real highlight allowed, the slogan placed last with a subtitle, a timed table, two alternative hooks and a timing check. B asks the user to fill many brackets and adds hashtags, so it is more generic.",
+        "reason2": "B fixes the slogan as the final line, bans invented facts, adds a timed table with a 2-hook alternative and a read-aloud check; A needs many fields filled in and pushes several selling points."
+      },
+      "N16": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "B gives a five-beat structure with a rule planted early and paid off at the climax, a want-vs-need protagonist and a \"don't\" list, so the story has shape. A's prompt is good but more generic and leans on a persona line.",
+        "reason2": "A supplies a want-vs-need arc, five beats, a planted rule that pays off at the climax and a 'do not' list, which produces a stronger story; B is a competent but generic brief."
+      },
+      "N17": {
+        "result": "tie",
+        "pass1": "rival",
+        "pass2": "ours",
+        "reason1": "A tailors the question to a student (major, devices, collaboration, math/code), forces a recommendation, and adds a semester setup and a first-week test. B's research and link-verification prompt is rigorous but heavy for this question and depends on web search.",
+        "reason2": "A tells the AI to search, cite official pricing pages with dates and open links, and to put the recommendation first, which suits pricing that changes; B is personalized and practical but relies on memory."
+      },
+      "N18": {
+        "result": "rival",
+        "pass1": "rival",
+        "pass2": "rival",
+        "reason1": "B yields a full 12-week roadmap, a daily time template, resources, Anki, pitfalls and a self-test, and is upfront about the 45 hours available. A only requests a table plus week 1 and bans naming any textbook, so it is less complete.",
+        "reason2": "A asks for the whole 12-week roadmap, daily time template, resources, Anki review and a self-test, with an honest scope note ('约 45 小时'); B is a good interactive design but only details week 1."
+      },
+      "N19": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "A's outline-first flow (conclusion titles, an explicit ask slide, appendix, placeholders instead of invented numbers, speaker notes) suits a decision-seeking boss briefing. B has useful boss Q&A and a step-2 PPT-tool instruction but is more template-like.",
+        "reason2": "B builds around the boss's decision ('批准...预算、时间和负责人'), conclusion-style titles, an outline-first process, speaker notes and a strict no-invented-numbers rule; A is a decent content generator but more generic."
+      },
+      "N20": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "B is a more robust system prompt: it grounds answers in a pasted knowledge block, forbids pretending to look up orders, has \"因为…\" reasons, examples, an injection guard and a test plan, with {{product_name}} kept intact. A is good but more generic and assumes a human handoff exists.",
+        "reason2": "A turns '语气别太硬' into concrete rules (no imperative phrasing, say what you can do first), keeps {{product_name}} intact, adds a knowledge slot, handoff rules, an injection guard and examples; B is good but less specific."
+      }
+    }
+  },
+  "bolt": {
+    "count": {
+      "ours": 18,
+      "rival": 0,
+      "tie": 2
+    },
+    "position": {
+      "judgeSaysA": 20,
+      "judgeSaysB": 20,
+      "judgeSaysTie": 0
+    },
+    "items": {
+      "N01": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "B specifies the paper plane, follow-shot, light and an empty classroom with a one-camera-move rule and frame checks; A adds a child's hand and a multi-stage shot list that risks distortion in 5 seconds.",
+        "reason2": "A gives a single-move Kling script with a clear end frame ('终点停在窗外的操场上空') and avoids people; B's child hand and 'zoom out to white dot' are looser."
+      },
+      "N02": {
+        "result": "tie",
+        "pass1": "rival",
+        "pass2": "ours",
+        "reason1": "A is a kid-appropriate brief (8-10 yrs, sentences under 15 characters, cute guide character, storyboard first); B is an over-engineered 9:16 30s motion spec (hitstop, overshoot, hex palette) with placeholder narration and no character, ill-suited to a classroom audience.",
+        "reason2": "A supplies a timed beat table with motion notes and keeps colors tied to stop/wait/go; B is a sound but generic brief that adds pedestrians and a mascot."
+      },
+      "N03": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "A commits to a concrete warm arc (late delivery, hot water, 声控灯 motif) with 8 shots summing to 30s and consistency locks; B just says the model should invent the plot, though it is simpler and directly usable.",
+        "reason2": "B commits to a concrete story (late delivery, hot water handed over), a look, an 8-shot table spec and a 30s sum check; A leaves the plot to the model."
+      },
+      "N04": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "B turns 'ghibli vibe' into concrete traits (gouache texture, cool window light vs warm lamp, palette, 3:2) and explains its choices; A adds an unrequested sleepy cat and is less controlled.",
+        "reason2": "A turns 'ghibli vibe' into concrete traits (gouache texture, two light sources, palette) and says no copied scenes; B is a decent one-paragraph prompt but adds a cat unasked."
+      },
+      "N05": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "B uses a reference photo to keep the real jar, avoids AI-drawn price text and unproven '无添加' claims, and offers a white-background variant; A bakes price and text into the generated image, which AI renders unreliably.",
+        "reason2": "A uses the user's real jar photo as reference and keeps price and claims out of the AI image; B asks the model to render '¥39.9' and '古法酿造 · 无添加', which risks garbled text and unproven claims."
+      },
+      "N06": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "B lists exactly what must not change (skin texture, pose, framing, lighting, held items), names edge halo risk, and flags the clean-vs-replace ambiguity; A covers similar ground in less specific terms.",
+        "reason2": "A lists the specific things to leave alone (face, hair, skin texture, crop) and notes edge halos; B covers similar points but less precisely."
+      },
+      "N07": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "B spells out the exact strings '周五晚8点' and '社区图书馆' and advises adding real text in post; A changes the user's info to '每周五晚 8:00', an invented 'every week'.",
+        "reason2": "A spells out the exact characters and the layout, and suggests adding the small text in design software; B changes '周五晚8点' to '每周五晚 8:00' and leaves text rendering to chance."
+      },
+      "N08": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "B gives a music-generator-ready spec with timed structure (0-3s Rhodes hook, 9-12s clean final chord, no fade) and room for the host's voice; A is a looser brief that asks for audio files and a bonus 5s version.",
+        "reason2": "A gives a 12s timeline, a BPM and a clean-ending structure that leaves space for the host's voice; B is a decent generic brief with a range of lengths."
+      },
+      "N09": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "A recognises that text-to-3D tools need a clean concept image then image-to-3D, with face budget and texture settings outside the prompt; B is a single spec ('Export as FBX') that doesn't say what tool would produce the model.",
+        "reason2": "B uses a concept image then image-to-3D with tool settings (about 3,000 faces, texture 1024), which fits how 3D generators work; A puts triangle counts and FBX export inside a text prompt."
+      },
+      "N10": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "A lets the Cursor agent reproduce first, requires a failing test, root cause, and bans test edits or empty try/catch; B is reasonable but leaves placeholders for the error and files and guesses at causes.",
+        "reason2": "B tells the Cursor agent to reproduce the crash, write a failing test, explain the root cause and not add a blanket try/catch; A leaves placeholders for the user to fill."
+      },
+      "N11": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "A defines owner vs staff flows, server-side slot checks, PII access limits, explicit not-in-scope list and a staged build with fake data first; B invents reviews, a price table, WeChat QR and service tiers the user never gave.",
+        "reason2": "B scopes a first version in phases with data tables, server-side slot checks, staff-only reads of phone numbers, and placeholders for shop facts; A invents reviews, a WeChat QR and an owner login."
+      },
+      "N12": {
+        "result": "tie",
+        "pass1": "rival",
+        "pass2": "ours",
+        "reason1": "B directly answers 'how to fix' with abandonment causes, prioritised improvements and how to measure with A/B tests; A is a heavy design-brief with invented hex colours and static mockups that blocks on user supplying the current page.",
+        "reason2": "B diagnoses before redesigning and does not invent conversion statistics, but it is heavy and needs a screenshot; A is a simpler advice request."
+      },
+      "N13": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "A fixes a growth metric definition, handles incomplete months, small-base warnings, cleaning rules and includes repeatable PivotTable steps; B is a decent tutorial prompt but leaves bracketed placeholders and asks for sample numbers.",
+        "reason2": "B fixes one growth metric, adds an absolute-change column and a small-base warning, and requires cross-checks and Excel steps; A is a good how-to request but less rigorous."
+      },
+      "N14": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "B keeps '老板', forbids adding dates, reasons or handover promises ('不加工作交接'), and limits length to 60 characters; A invents a handover commitment and expands into email format the user didn't ask for.",
+        "reason2": "A keeps '老板', 'next week', 'three days' and 'family matter' and bars invented content; B adds a handover promise the user never made."
+      },
+      "N15": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "A uses a placeholder block for real gym info and bans invented prices, offers or claims, locks the slogan, adds hook alternatives and a read-time check; B invents selling points like '教练一对一' and '体验券'.",
+        "reason2": "B uses only the supplied slogan and a placeholder for real facts, adds a timed table and two alternative hooks; A suggests invented selling points such as new equipment and a free trial voucher."
+      },
+      "N16": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "B gives a concrete protagonist, planted-rule payoff, five beats and an image ending ('writes its first margin note') with explicit don'ts, which should yield a stronger story than A's more generic brief.",
+        "reason2": "A gives a named protagonist, a want-versus-need arc, a five-beat structure with a planted rule and a no-moral ending; B is a generic story brief."
+      },
+      "N17": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "B asks for current sourced pricing and student plans with dates, links, confidence and a recommendation first, appropriate since both apps' plans change; A is a solid generic comparison but not verifiable.",
+        "reason2": "A requires current pricing from official sources with dates and a recommendation first, which suits fast-changing facts; B is practical and includes a starter setup but does not demand sourcing."
+      },
+      "N18": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "A concretizes N5, adds a buffer day, retrieval-practice structure, a placement check and an honest feasibility assessment; B is more directly usable with resource recommendations but less rigorous.",
+        "reason2": "B asks three level-check questions first, builds a 13-week plan with a buffer day and a final week of review, and asks for an honest feasibility check; A is a standard plan request."
+      },
+      "N19": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "A frames the boss's decision and the 'ask' page, uses conclusion-sentence titles and outline-first, and forbids invented numbers; B is a serviceable 10-page structure but less tailored to getting approval.",
+        "reason2": "B works outline-first with conclusion-sentence titles, an explicit ask slide and 'no invented numbers'; A gives a generic ten-page structure."
+      },
+      "N20": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "B actually delivers a full system prompt keeping {{product_name}} intact, with concrete tone rules ('不用命令口吻'), handoff conditions, injection guard and examples; A only asks an AI to rewrite the instruction, leaving the user without the result.",
+        "reason2": "A delivers the finished system prompt with {{product_name}} kept intact, concrete tone rules, escalation conditions, no-tools guardrails and examples; B only hands back a request to rewrite."
+      }
+    }
+  }
+}

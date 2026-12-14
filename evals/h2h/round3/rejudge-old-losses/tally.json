@@ -1,0 +1,44 @@
+{
+  "oldrival": {
+    "count": {
+      "ours": 4,
+      "rival": 0,
+      "tie": 0
+    },
+    "position": {
+      "judgeSaysA": 4,
+      "judgeSaysB": 4,
+      "judgeSaysTie": 0
+    },
+    "items": {
+      "L03": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "B delivers a concrete 7-shot storyboard with a locked cat description ('a round-faced orange tabby cat with a white chest...'), a recurring plate motif and a complete-by-20s timeline, so the user gets something usable at once. A is a sound generic 'write me a storyboard' prompt with setup-payoff-twist structure, but it leaves the actual comedy to the model.",
+        "reason2": "A delivers a finished 7-shot storyboard with a locked character sentence (\"a round-faced orange tabby cat with a white chest...\"), a recurring plate motif and a stated payoff (fish tail still hanging out of the mouth). B is only a generic instruction asking a model to write the storyboard and then ends with questions."
+      },
+      "L13": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "B defines the metrics, excludes refunds and test orders, handles an incomplete month ('截至同一天' comparison), has a no-prior-month fallback, and adds reconciliation checks and a no-causal-claims rule. A is cleaner and easier to fill in with its placeholders, but it leaves the metric definitions and data-quality traps to the model.",
+        "reason2": "A fixes the metric definitions (exclude refunds and cancellations), handles an incomplete month with a same-day-to-date comparison, sets cleaning rules and cross-checks, and says not to invent numbers if the file isn't read. B is a placeholder template (\"[在这里粘贴数据...]\") that leaves the user to supply the context."
+      },
+      "L17": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "A is a full research brief: candidate scope, a source hierarchy (first-hand vs second-hand), conflict handling that lists differing claims side by side, a link-verification step, and a 'conclusion first' output. B is a lighter prompt with bracketed placeholders and a 600-word cap, which is usable but less rigorous about sourcing.",
+        "reason2": "B sets source tiers, a conflict-handling rule, a link-verification step and a confidence rating for each conclusion, plus a China-specific regulation check with defaults the user can change. A is solid (forces web search, gives a comparison table) but has fewer safeguards against stale or invented prices."
+      },
+      "B03": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "A gives a finished 7-shot storyboard with locked character descriptions, sound design, difficulty warnings, a production order and completion criteria. B is a decent generic request ('6 到 8 个镜头' table plus an English AI-video description) but leaves the actual design to the model.",
+        "reason2": "B is a complete, shootable storyboard with timecodes that sum to 20 seconds, fixed character and fish sentences, an opening hook, a mirrored final shot and checks for the result. A only asks a model to write a storyboard, with generic structure suggestions."
+      }
+    }
+  }
+}

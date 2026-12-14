@@ -16,3 +16,14 @@
 3. `node build-judge.mjs <仓库根目录>`（第一轮）或 `node build-neutral.mjs <仓库根目录>`（第二轮）：生成盲评题。
 4. 每个对手一个全新的裁判，读 `judge*/items-<对手>.md`，写出 `verdicts-<对手>.jsonl`。
 5. `node tally.mjs judge` 或 `node tally.mjs judge2`：揭盲、计分。
+
+## 第三轮（预登记，新题，正反各判一次）
+
+规则写在 [../round3/PREREGISTRATION.md](../round3/PREREGISTRATION.md)，在我们的方法答新题之前就提交了。
+
+1. `node build-run.mjs <仓库根目录> round3/newset.json ours,lyra,bolt <输入目录> rivals`：生成每组的输入。
+2. 同上，每组的回答存成 `<输出目录>/<组>/<题号>.md`。
+3. `node build-judge3.mjs round3/newset.json <输出目录> lyra <裁判目录>`，bolt 同理：每个对手生成两份题，第二份把 A/B 全部对调。
+4. 每份题一个全新的裁判，写出 `verdicts-<对手>-1.jsonl` 和 `-2.jsonl`。
+5. `node tally3.mjs <裁判目录> lyra bolt`：两位裁判都选我们才算赢，都选对手才算输，其余算平。
+6. `node check-arms.mjs <仓库根目录> round3/newset.json <输出目录>`：用代码检查器数各组的硬伤。

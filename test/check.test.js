@@ -38,6 +38,9 @@ test('either/or left in the prompt is an error', () => {
 test('quoted lines and numbers from the request are checked', () => {
   const r = checkUpgrade('海报写「周五晚八点开业」，价格 99', '```\n海报文字：周五开业。价格 99。\n```');
   assert.deepEqual(rules(r), ['quote_changed']);
+  // A quote that the user asks to have rewritten is material, not words to keep.
+  const edit = checkUpgrade('帮我改下这个客服机器人的指令：「你是客服，回答用户问题。」', '```\n# 角色\n你是这家店的客服……\n```');
+  assert.ok(!rules(edit).includes('quote_changed'));
   const n = checkUpgrade('登录页报错 500', '```\n修好登录页的报错\n```');
   assert.deepEqual(rules(n), ['number_missing']);
 });

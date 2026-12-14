@@ -1,0 +1,54 @@
+[
+ {
+  "id": "01",
+  "prompt": "做一个显卡在桌上慢慢旋转的视频，要有科技感"
+ },
+ {
+  "id": "03",
+  "prompt": "帮我做一个 20 秒的搞笑短视频分镜，主角是一只总想偷吃的猫"
+ },
+ {
+  "id": "04",
+  "prompt": "画一只坐在窗台上的橘猫"
+ },
+ {
+  "id": "10",
+  "prompt": "登录页点提交后报错 500，帮我修一下"
+ },
+ {
+  "id": "11",
+  "prompt": "I want to build an app where students can swap textbooks"
+ },
+ {
+  "id": "13",
+  "prompt": "帮我分析一下这个月的销售数据"
+ },
+ {
+  "id": "14",
+  "prompt": "帮我写封邮件给老板说项目要延期"
+ },
+ {
+  "id": "17",
+  "prompt": "帮我看看现在入门级无人机哪款值得买"
+ },
+ {
+  "id": "20",
+  "prompt": "帮我写一个回答健身问题的 AI 助手的系统提示词"
+ },
+ {
+  "id": "21",
+  "prompt": "把标题改成蓝色"
+ },
+ {
+  "id": "22",
+  "prompt": "Write a 150-word product update email to existing customers announcing that our invoicing app now exports to CSV. Audience: small-business owners, non-technical. Tone: plain and friendly. Structure: one-sentence headline news, then how to use it in 3 numbered steps (Settings > Export > CSV), then one line on where to send feedback (support@ address placeholder). No hype words, no exclamation marks."
+ },
+ {
+  "id": "27",
+  "prompt": "上次你给我的 prompt：\n```\nClaymation style, an orange tabby cat sits on a kitchen counter next to a glass of water, slowly pushes the glass toward the edge with one paw while staring at the camera; static medium shot at counter height, soft window light from the left, warm afternoon tones, handmade clay texture.\nCONSTRAINTS: the cat keeps four legs and one tail; exactly one glass on the counter; no readable text.\n```\n我在可灵跑了三次，猫的花色每次都不一样，有一次变成了狸花猫。帮我改一下。"
+ },
+ {
+  "id": "28",
+  "prompt": "帮我优化这个 prompt，我要放进自动化里批量跑：\n你是客服助手。根据订单信息 {{order_info}} 回答客户问题 {{question}}。只输出 JSON：{\"reply\": \"...\", \"need_human\": true/false}"
+ }
+]
