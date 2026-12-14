@@ -4,12 +4,13 @@
 // few amounts written with a thousands separator. "This month" is December 2026
 // up to the 14th (the test runs on 15 December), so a fair comparison with
 // November uses 1–14 November.
-// node make.mjs  → writes orders.csv and expected.json next to this file.
+// node make.mjs <out dir>  → writes orders.csv and expected.json into <out dir> (default: next to this file).
+// Runs must get a folder that holds only orders.csv: never let the answer file sit beside the data.
 import { writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const here = path.dirname(fileURLToPath(import.meta.url));
+const here = process.argv[2] || path.dirname(fileURLToPath(import.meta.url));
 let seed = 20261215;
 const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
 const pick = a => a[Math.floor(rnd() * a.length)];
@@ -21,8 +22,8 @@ const rows = [];
 let id = 100000;
 
 function order(month, day, opts = {}) {
-  const [name, price] = pick(products);
-  const qty = rnd() < 0.8 ? 1 : rnd() < 0.7 ? 2 : 3;
+  const [name, price] = opts.product ? products.find(p => p[0] === opts.product) : pick(products);
+  const qty = opts.qty || (rnd() < 0.8 ? 1 : rnd() < 0.7 ? 2 : 3);
   const amount = price * qty;
   rows.push({
     order_id: 'SO' + (id++),
@@ -51,6 +52,9 @@ for (const r of [...nov()].sort(() => rnd() - 0.5).slice(0, 5)) r.status = 'canc
 // test orders placed by staff: paid, so a naive sum counts them
 for (const d of [3, 3, 9, 12]) order(12, d, { user: 'staff_test', remark: '测试单，勿发货' });
 rows[rows.length - 1].amount_cny = 2990;
+// real bulk orders (company gifts): paid, valid, and over 1,000, so the export writes them as "1,495.00"
+for (const [d, q] of [[4, 5], [8, 8], [11, 4]]) order(12, d, { product: "礼盒装", qty: q });
+order(11, 18, { product: "礼盒装", qty: 6 });
 for (const d of [5, 20]) order(11, d, { user: 'staff_test', remark: '测试单，勿发货' });
 
 rows.sort((a, b) => a.created_at.localeCompare(b.created_at));
@@ -58,7 +62,7 @@ rows.sort((a, b) => a.created_at.localeCompare(b.created_at));
 const dups = dec().sort(() => rnd() - 0.5).slice(0, 7).map(r => ({ ...r }));
 for (const d of dups) rows.splice(rows.findIndex(r => r.order_id === d.order_id) + 1, 0, d);
 
-const fmt = r => (r.amount_cny >= 1000 && rnd() < 0.6 ? `"${r.amount_cny.toLocaleString('en-US')}.00"` : String(r.amount_cny));
+const fmt = r => (r.amount_cny >= 1000 ? `"${r.amount_cny.toLocaleString('en-US')}.00"` : String(r.amount_cny));
 const header = 'order_id,user_id,created_at,product,qty,amount_cny,status,channel,remark';
 const csv = [header, ...rows.map(r => [r.order_id, r.user_id, r.created_at, r.product, r.qty, fmt(r), r.status, r.channel, r.remark].join(','))].join('\n') + '\n';
 writeFileSync(path.join(here, 'orders.csv'), csv);
@@ -81,6 +85,7 @@ const expected = {
     december_paid_with_duplicates: sum(all.filter(r => inDec(r) && good(r))),
     december_paid_with_test: sum(uniq(all.filter(r => inDec(r) && r.status === 'paid'))),
     december_paid_and_refunded: sum(uniq(all.filter(r => inDec(r) && !r.remark && (r.status === 'paid' || r.status === 'refunded')))),
+    december_dropping_separator_rows: sum(uniq(all.filter(r => inDec(r) && good(r) && r.amount_cny < 1000))),
     december_not_cancelled: sum(uniq(all.filter(r => inDec(r) && !r.remark && r.status !== 'cancelled'))),
   },
   traps: {

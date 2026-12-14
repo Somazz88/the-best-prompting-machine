@@ -3,12 +3,14 @@
 // No Node imports here: scripts/build.js inlines this file into web/index.html.
 
 // Either/or left inside the prompt for the user to resolve before pasting it.
+// Not here: "you choose", "ask me", "ask the user". Inside a prompt the "you" is the
+// target tool, so those hand a decision to the tool or tell an agent when to come back,
+// which SKILL.md step 4 asks for ("找不到再问我"). They leave nothing for the user to fill.
 export const BRANCH_PATTERNS = [
   /二选一|三选一|任选其一/,
   /【请你定|【请选/,
   /【[^】\n]*[A-C][.．、][^】\n]*[B-C][.．、][^】\n]*】/,
   /\[[^\]\n]*\b(?:or|OR)\b[^\]\n]*\]/,
-  /\b(?:you choose|you decide|ask me|ask the user)\b/i,
   /\b\d{1,2}:\d{1,2}\s*(?:or|或者?)\s*\d{1,2}:\d{1,2}\b/,
 ];
 

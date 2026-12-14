@@ -2991,12 +2991,12 @@ Software: Google Sheets (not Excel). My locale uses commas as argument separator
 Layout:
 - Sheet "Sales": row 1 is the header; data starts in row 2 and will keep growing. Column A = rep name, B = month (a real date, first day of the month), C = revenue (number, USD, excluding tax).
 - Sheet "Rates": the commission tiers, header in row 1, from row 2 down — A = revenue from (inclusive), B = rate.
-- My real data: [PASTE: the tiers (revenue from, rate) and 3 rows from Sales]. Do not invent tier boundaries or rates.
+- My real data: [PASTE: the tiers (revenue from, rate); how a tier rate is applied (one rate on the whole revenue / each slice at its own rate); 3 rows from Sales]. Do not invent tier boundaries, rates or the tier rule.
 
 Goal: in Sales!D2 (and filled down), the commission for that row = revenue × the rate of the tier the revenue falls into.
-Rules (my defaults; keep each one in a clearly labelled part of the formula so it is easy to change):
-- The rate of the tier the revenue falls into applies to the whole amount, not marginally per slice.
-- Blank revenue gives a blank result. Text or negative revenue gives 0.
+Rules (keep each one in a clearly labelled part of the formula so it is easy to change):
+- Apply the tier rule exactly as I state it in the block above.
+- My default: blank revenue gives a blank result; text or negative revenue gives 0.
 
 Requirements:
 - It must work when copied down with the fill handle; show which references are locked with $ and why.
@@ -3008,8 +3008,7 @@ Don't use Apps Script. Don't change my data.
 **为什么这样写**：
 - 写明 Sheets 不是 Excel，并写了分隔符：两者函数和写法有差别，错了公式就报错。
 - 列字母、行范围、表头行写清：公式里要用到具体引用；不写，AI 会猜一个。
-- 费率档位和 3 行样例合成一块占位，并写「不要编」：提成规则是公司的事，编出来的数字会被直接拿去发钱。
-- 「按全额算还是分段累进」默认按全额，并要求把这条规则放在公式里单独、好改的一段：同一张档位表可以有两种算法，结果差很多，所以写成默认可改，不绑死。
+- 费率档位、「按全额还是分段累进」、3 行样例合成一块占位，并写「不要编」：提成规则是公司的事，同一张档位表两种算法结果差很多，编错的数字会被直接拿去发钱。
 - 空值、文字、负数默认处理好，不让用户先答：这是口径，不是事实。
 - 最后一行不再问用户：写成「从第 2 行起会继续增长」。
 - 要求锁定说明、可下拉、能容纳新行：这是公式最常见的两个事后问题。
@@ -3423,7 +3422,7 @@ CTA：<一个动作>。
 **升级版**（写给通用聊天模型，中文）：
 
 ```
-任务：为小红书写 3 个笔记变体（标题 + 正文），每个变体只改一处：A 改标题钩子（改成提问式），B 改卖点（改成不掉屑），C 改结尾 CTA（改成请读者在评论区说说自家猫最爱抓什么），其余保持一致。基准版：卖点耐抓，CTA 收藏。
+任务：为小红书写 3 个笔记变体（标题 + 正文），每个变体只改一处：A 改标题钩子（改成提问式），B 改卖点角度（改成「怎么挑才不掉屑」），C 改结尾 CTA（改成请读者在评论区说说自家猫最爱抓什么），其余保持一致。基准版：卖点耐抓，CTA 收藏。
 产品：猫抓板。规格、材质、价格、真实测试或评价：【请补：规格、材质、价格、真实测试或评价】。
 读者：养猫的人，沙发被抓烂，担心猫抓板几天就坏。
 这一条只说一件事：基准版讲「猫抓板怎么挑才耐抓」，写选法和判断方法；这款本身耐不耐抓，只能用上面我补的内容来说。
@@ -4733,7 +4732,7 @@ description: Extracts action items from raw meeting notes or transcripts and ret
 Action items get lost when they sit inside prose. People act on a list only if each item has one owner and a due date, and a made-up owner or date sends someone to do the wrong thing. So this skill reports only what the notes say.
 
 ## Steps
-1. Read the whole input before extracting anything. If the input is empty, say the notes need to be pasted and stop.
+1. Read the whole input before extracting anything. If the input is empty, ask the user to paste the notes and stop.
 2. Find commitments: sentences where someone agrees to do something, or is asked to and does not object. Ignore ideas, opinions and background.
 3. For each item record: task (verb first), owner, due date, source (quote the original line, under 15 words).
 4. Owner and date: copy them only if the notes state them. If missing, write `UNKNOWN`. Never infer an owner from who spoke most, and never turn "soon" or "next week" into a calendar date.

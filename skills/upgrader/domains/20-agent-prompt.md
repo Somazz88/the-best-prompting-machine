@@ -274,7 +274,7 @@ description: Extracts action items from raw meeting notes or transcripts and ret
 Action items get lost when they sit inside prose. People act on a list only if each item has one owner and a due date, and a made-up owner or date sends someone to do the wrong thing. So this skill reports only what the notes say.
 
 ## Steps
-1. Read the whole input before extracting anything. If the input is empty, say the notes need to be pasted and stop.
+1. Read the whole input before extracting anything. If the input is empty, ask the user to paste the notes and stop.
 2. Find commitments: sentences where someone agrees to do something, or is asked to and does not object. Ignore ideas, opinions and background.
 3. For each item record: task (verb first), owner, due date, source (quote the original line, under 15 words).
 4. Owner and date: copy them only if the notes state them. If missing, write `UNKNOWN`. Never infer an owner from who spoke most, and never turn "soon" or "next week" into a calendar date.

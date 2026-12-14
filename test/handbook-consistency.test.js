@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { BRANCH_PATTERNS as BRANCH, placeholders } from '../mcp/check.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const domainDir = path.join(root, 'skills/upgrader/domains');
@@ -30,21 +31,6 @@ function examplePrompts(text) {
 
 // "Ask" with no owner is how the old guides said it. Each gap now says who fills it.
 const VAGUE_ASK = /必问|没说就问|没说清就问|不确定就问|拿不准就问|没给就问|没给必问|就问[；。，]/;
-
-const BRANCH = [
-  /二选一|三选一|任选其一/,
-  /【请你定|【请选/,
-  /【[^】\n]*[A-C][.．、][^】\n]*[B-C][.．、][^】\n]*】/,
-  /\[[^\]\n]*\b(?:or|OR)\b[^\]\n]*\]/,
-  /\b(?:you choose|you decide|ask me|ask the user)\b/i,
-];
-
-function placeholders(prompt) {
-  const zh = prompt.match(/【[^】\n]*】/g) || [];
-  const upper = prompt.match(/\[[A-Z][A-Z0-9 _/'-]{2,}(?::[^\]\n]*)?\]/g) || [];
-  const verbs = (prompt.match(/\[[^\]]{1,300}\]/g) || []).filter(b => /\b(?:fill in|paste|please|tell me|confirm|describe|your)\b/i.test(b) && !upper.includes(b));
-  return [...new Set([...zh, ...upper, ...verbs])];
-}
 
 test('each guide has two example prompts', () => {
   for (const g of guides) assert.equal(examplePrompts(g.text).length, 2, g.file);

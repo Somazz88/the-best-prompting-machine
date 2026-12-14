@@ -106,15 +106,16 @@ Claude Desktop（`claude_desktop_config.json`）、Cursor（`.cursor/mcp.json`�
 | 工具 `upgrade_prompt` | 参数：`prompt`（原话）、`domain`（可选，不填自动判断）、`target_tool`（可选，例如 Midjourney）、`mode`（`upgrade_only` 或 `upgrade_and_do`） |
 | 工具 `list_domains` | 列出 20 个领域 |
 | 工具 `get_domain_guide` | 读某个领域的完整手册 |
+| 工具 `check_upgrade` | 交付前用代码检查升级稿（不靠模型）：`{{变量}}`、标签、引号里的原话、数字有没有丢，有没有留「A 或 B」给用户选，占位是不是太多，有没有「杰作」「8k」这类空词 |
 | 提示词 `upgrade` | 支持 prompts 的客户端里可以直接选 |
 | 资源 `upgrader://method`、`upgrader://domains/{id}` | 方法和手册原文 |
 
 ### 3. GPTs、Gemini Gems、Claude Projects
 
-- 把 [dist/system-prompt.md](dist/system-prompt.md) 贴进说明框（6,500 字左右，放得进 GPTs 的 8,000 字上限）。
+- 把 [dist/system-prompt.md](dist/system-prompt.md) 贴进说明框（7,500 字左右，放得进 GPTs 的 8,000 字上限）。
 - 把 [dist/upgrader-full.md](dist/upgrader-full.md) 上传为知识文件。
 
-只有一个普通聊天窗口？把 `dist/upgrader-full.md` 整份贴进去，再说你的需求，也能用。
+只有一个普通聊天窗口？先贴 `dist/system-prompt.md`，再贴 [skills/upgrader/domains/](skills/upgrader/domains/) 里对应领域的那一份（8,000–16,000 字），然后说你的需求。`dist/upgrader-full.md` 有近 20 万字，一次贴不进大多数聊天窗口，只适合当知识文件上传。或者直接用下面的网页版，它会自动挑手册。
 
 ### 4. 网页版
 

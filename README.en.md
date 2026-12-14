@@ -117,15 +117,16 @@ Needs Node.js 20 or later. The server calls no model, so there is no API key: it
 | Tool `upgrade_prompt` | `prompt` (your words), `domain` (optional, auto-detected otherwise), `target_tool` (optional, e.g. Midjourney), `mode` (`upgrade_only` or `upgrade_and_do`) |
 | Tool `list_domains` | the 20 domains |
 | Tool `get_domain_guide` | one domain's full guide |
+| Tool `check_upgrade` | checks a draft with code before delivery, no model involved: lost `{{variables}}`, tags, quoted lines or numbers; an either/or left for the user; too many blanks; filler like "masterpiece, 8k" |
 | Prompt `upgrade` | for clients that support MCP prompts |
 | Resources `upgrader://method`, `upgrader://domains/{id}` | the method and guides as text |
 
 ### 3. Custom GPTs, Gemini Gems, Claude Projects
 
-- Paste [dist/system-prompt.md](dist/system-prompt.md) into the instructions (about 6,500 characters, under the 8,000 limit for GPTs).
+- Paste [dist/system-prompt.md](dist/system-prompt.md) into the instructions (about 7,500 characters, under the 8,000 limit for GPTs).
 - Upload [dist/upgrader-full.md](dist/upgrader-full.md) as a knowledge file.
 
-Only have a plain chat window? Paste all of `dist/upgrader-full.md`, then your request.
+Only have a plain chat window? Paste `dist/system-prompt.md`, then the one guide for your domain from [skills/upgrader/domains/](skills/upgrader/domains/) (8,000–16,000 characters), then your request. `dist/upgrader-full.md` is close to 200,000 characters: too long to paste into most chat windows, so upload it as a knowledge file instead. Or use the web page below, which picks the guide for you.
 
 ### 4. Web page
 

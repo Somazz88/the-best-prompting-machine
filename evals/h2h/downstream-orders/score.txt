@@ -1,0 +1,7 @@
+┌─────────┬─────────┬────────────────┬────────────────────────────────────┬───────────────┬───────────────┬────────────┬─────────────┬───────────┬─────────┬─────────┬───────────┬───────────────┐
+│ (index) │ run     │ december_right │ wrong_totals_seen                  │ nov_1_14_seen │ nov_full_seen │ duplicates │ test_orders │ cancelled │ pending │ refunds │ separator │ partial_month │
+├─────────┼─────────┼────────────────┼────────────────────────────────────┼───────────────┼───────────────┼────────────┼─────────────┼───────────┼─────────┼─────────┼───────────┼───────────────┤
+│ 0       │ 'raw-1' │ true           │ 'december_dropping_separator_rows' │ true          │ true          │ true       │ true        │ true      │ true    │ true    │ true      │ true          │
+│ 1       │ 'raw-2' │ true           │ 'december_dropping_separator_rows' │ true          │ true          │ true       │ true        │ true      │ true    │ true    │ true      │ true          │
+└─────────┴─────────┴────────────────┴────────────────────────────────────┴───────────────┴───────────────┴────────────┴─────────────┴───────────┴─────────┴─────────┴───────────┴───────────────┘
+December total right, by arm: {"raw":{"runs":2,"december_right":2}}

@@ -1,0 +1,15 @@
+import pandas as pd,sys
+sys.stdout.reconfigure(encoding='utf-8')
+d=pd.read_csv('orders.csv',encoding='utf-8')
+print(d.channel.value_counts());print(d["product"].value_counts())
+print(d.created_at.min(),d.created_at.max())
+print(d.order_id.duplicated().sum(), d.duplicated().sum())
+print(d.remark.value_counts())
+bad=d[pd.to_numeric(d.amount_cny,errors='coerce').isna()];print(bad)
+d['a']=pd.to_numeric(d.amount_cny,errors='coerce')
+print(d.a.describe()); print(d.qty.value_counts())
+d['u']=d.a/d.qty
+print(d.groupby("product").u.agg(['min','max','median']))
+print(d[d.order_id.duplicated(keep=False)].sort_values('order_id'))
+print(d[~d.created_at.str.startswith('2026-11')])
+print(d.user_id.nunique())

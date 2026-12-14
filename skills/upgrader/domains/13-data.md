@@ -217,12 +217,12 @@ Software: Google Sheets (not Excel). My locale uses commas as argument separator
 Layout:
 - Sheet "Sales": row 1 is the header; data starts in row 2 and will keep growing. Column A = rep name, B = month (a real date, first day of the month), C = revenue (number, USD, excluding tax).
 - Sheet "Rates": the commission tiers, header in row 1, from row 2 down — A = revenue from (inclusive), B = rate.
-- My real data: [PASTE: the tiers (revenue from, rate) and 3 rows from Sales]. Do not invent tier boundaries or rates.
+- My real data: [PASTE: the tiers (revenue from, rate); how a tier rate is applied (one rate on the whole revenue / each slice at its own rate); 3 rows from Sales]. Do not invent tier boundaries, rates or the tier rule.
 
 Goal: in Sales!D2 (and filled down), the commission for that row = revenue × the rate of the tier the revenue falls into.
-Rules (my defaults; keep each one in a clearly labelled part of the formula so it is easy to change):
-- The rate of the tier the revenue falls into applies to the whole amount, not marginally per slice.
-- Blank revenue gives a blank result. Text or negative revenue gives 0.
+Rules (keep each one in a clearly labelled part of the formula so it is easy to change):
+- Apply the tier rule exactly as I state it in the block above.
+- My default: blank revenue gives a blank result; text or negative revenue gives 0.
 
 Requirements:
 - It must work when copied down with the fill handle; show which references are locked with $ and why.
@@ -234,8 +234,7 @@ Don't use Apps Script. Don't change my data.
 **为什么这样写**：
 - 写明 Sheets 不是 Excel，并写了分隔符：两者函数和写法有差别，错了公式就报错。
 - 列字母、行范围、表头行写清：公式里要用到具体引用；不写，AI 会猜一个。
-- 费率档位和 3 行样例合成一块占位，并写「不要编」：提成规则是公司的事，编出来的数字会被直接拿去发钱。
-- 「按全额算还是分段累进」默认按全额，并要求把这条规则放在公式里单独、好改的一段：同一张档位表可以有两种算法，结果差很多，所以写成默认可改，不绑死。
+- 费率档位、「按全额还是分段累进」、3 行样例合成一块占位，并写「不要编」：提成规则是公司的事，同一张档位表两种算法结果差很多，编错的数字会被直接拿去发钱。
 - 空值、文字、负数默认处理好，不让用户先答：这是口径，不是事实。
 - 最后一行不再问用户：写成「从第 2 行起会继续增长」。
 - 要求锁定说明、可下拉、能容纳新行：这是公式最常见的两个事后问题。

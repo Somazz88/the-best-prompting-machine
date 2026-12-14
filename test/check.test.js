@@ -23,12 +23,16 @@ test('a lost variable or tag is an error', () => {
 });
 
 test('either/or left in the prompt is an error', () => {
-  for (const p of ['[aspect ratio: 16:9 or 9:16]', '数字水彩质感（或写实插画风，二选一）', '口径：【请你定：A. 含税 B. 不含税】', 'Ask me which school.', '画幅 16:9 或 9:16']) {
+  for (const p of ['[aspect ratio: 16:9 or 9:16]', '数字水彩质感（或写实插画风，二选一）', '口径：【请你定：A. 含税 B. 不含税】', '画幅 16:9 或 9:16']) {
     const r = checkUpgrade('做个视频', '```\n' + p + '\n```');
     assert.ok(rules(r).includes('branch'), p);
     assert.ok(!r.ok, p);
   }
   assert.ok(checkUpgrade('做个视频', '```\n画幅 9:16，8 秒\n```').ok);
+  // "you" in a prompt is the target tool: handing it a choice, or telling it when to ask, is not a branch.
+  for (const p of ['Pick a mainstream hosted backend (you choose; say which and why).', 'If the logs do not show it, ask me and say where you looked.', 'If the order number is missing, ask the user for it.']) {
+    assert.ok(!rules(checkUpgrade('build an app', '```\n' + p + '\n```')).includes('branch'), p);
+  }
 });
 
 test('quoted lines and numbers from the request are checked', () => {
