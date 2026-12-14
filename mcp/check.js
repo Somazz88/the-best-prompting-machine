@@ -90,12 +90,14 @@ export function checkUpgrade(original, upgraded, { maxPlaceholders = 3, maxNotes
   const srcNoJson = src.replace(/\{[^{}]*\}/g, ' ');
   // A quote right after "改 / rewrite / translate…" is the text to be changed, not words to keep.
   // "改成 / change it to" is the opposite: the quote is the exact new wording.
+  // Material is set off by a colon or a line break; a quote inside the sentence stays protected.
   const EDIT_VERB = /改|润色|优化|重写|翻译|rewrite|edit|improve|polish|fix|translate/i;
   const SET_TO = /改成|改为|换成|写成|改叫|就用|change (?:it )?to|replace (?:it )?with|rename (?:it )?to|make it say/i;
   const quotes = [...srcNoJson.matchAll(/「([^」\n]{2,200})」|“([^”\n]{2,200})”|"([^"\n]{2,200})"/g)]
     .filter(m => {
       const before = srcNoJson.slice(Math.max(0, m.index - 30), m.index);
-      return SET_TO.test(before) || !EDIT_VERB.test(before);
+      const material = EDIT_VERB.test(before) && /[：:\n]\s*$/.test(before);
+      return SET_TO.test(before) || !material;
     })
     .map(m => m[1] || m[2] || m[3])
     .filter(q => /[\p{L}\p{N}]/u.test(q));

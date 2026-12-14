@@ -42,7 +42,7 @@ test('quoted lines and numbers from the request are checked', () => {
   const edit = checkUpgrade('帮我改下这个客服机器人的指令：「你是客服，回答用户问题。」', '```\n# 角色\n你是这家店的客服……\n```');
   assert.ok(!rules(edit).includes('quote_changed'));
   // …but "change it to" quotes the exact new wording, which must survive.
-  for (const req of ['把标题改成「周五晚八点开业」', 'Change the headline to "Open late on Friday"']) {
+  for (const req of ['把标题改成「周五晚八点开业」', '改一下海报，标题写「周五晚八点开业」', 'Change the headline to "Open late on Friday"']) {
     assert.ok(rules(checkUpgrade(req, '```\nHeadline: open Friday night\n```')).includes('quote_changed'), req);
   }
   const n = checkUpgrade('登录页报错 500', '```\n修好登录页的报错\n```');
