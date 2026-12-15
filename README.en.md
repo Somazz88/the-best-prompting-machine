@@ -81,7 +81,7 @@ Why these 20: [docs/sources.md](docs/sources.md) (in Chinese). Requests outside 
 
 | You use | Install | Does it upgrade on its own? |
 |---|---|---|
-| Claude Code (terminal, desktop, VS Code, JetBrains) | **the plugin** (option 1) | Yes, as soon as it is installed; no need to say "upgrade". Measured below |
+| Claude Code | **the plugin** (option 1) | Yes, as soon as it is installed; no need to say "upgrade". Measured in the terminal (below). The desktop app runs these hooks too but was not tested on its own. VS Code and JetBrains not tested; one report says hook context does not reach the model in the VS Code extension |
 | Codex, Cursor, GitHub Copilot, Gemini CLI and other agents with Agent Skills | the skill (option 2) | When you ask; to make it automatic, paste a paragraph into AGENTS.md (not tested) |
 | Claude Desktop, Windsurf and other MCP clients | the MCP server (option 3) | Depends on the client; not tested |
 | ChatGPT, Gemini or Claude chat on the web | the system prompt (option 4) or the web page (option 5) | Every time, if you give it its own GPT, Gem or Project |
@@ -105,8 +105,8 @@ Then just talk as usual. The plugin holds two things: the upgrader skill, and a 
 Claude makes the call, not a keyword list. To turn it off: `/plugin disable prompt-upgrader`.
 
 **Measured** (Claude Code 2.1.329, Sonnet, one run per request, personal settings not loaded; scripts and every run in [evals/auto-trigger/](evals/auto-trigger/)):
-- The reminder went through three versions. The shipped one loaded the upgrader on its own for 5 of 6 new requests that were never used while writing it. The miss was "fix my Python script": Claude looked for the script, found none, and stopped to ask for it. Six is a small sample, so read it as direction only.
-- 8 messages that should not be upgraded (a concept question, an error question, explain this code, a small edit, a one-word fix, thanks, write this exact line): 0 false triggers.
+- The reminder went through three versions. The shipped one loaded the upgrader on its own for 5 of 6 new requests that were never used while writing it. The miss was "fix my Python script": Claude looked for the script, found none, and stopped to ask for it. Those six were requests the keyword router could read, so they are the clearer ones; the hard ones were used to write the reminder (12 of 14 there). Read 5/6 as optimistic and as direction only.
+- 8 messages that should not be upgraded (a concept question, an error question, explain this code, a small edit, a one-word fix, thanks, write this exact line): 0 false triggers. All single messages in an empty folder in plan mode; multi-turn work in a real project is not tested.
 - Skill only, no hook: 0 of 4 picked up the upgrader on their own. The hook is what makes it automatic.
 - Cost: a reminder of about 250 tokens on each message.
 
@@ -171,7 +171,7 @@ Everything is in [evals/](evals/): the requests, every arm's inputs and outputs,
 - **Handing the prompt to an agent:** on a bug fix and a sales-data question, the raw request and the upgraded one both got it right, a tie. Both tasks were too easy for a strong agent to separate them.
 - **Code checker:** on the round-3 requests, our answers had 0 hard errors; Lyra's had 2, each leaving an either-or for the user. The checker encodes our own rules, so this only shows we kept them.
 - **Domain detection:** on unseen phrasings, 25 of 32 (78%) in the first batch, 17 of 20 (85%) in round 3 and only 12 of 20 (60%) in round 4. Keyword routing is not reliable. So the MCP server lets the host AI choose the domain and uses keywords only as a fallback; the web page lets you override it.
-- **Does the plugin upgrade on its own (Claude Code)?** On 6 new requests never used to write the reminder, 5 loaded the upgrader without being asked; 8 messages that should not be upgraded gave 0 false triggers; with the skill alone and no hook, 0 of 4. Details in [evals/auto-trigger/](evals/auto-trigger/).
+- **Does the plugin upgrade on its own (Claude Code)?** On 6 new requests never used to write the reminder, 5 loaded the upgrader without being asked; 8 messages that should not be upgraded gave 0 false triggers (single messages, empty folder; multi-turn not tested); with the skill alone and no hook, 0 of 4. Auto mode upgrades and then does the work, and whether that work comes out better has not been tested. Details in [evals/auto-trigger/](evals/auto-trigger/).
 - **Not tested:** whether the upgraded prompts produce better images, video or music. All answering and judging used one model family.
 
 ## Notes

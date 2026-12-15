@@ -34,6 +34,12 @@
 - **短句，具体，不堆辞藻。** 不写「赋能」「极致」「打造」。
 - **不写私人信息、他人的 prompt 原文、未授权的品牌内容。**
 
+## 改了钩子或 Skill，要升版本号
+
+装了插件的人是按 `.claude-plugin/plugin.json` 里的 `version` 拿更新的。改了 `hooks/` 或 `skills/` 却没升版本号，他们收不到这次改动。所以同时改 `plugin.json` 和 `package.json` 的 `version`（测试会检查两边一致）。
+
+改了 `hooks/auto-upgrade.txt` 的话，用 [evals/auto-trigger/](evals/auto-trigger/) 重跑一遍，把该升级的、不该升级的两组数字都放进 PR。
+
 ## 跑实测
 
 `evals/` 里有实测的用例、输入、输出和打分。改了方法或某份手册后，如果你能跑一遍对应领域的用例，把前后输出都放进 PR，最有说服力。
