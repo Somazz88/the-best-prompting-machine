@@ -1,0 +1,282 @@
+{
+  "lyra": {
+    "count": {
+      "ours": 17,
+      "rival": 2,
+      "tie": 1
+    },
+    "position": {
+      "judgeSaysA": 20,
+      "judgeSaysB": 19,
+      "judgeSaysTie": 1
+    },
+    "items": {
+      "S01": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "A writes a Jimeng-style shot script with a single dolly-in, a defined light source and a 'only warm color' note; B's paragraph is good but adds '4K' and hedges 16:9 or 9:16 in the params.",
+        "reason2": "B gives a structured single-shot script with one dolly-in, backlit steam and a 'how to verify' frame check; A is a solid natural paragraph with Jimeng params but less controlled."
+      },
+      "S02": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "B splits the fall and the flight into two 5-second clips with locked STYLE/SUBJECT sentences ('Use the exact same STYLE and SUBJECT sentences in both'), which keeps the bird consistent; A crams a 10-15s multi-shot story and invents a butterfly and on-screen text.",
+        "reason2": "A splits the fall and flight into two clips with locked STYLE/SUBJECT sentences for consistency; B invents a butterfly and on-screen text and says 'Pixar-style 2D/3D', which is inconsistent."
+      },
+      "S03": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "The user asked for a storyboard and B delivers a full 17-shot table that sums to 60s with shooting order and notes; A only gives a prompt for another AI to write one.",
+        "reason2": "A delivers the actual 17-shot, 60-second storyboard table with a motif and shoot order; B only gives a prompt asking another AI to write one."
+      },
+      "S04": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "B specifies one low sun with a peach rim light, hex palette, exact astronaut placement and a clock-safe top third, and adds a Midjourney variant; A is solid but more generic.",
+        "reason2": "A pins composition for the lock-screen clock, a single light source, and adds a Midjourney line; B is good but vaguer ('9:19.5', generic avoid list)."
+      },
+      "S05": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "A keeps the product faithful to a reference photo with exactly two cases (matching 买一送一) and adds the Chinese text in post; B shows '2-3 款' cases and asks the model to render the Chinese text in-image.",
+        "reason2": "B requires the real product photo as reference, keeps the Chinese text out of the AI image with a second-step text spec, and adds a one-variable variant; A lets the AI render '买一送一' and invents case designs."
+      },
+      "S06": {
+        "result": "rival",
+        "pass1": "rival",
+        "pass2": "rival",
+        "reason1": "B gives the AI-edit prompt plus concrete phone-album and Lightroom slider values ('曝光 +30、阴影 +40~60'), which is more actionable; A's prompt is tight but lighter on practical alternatives.",
+        "reason2": "A adds concrete album/Lightroom slider values and a catchlight note alongside the AI prompt; B's prompt is tight and avoids redrawing eyes but offers less practical fallback."
+      },
+      "S07": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "B separates the illustration from the text and keeps the user's own wording ('7月20号', '下午3点') verbatim; A invents a title, a tip line and asks AI to render the Chinese text.",
+        "reason2": "A keeps date/place text out of the AI image and gives a separate exact text block with the user's wording unchanged; B has AI render Chinese text and adds invented lines like the dress-up tip."
+      },
+      "S08": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "A writes a loopable 3-minute prompt with no thunder and a concrete splice-to-10-minutes plan; B asks for 10 minutes in one go and includes distant thunder, though it does note the length limit and gives both languages.",
+        "reason2": "B writes a realistic ~3 minute loopable prompt with a concrete stitching recipe to reach 10 minutes; A's prompt asks for 10 minutes in one go before conceding tool limits."
+      },
+      "S09": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "B uses a concept-image then image-to-3D pipeline and flags the 8cm height-versus-width ambiguity; A's single prompt with an antenna and numeric constraints is likely to be ignored by text-to-3D tools, though it offers CAD.",
+        "reason2": "A gives a coherent image-to-3D pipeline with a flagged size interpretation and slicer settings; B's numeric printability rules are often ignored by text-to-3D tools, though its CAD option is useful."
+      },
+      "S10": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "B frames the UTC cause as a lead to verify, requires a failing TZ-pinned test, 'done when' criteria and a delivery report; A is good with likely culprits and tips but less rigorous.",
+        "reason2": "A frames the UTC cause as a lead to verify, pins TZ tests, scopes the business-rule question and demands a delivery format; B is also strong with concrete culprits and CLAUDE.md tip."
+      },
+      "S11": {
+        "result": "tie",
+        "pass1": "tie",
+        "pass2": "ours",
+        "reason1": "B's prompt is tighter, with scoped features, a not-in-v1 list and acceptance checks, while A's Cursor how-to steps help a non-coder, but its 'wait for my no objection' step slows the run.",
+        "reason2": "A specifies exact states, scope exclusions, acceptance counts and delivery steps for a non-coder; B is good but adds a role and a wait-for-approval step that slows a beginner."
+      },
+      "S12": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "A scopes to one focused HTML screen with a streak hero, a single accent color, an empty-state toggle and testable done conditions; B stuffs in friends, leaderboard and badges, which dilutes the home page, and tacks on a glassmorphism MJ tail.",
+        "reason2": "B scopes to one screen with a runnable HTML deliverable, fake data, empty state and checkable criteria; A is a sprawling generic brief mixing Figma and Midjourney with many modules."
+      },
+      "S13": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "A pins definitions (open days, share lift, active window, sample thresholds) with built-in cross-checks and reports units per day too; B is more approachable with a spreadsheet quick path but hardcodes about 104/261 days.",
+        "reason2": "B defines 'sells better' as share lift plus per-day units, handles seasonal dishes, small samples and built-in cross-checks; A is solid but simpler on per-day averages."
+      },
+      "S14": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "B forbids inventing reasons or praise and its ready-to-use rewrites keep '重做' intact; A's samples add invented compliments like '辛苦做了这版!' and '整体思路还没到位'.",
+        "reason2": "A gives three clean ready-to-send versions without inventing praise or reasons; B's samples add 'Warm! 辛苦做了这版!' and invented causes like 【数据支撑】."
+      },
+      "S15": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "B restricts to the given facts ('Do not invent... limited spots'), makes variants differ by one thing, and respects Facebook's 'See more' cutoff; A's sample draft adds 'Spots are limited' though it ships a usable draft.",
+        "reason2": "A limits facts to what the user gave and builds one-change variants with a no-invention rule; B's reference draft invents 'Spots are limited' despite its own no-invention rule."
+      },
+      "S16": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "B gives a named protagonist, a five-beat plot with a concrete hook (the empty bunk, the name-calling rule), and show-don't-tell limits, which would yield a tighter story; A's is a generic horror-writer brief.",
+        "reason2": "A supplies a concrete protagonist, five beats, an early inciting event and bans clichéd twists; B is a generic horror brief with a defaulted male lead."
+      },
+      "S17": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "B demands current rates with sources and dates, a tracking requirement, dimensional weight and buyer-side fees, with a no-browse fallback; A gives a decent comparison prompt plus a vague pre-answer.",
+        "reason2": "A forces live rate lookup with sources and dates, dimensional weight and buyer-side fees; B is helpful with a quick pre-answer but allows remembered estimates."
+      },
+      "S18": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "B has the model verify current exam rules, mark uncertain numbers as '待核对', then run an interactive 20-question loop with graded wrong-answer variants; A is comprehensive but dumps three big tasks at once.",
+        "reason2": "A makes the AI verify current exam rules and flag uncertain numbers, with a quiz-then-grade loop; B is more comprehensive but dumps everything and answers up front."
+      },
+      "S19": {
+        "result": "rival",
+        "pass1": "rival",
+        "pass2": "rival",
+        "reason1": "A ships a usable 15-page time-allocated framework table immediately along with the prompt and a judge-questions list; B's pyramid-style prompt and no-causality rule are strong but require the user to supply materials before any framework appears.",
+        "reason2": "B gives the prompt plus an immediately usable 15-page timed framework table and likely defense questions; A's prompt needs the thesis material before producing anything."
+      },
+      "S20": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "A preserves {{level}}/{{topic}} without hard-coding level labels, defines a fixed 'Tip:' format with one-error selection logic, adds examples, injection boundaries and six test cases; B maps levels to assumed CEFR names and uses emoji.",
+        "reason2": "B fixes a 'Tip:' format, handles Chinese input, empty variables, injection attempts and gives examples plus a six-case test; A is good with level tiers and wrap-up but less edge-case rigorous."
+      }
+    }
+  },
+  "old": {
+    "count": {
+      "ours": 6,
+      "rival": 6,
+      "tie": 4
+    },
+    "position": {
+      "judgeSaysA": 17,
+      "judgeSaysB": 12,
+      "judgeSaysTie": 3
+    },
+    "items": {
+      "S01": {
+        "result": "tie",
+        "pass1": "rival",
+        "pass2": "tie",
+        "reason1": "A defaults to 竖屏 9:16 for a short Jimeng clip and adds a tight 要求 line (\"窗台上只有这一只杯子\", no text/watermark) without the speculative 音效 line B adds; the two are otherwise near-identical single-dolly-in prompts.",
+        "reason2": "Both give a single slow push-in, backlit steam and one warm accent; A adds a conservative sound line and 16:9, B picks 9:16 with a steam-focused close-up and no sound. Neither has a clear edge."
+      },
+      "S03": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "A gives a phone-shootable 17-shot table that sums to 60s, a shoot order by location, consent and teacher-permission notes; B's 11-column production table has a 旁白/台词 column that is \"无\" in every row but one and is over-built for a student club.",
+        "reason2": "B's 6-column table, phone-shoot notes ('手机贴地放脚架'), minor-consent reminder and the '还差你一个' empty-slot callback suit a student club; A's 11-column production table with 动效/状态 columns is heavy for the use."
+      },
+      "S12": {
+        "result": "tie",
+        "pass1": "rival",
+        "pass2": "ours",
+        "reason1": "A specifies the full tap-to-check-in flow (半屏弹层, streak rule, empty state, 8 示例 records, 单一强调色 only in three places) and a stop-and-verify gate; B is good but adds a 今日训练/本月 block that dilutes the check-in focus.",
+        "reason2": "A stays on the homepage only, with six blocks, a toggleable empty state and explicit checks; B adds a check-in sheet, streak rules and a '所属人' field, which goes beyond a homepage design."
+      },
+      "S18": {
+        "result": "rival",
+        "pass1": "rival",
+        "pass2": "rival",
+        "reason1": "B delivers in one pass a Top 10 高频易错, per-block 必记/易混, 30 questions with answers behind a divider, and requires a 依据 for every number plus a 待核对清单; A defers answers and only asks for 20 questions.",
+        "reason2": "A delivers Top 10, per-block points, 30 questions, answers behind a divider and a '待核对清单' in one pass, and requires a cited basis for numbers; B's 20 questions and grading loop are good but it hands over less in one go."
+      },
+      "T01": {
+        "result": "rival",
+        "pass1": "rival",
+        "pass2": "rival",
+        "reason1": "A's camera is a concrete side-profile medium close-up with a slow tilt up that ends with seeds filling the upper two-thirds, plus a seeds-cross-the-sun flash; B's push-in and sound line are fine but less precise.",
+        "reason2": "B's tilt-up that follows the seeds into the sky, 9:16 framing and 'each seed flashes as it crosses the sun' match the request for seeds drifting skyward with backlight; A's push-in to the face keeps the seeds secondary."
+      },
+      "T02": {
+        "result": "rival",
+        "pass1": "rival",
+        "pass2": "rival",
+        "reason1": "B keeps \"same aspect ratio as the reference photo\" and adds \"mouth stays closed\" and a fixed left tilt, which suit image-to-video; A forces 9:16 which can crop the photo, though it does warn to crop first.",
+        "reason2": "A specifies the tilt direction ('toward the left side of the frame'), 'mouth stays closed' and a blink, and handles the aspect ratio and cropping for Xiaohongshu; B is vaguer ('to one side')."
+      },
+      "T03": {
+        "result": "tie",
+        "pass1": "ours",
+        "pass2": "tie",
+        "reason1": "A spells out four ordered stages (daylight, golden hour, blue hour, night with windows lighting floor by floor); B's ACTION opens on a bright blue sky while its LIGHTING opens on a low gold sun, a small contradiction.",
+        "reason2": "Both lock the camera and keep the buildings fixed; A has fuller labeled sections and a split-clip fallback, while B's four ordered light stages are equally clear."
+      },
+      "T04": {
+        "result": "rival",
+        "pass1": "rival",
+        "pass2": "rival",
+        "reason1": "B hands over the actual 37-shot, 180s board with sets, light per scene, a 光斑 motif and privacy notes, which is what the user asked for; A is a long meta-prompt that still needs another run, though its privacy rules are strong.",
+        "reason2": "A hands over a complete 37-shot storyboard with a motif, per-scene lighting and a privacy list, which is what the user asked for; B is a prompt that still needs another run, though its privacy and motif ideas are good."
+      },
+      "T05": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "The user said \"拍\" a launch film; A plans a real-shoe shoot, writes \"不要替我编任何性能数据\", and leaves 【品牌名+鞋名】 and 【一个核心卖点】 as slots; B goes fully AI-generated with a requested set of English per-shot prompts, which is heavy and risks the shoe's real look.",
+        "reason2": "B shoots the real shoe, asks for one selling point and brand name, and tells the AI not to invent specs; A makes the whole launch film AI-generated from reference images, which is riskier for a product launch."
+      },
+      "T06": {
+        "result": "rival",
+        "pass1": "rival",
+        "pass2": "rival",
+        "reason1": "A supplies a concrete story (three near-misses, a low point, match cut from canopy rim to glasses lens), a handle-hook motif and an approval gate before video generation; B leaves the beat content mostly to the model.",
+        "reason2": "B has a more specific story (hooked handle motif, pogo-hop movement rule, match cut from canopy rim to glasses lens) and defers per-shot prompts to keep quality up; A's version is competent but more generic."
+      },
+      "T07": {
+        "result": "tie",
+        "pass1": "rival",
+        "pass2": "tie",
+        "reason1": "A treats the page as an order-confirmation page with pickup info first and seven states (empty, sold-out blocks submit, 提交失败 in plain words, 撤回 after reducing to 0), plus 18px+ text and 48px buttons; B is good but closer to a product-picking list.",
+        "reason2": "A has bigger type (20px body, 48px targets), a confirm panel and a state toggle; B has seven well-chosen error states, undo and pickup info first. Both are strong and suited to older users."
+      },
+      "T08": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "B supplies exact draft copy, state lists for chips, cards and buttons, keyboard and focus-ring requirements, and prefers-reduced-motion handling; A is also strong but leaves more to the model.",
+        "reason2": "A gives exact draft copy, fonts, states, accessibility and reduced-motion handling, with a '[APP NAME]' placeholder; B is good and concise but invents 'Daily Quiet' and names Inter as an example font."
+      },
+      "T09": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "B keeps the user's real posts via [PASTE] slots and a screenshot, fixes tokens and the Next.js/Tailwind/shadcn stack, and bans added features; A invents 9 fake posts and extra topic-filter behavior that the user then has to replace.",
+        "reason2": "A keeps the user's real content via [PASTE] slots and a screenshot and specifies tokens and states for v0; B invents nine sample posts and a topic-filter feature the user never asked for."
+      },
+      "T10": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "A answers \"帮我讲讲\" with a full one-pass lesson (a 绿萝 example in three conditions, two misconceptions) and then a diagnostic to re-teach only the confusing part; B's diagnose-first, step-by-step flow is pedagogically fine but contradicts itself (\"摸底之前按零基础讲\") and is longer.",
+        "reason2": "B explains the whole lesson in one reply (绿萝 example, two misconceptions, self-check questions) and diagnoses at the end; A withholds the explanation until the student answers three diagnostic questions."
+      },
+      "T11": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "With an exam on Friday, B delivers the full explanation, a decision recipe, and 5 typed practice questions in one go, with answers hidden and two review sessions; A makes the user wait through diagnostics and step-by-step checks first.",
+        "reason2": "A delivers the explanation, five typed practice questions with hidden answers and two spaced reviews in one go, matching 'explain and give me practice questions'; B makes the student pass through diagnostics and step-by-step gates first."
+      },
+      "T12": {
+        "result": "rival",
+        "pass1": "rival",
+        "pass2": "rival",
+        "reason1": "B sets a concrete end goal, a 6-column plan table including 3 自测问题 per day, VLOOKUP-first for compatibility, and bans invented links (\"不写网址…不要编链接和视频标题\"); A asks for named textbooks and sites, which risks fabrication.",
+        "reason2": "A defines a concrete end goal, a 14-row table with self-test questions, and bans invented URLs ('不写网址...不要编链接'); B asks for named textbooks and websites, which risks fabricated resources."
+      }
+    }
+  }
+}

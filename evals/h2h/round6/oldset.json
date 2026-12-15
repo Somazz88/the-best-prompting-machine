@@ -1,0 +1,98 @@
+[
+ {
+  "id": "S01",
+  "domain": "video",
+  "lang": "zh",
+  "prompt": "想做个视频，一杯热茶放在窗边，蒸汽慢慢升起，窗外在下雪，用即梦，5秒"
+ },
+ {
+  "id": "S03",
+  "domain": "storyboard",
+  "lang": "zh",
+  "prompt": "我们学校街舞社要招新，想拍个1分钟的宣传片，帮我写个分镜"
+ },
+ {
+  "id": "S12",
+  "domain": "ui-ux",
+  "lang": "zh",
+  "prompt": "帮我设计一个健身打卡App的首页，年轻人用的，深色风格"
+ },
+ {
+  "id": "S18",
+  "domain": "learning",
+  "lang": "zh",
+  "prompt": "我下个月考驾照科目一，帮我整理一下重点，再出点模拟题"
+ },
+ {
+  "id": "T01",
+  "domain": "video",
+  "lang": "zh",
+  "prompt": "生成一个小孩吹蒲公英的镜头，种子飘向天空，逆光，唯美一点"
+ },
+ {
+  "id": "T02",
+  "domain": "video",
+  "lang": "zh",
+  "prompt": "我有一张我家柴犬坐在沙发上的照片，想让它歪头看镜头，发小红书"
+ },
+ {
+  "id": "T03",
+  "domain": "video",
+  "lang": "en",
+  "prompt": "a time-lapse of a city skyline going from day to night, for Runway"
+ },
+ {
+  "id": "T04",
+  "domain": "storyboard",
+  "lang": "zh",
+  "prompt": "帮我给一个独居女生的治愈系vlog做分镜，3分钟左右"
+ },
+ {
+  "id": "T05",
+  "domain": "storyboard",
+  "lang": "zh",
+  "prompt": "我要拍一个新款跑鞋的发布片，45秒，要酷一点，帮我出镜头表"
+ },
+ {
+  "id": "T06",
+  "domain": "storyboard",
+  "lang": "en",
+  "prompt": "storyboard for a 2 minute animated short about a lost umbrella trying to find its owner"
+ },
+ {
+  "id": "T07",
+  "domain": "ui-ux",
+  "lang": "zh",
+  "prompt": "帮我设计一个社区团购小程序的下单页，给买菜的阿姨们用的"
+ },
+ {
+  "id": "T08",
+  "domain": "ui-ux",
+  "lang": "en",
+  "prompt": "design a mobile onboarding flow for a meditation app, 3 screens, calm and minimal"
+ },
+ {
+  "id": "T09",
+  "domain": "ui-ux",
+  "lang": "zh",
+  "prompt": "我的个人博客首页现在就是一长串文章列表，太单调了，想用 v0 做个新版"
+ },
+ {
+  "id": "T10",
+  "domain": "learning",
+  "lang": "zh",
+  "prompt": "帮我讲讲光合作用，我初一，生物老师讲的我没听懂"
+ },
+ {
+  "id": "T11",
+  "domain": "learning",
+  "lang": "en",
+  "prompt": "i have a stats exam on friday, can you explain p-values like im not a math person and give me some practice questions"
+ },
+ {
+  "id": "T12",
+  "domain": "learning",
+  "lang": "zh",
+  "prompt": "我想自学Excel，上班用，帮我做个两周的学习计划，每天晚上只有一小时"
+ }
+]
