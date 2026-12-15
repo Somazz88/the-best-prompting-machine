@@ -106,7 +106,7 @@ Claude makes the call, not a keyword list. To turn it off: `/plugin disable prom
 
 **Measured** (Claude Code 2.1.329, Sonnet, one run per request, personal settings not loaded; scripts and every run in [evals/auto-trigger/](evals/auto-trigger/)):
 - The reminder went through three versions. The shipped one loaded the upgrader on its own for 5 of 6 new requests that were never used while writing it. The miss was "fix my Python script": Claude looked for the script, found none, and stopped to ask for it. Those six were requests the keyword router could read, so they are the clearer ones; the hard ones were used to write the reminder (12 of 14 there). Read 5/6 as optimistic and as direction only.
-- 8 messages that should not be upgraded (a concept question, an error question, explain this code, a small edit, a one-word fix, thanks, write this exact line): 0 false triggers. All single messages in an empty folder in plan mode; multi-turn work in a real project is not tested.
+- 8 messages that should not be upgraded (a concept question, an error question, explain this code, a small edit, a one-word fix, thanks, write this exact line): 0 false triggers. Eight multi-turn scenarios in a small example project: all 7 turns that should be left alone (a small edit, an error question, follow-ups to work just done) were left alone, and 4 of 5 turns that should be upgraded were. Small samples.
 - Skill only, no hook: 0 of 4 picked up the upgrader on their own. The hook is what makes it automatic.
 - Cost: a reminder of about 250 tokens on each message.
 
@@ -116,7 +116,7 @@ Claude makes the call, not a keyword list. To turn it off: `/plugin disable prom
 npx skills add Somazz88/prompt-upgrader
 ```
 
-Needs Node.js 22.20 or later (a requirement of the [skills CLI](https://github.com/vercel-labs/skills)). Or copy the `skills/upgrader` folder into `~/.claude/skills/` (Claude Code) or wherever your agent reads skills.
+We have not tested this command ourselves; if it fails, use the manual copy below. Needs Node.js 22.20 or later (a requirement of the [skills CLI](https://github.com/vercel-labs/skills)). Or copy the `skills/upgrader` folder into `~/.claude/skills/` (Claude Code) or wherever your agent reads skills.
 
 Then say "upgrade this prompt: ...". To make your agent upgrade every rough request before acting, see [integrations/auto-upgrade.md](integrations/auto-upgrade.md).
 
@@ -171,7 +171,7 @@ Everything is in [evals/](evals/): the requests, every arm's inputs and outputs,
 - **Handing the prompt to an agent:** on a bug fix and a sales-data question, the raw request and the upgraded one both got it right, a tie. Both tasks were too easy for a strong agent to separate them.
 - **Code checker:** on the round-3 requests, our answers had 0 hard errors; Lyra's had 2, each leaving an either-or for the user. The checker encodes our own rules, so this only shows we kept them.
 - **Domain detection:** on unseen phrasings, 25 of 32 (78%) in the first batch, 17 of 20 (85%) in round 3 and only 12 of 20 (60%) in round 4. Keyword routing is not reliable. So the MCP server lets the host AI choose the domain and uses keywords only as a fallback; the web page lets you override it.
-- **Does the plugin upgrade on its own (Claude Code)?** On 6 new requests never used to write the reminder, 5 loaded the upgrader without being asked; 8 messages that should not be upgraded gave 0 false triggers (single messages, empty folder; multi-turn not tested); with the skill alone and no hook, 0 of 4. Auto mode upgrades and then does the work, and whether that work comes out better has not been tested. Details in [evals/auto-trigger/](evals/auto-trigger/).
+- **Does the plugin upgrade on its own (Claude Code)?** On 6 new requests never used to write the reminder, 5 loaded the upgrader without being asked; 8 messages that should not be upgraded gave 0 false triggers, and so did all 7 such turns in multi-turn runs; with the skill alone and no hook, 0 of 4. Auto mode upgrades and then does the work, and whether that work comes out better has not been tested. Details in [evals/auto-trigger/](evals/auto-trigger/).
 - **Not tested:** whether the upgraded prompts produce better images, video or music. All answering and judging used one model family.
 
 ## Notes

@@ -95,7 +95,7 @@ AVOID: no readable text, no logos, no watermark; the card stays rigid; no cuts, 
 
 **实测**（Claude Code 2.1.329，Sonnet，每条跑一次，不读个人设置；脚本和每次运行的结果在 [evals/auto-trigger/](evals/auto-trigger/)）：
 - 提醒改了三版。现在这版在 6 条改提醒时从没用过的新需求上，5 条自动调用了升级器。漏掉的一条是「修 Python 脚本」：它先去找脚本文件，没找到就停下来要文件。这 6 条是关键词路由能认出的、说得比较清楚的需求，难认的那批用来调了提醒（14 条里 12 条），所以 5/6 偏乐观，样本也小，只能说明大方向。
-- 8 条不该升级的（问概念、问报错、解释代码、改一处、改一个词、道谢、照写一行）：0 次误触发。都是单条消息、空文件夹、计划模式；真实项目里的多轮对话没测。
+- 8 条不该升级的（问概念、问报错、解释代码、改一处、改一个词、道谢、照写一行）：0 次误触发。另在一个示例项目里测了 8 个多轮场景：7 轮不该升级的（改一处、问报错、做完接着改）全没升级，5 轮该升级的升级了 4 轮。样本还小。
 - 只装 Skill、不装钩子：4 条里 0 条自动调用。所以「自动」靠的是钩子。
 - 代价：每条消息多一段约 250 token 的提醒。
 
@@ -105,7 +105,7 @@ AVOID: no readable text, no logos, no watermark; the card stays rigid; no cuts, 
 npx skills add Somazz88/prompt-upgrader
 ```
 
-需要 Node.js 22.20 以上（[skills CLI](https://github.com/vercel-labs/skills) 的要求）。也可以手动装：把 `skills/upgrader` 整个文件夹复制到 `~/.claude/skills/`（Claude Code）或你的 agent 读取 skills 的目录。
+这条命令我们还没实测过；装不上就用后面的手动方法。需要 Node.js 22.20 以上（[skills CLI](https://github.com/vercel-labs/skills) 的要求）。也可以手动装：把 `skills/upgrader` 整个文件夹复制到 `~/.claude/skills/`（Claude Code）或你的 agent 读取 skills 的目录。
 
 装好后说「升级一下这个 prompt：……」。想让它每次都自动先升级再动手，见 [integrations/auto-upgrade.md](integrations/auto-upgrade.md)。
 
@@ -160,7 +160,7 @@ Claude Desktop（`claude_desktop_config.json`）、Cursor（`.cursor/mcp.json`�
 - **真交给 agent 去做**：修 bug、算订单数据两道题，原话和升级后的版本都做对了，打平。题对强 agent 太容易，没分出高下。
 - **代码检查器**：在第三轮新题上，我们的回答 0 处硬伤，Lyra 有 2 处把「二选一」留给了用户。检查器查的是我们自己定的规矩，所以这只说明我们守住了自己的规矩。
 - **自动判断领域**：在没见过的说法上，第一批 32 条对 25 条（78%），第三轮 20 条对 17 条（85%），第四轮 20 条只对 12 条（60%）。关键词路由不可靠。所以 MCP 优先让宿主 AI 自己选领域，关键词只兜底；网页上的判断可以手动改。
-- **装了插件会不会自动升级（Claude Code）**：6 条从没用来调提醒的新需求里，5 条自动调用了升级器；8 条不该升级的，0 次误触发（单条消息、空文件夹，多轮对话没测）；只装 Skill 不装钩子是 0/4。自动模式是「升级后直接做」，它的成品是不是更好没测过。详见 [evals/auto-trigger/](evals/auto-trigger/)。
+- **装了插件会不会自动升级（Claude Code）**：6 条从没用来调提醒的新需求里，5 条自动调用了升级器；8 条不该升级的，0 次误触发；多轮对话里 7 轮不该升级的也全没升级；只装 Skill 不装钩子是 0/4。自动模式是「升级后直接做」，它的成品是不是更好没测过。详见 [evals/auto-trigger/](evals/auto-trigger/)。
 - **没测的**：升级后的 prompt 喂给生图、视频、音乐工具，成品是不是更好。答题和裁判都是同一家族的模型。
 
 ## 说明
