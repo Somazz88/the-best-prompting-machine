@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>奶奶生日快乐</title>
+<style>
+  html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#3a0d12;}
+  canvas{display:block;width:100vw;height:100vh;}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+(function(){
+  const cv = document.getElementById('c');
+  const ctx = cv.getContext('2d');
+  const W = 540, H = 960, LOOP = 8;
+  let dpr = 1, scale = 1, ox = 0, oy = 0, vw = 0, vh = 0;
+
+  function resize(){
+    dpr = window.devicePixelRatio || 1;
+    vw = window.innerWidth; vh = window.innerHeight;
+    cv.width = Math.round(vw*dpr); cv.height = Math.round(vh*dpr);
+    scale = Math.min(vw/W, vh/H);
+    ox = (vw - W*scale)/2; oy = (vh - H*scale)/2;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  // 固定随机数，保证每轮一样
+  let seed = 20261216;
+  function rnd(){ seed = (seed*16807) % 2147483647; return (seed-1)/2147483646; }
+
+  const confetti = [];
+  const colors = ['#ffd166','#ff8fa3','#ffffff','#f4a261','#ffb3c6','#ffe8a3'];
+  for(let i=0;i<46;i++){
+    confetti.push({x:rnd()*W, y0:rnd()*H, sp:40+rnd()*50, sw:10+rnd()*20,
+      ph:rnd()*6.28, rot:rnd()*6.28, rs:(rnd()-.5)*4, c:colors[i%colors.length],
+      w:6+rnd()*6, h:4+rnd()*4});
+  }
+  const stars = [];
+  for(let i=0;i<30;i++) stars.push({x:rnd()*W, y:rnd()*H*0.55, r:1+rnd()*2, ph:rnd()*6.28});
+
+  const FONT = '"Microsoft YaHei","PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Heiti SC",sans-serif';
+  const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
+  const ease = t=>t<0?0:t>1?1:t*t*(3-2*t);
+
+  // 时间线
+  const T_GUST = 5.0, T_OUT = 5.9;
+
+  // 蜡烛（数字 8 和 0）
+  const candles = [{ch:'8', x:228},{ch:'0', x:312}];
+  const CANDLE_BASE = 612, WICK_Y = 520;
+
+  function drawBg(t, glow){
+    // 铺满整个窗口的背景
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    const g = ctx.createLinearGradient(0,0,0,vh);
+    g.addColorStop(0,'#5a1420'); g.addColorStop(1,'#2a080d');
+    ctx.fillStyle = g; ctx.fillRect(0,0,vw,vh);
+    ctx.setTransform(dpr*scale,0,0,dpr*scale,dpr*ox,dpr*oy);
+
+    // 烛光暖光
+    if(glow>0.01){
+      const rg = ctx.createRadialGradient(270,500,10,270,500,420);
+      rg.addColorStop(0,'rgba(255,190,90,'+(0.38*glow)+')');
+      rg.addColorStop(1,'rgba(255,190,90,0)');
+      ctx.fillStyle = rg; ctx.fillRect(-200,-200,W+400,H+400);
+    }
+    // 星点
+    for(const s of stars){
+      const a = 0.3+0.5*(0.5+0.5*Math.sin(t*3+s.ph));
+      ctx.fillStyle='rgba(255,230,170,'+a+')';
+      ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,6.28); ctx.fill();
+    }
+  }
+
+  function drawConfetti(t){
+    for(const p of confetti){
+      const y = ((p.y0 + p.sp*t) % (H+40)) - 20;
+      const x = p.x + Math.sin(t*1.5+p.ph)*p.sw;
+      ctx.save(); ctx.translate(x,y); ctx.rotate(p.rot+p.rs*t);
+      ctx.globalAlpha = 0.75; ctx.fillStyle = p.c;
+      ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+      ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function bigText(str, x, y, size, t, delay){
+    const k = ease((t-delay)/0.6);
+    if(k<=0) return;
+    const s = 0.6+0.4*k + (k>=1?Math.sin((t-delay)*2.2)*0.015:0);
+    ctx.save();
+    ctx.translate(x,y); ctx.scale(s,s); ctx.globalAlpha = k;
+    ctx.font = '900 '+size+'px '+FONT;
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.lineJoin='round';
+    ctx.lineWidth = size*0.16; ctx.strokeStyle='#7a1020';
+    ctx.strokeText(str,0,0);
+    ctx.lineWidth = size*0.06; ctx.strokeStyle='#ffffff';
+    ctx.strokeText(str,0,0);
+    const g = ctx.createLinearGradient(0,-size/2,0,size/2);
+    g.addColorStop(0,'#fff6c2'); g.addColorStop(1,'#ffc23a');
+    ctx.fillStyle = g; ctx.fillText(str,0,0);
+    ctx.restore();
+  }
+
+  function rr(x,y,w,h,r){
+    ctx.beginPath();
+    ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y); ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+    ctx.lineTo(x+w,y+h-r); ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+    ctx.lineTo(x+r,y+h); ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+    ctx.lineTo(x,y+r); ctx.quadraticCurveTo(x,y,x+r,y); ctx.closePath();
+  }
+
+  function tier(cx, top, w, h, body, cream){
+    const x = cx-w/2;
+    const g = ctx.createLinearGradient(x,0,x+w,0);
+    g.addColorStop(0,body[0]); g.addColorStop(0.5,body[1]); g.addColorStop(1,body[0]);
+    rr(x,top,w,h,14); ctx.fillStyle=g; ctx.fill();
+    // 奶油流挂
+    ctx.fillStyle = cream;
+    ctx.beginPath(); ctx.moveTo(x,top+14);
+    ctx.quadraticCurveTo(x,top,x+14,top); ctx.lineTo(x+w-14,top);
+    ctx.quadraticCurveTo(x+w,top,x+w,top+14);
+    const n = Math.round(w/34);
+    for(let i=n;i>=0;i--){
+      const px = x + w*i/n;
+      const d = 22 + ((i*7)%3)*9;
+      ctx.lineTo(px, top+14);
+      if(i>0){
+        const mx = x + w*(i-0.5)/n;
+        ctx.quadraticCurveTo(mx+8, top+d+10, mx, top+d);
+        ctx.quadraticCurveTo(mx-8, top+d+10, x+w*(i-1)/n, top+14);
+      }
+    }
+    ctx.closePath(); ctx.fill();
+    // 奶油珠
+    for(let i=0;i<=n*2;i++){
+      ctx.fillStyle='#fff';
+      ctx.beginPath(); ctx.arc(x+8+(w-16)*i/(n*2), top+h-6, 7, 0, 6.28); ctx.fill();
+    }
+  }
+
+  function drawCake(){
+    // 盘子
+    ctx.fillStyle='rgba(0,0,0,0.3)';
+    ctx.beginPath(); ctx.ellipse(270,868,230,30,0,0,6.28); ctx.fill();
+    ctx.fillStyle='#f3e6d6';
+    ctx.beginPath(); ctx.ellipse(270,852,225,28,0,0,6.28); ctx.fill();
+    ctx.fillStyle='#d9c6ae';
+    ctx.beginPath(); ctx.ellipse(270,848,200,20,0,0,6.28); ctx.fill();
+
+    tier(270, 712, 390, 136, ['#e88aa0','#ffc2cf'], '#fffaf2');
+    tier(270, 612, 280, 104, ['#f4b26b','#ffe0a8'], '#fffaf2');
+
+    // 下层“寿”字和桃子装饰
+    ctx.font='900 64px '+FONT; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillStyle='#c4213a'; ctx.fillText('寿',270,792);
+    for(const sx of [140,400]){
+      ctx.fillStyle='#ff9e9e';
+      ctx.beginPath(); ctx.arc(sx,792,22,0,6.28); ctx.fill();
+      ctx.fillStyle='#ffd2c2';
+      ctx.beginPath(); ctx.arc(sx-6,785,9,0,6.28); ctx.fill();
+      ctx.fillStyle='#4f9d4a';
+      ctx.beginPath(); ctx.ellipse(sx+12,768,12,6,-0.5,0,6.28); ctx.fill();
+    }
+    // 上层小草莓
+    for(let i=0;i<5;i++){
+      const sx = 160+i*55;
+      ctx.fillStyle='#d62839';
+      ctx.beginPath(); ctx.arc(sx,680,11,0,6.28); ctx.fill();
+      ctx.fillStyle='#ffe066';
+      ctx.fillRect(sx-3,676,2,2); ctx.fillRect(sx+3,681,2,2);
+    }
+  }
+
+  function drawCandleBody(c){
+    ctx.save();
+    ctx.font='900 118px '+FONT; ctx.textAlign='center'; ctx.textBaseline='alphabetic';
+    ctx.lineJoin='round';
+    ctx.lineWidth=10; ctx.strokeStyle='#b0122e'; ctx.strokeText(c.ch,c.x,CANDLE_BASE);
+    const g = ctx.createLinearGradient(c.x-40,0,c.x+40,0);
+    g.addColorStop(0,'#ff6b8b'); g.addColorStop(0.5,'#ffd0dc'); g.addColorStop(1,'#ff6b8b');
+    ctx.fillStyle=g; ctx.fillText(c.ch,c.x,CANDLE_BASE);
+    ctx.restore();
+    // 烛芯
+    ctx.strokeStyle='#3a2a20'; ctx.lineWidth=3; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(c.x,WICK_Y+12); ctx.lineTo(c.x,WICK_Y); ctx.stroke();
+  }
+
+  function drawFlame(x, y, t, size, lean, i){
+    if(size<=0.02) return;
+    const fl = 1 + Math.sin(t*23+i*2)*0.06 + Math.sin(t*37+i)*0.04;
+    const h = 44*size*fl, w = 13*size;
+    const tipX = x + lean*34 + Math.sin(t*9+i)*2*size;
+    // 光晕
+    const rg = ctx.createRadialGradient(x,y-h*0.4,1,x,y-h*0.4,60*size);
+    rg.addColorStop(0,'rgba(255,210,120,0.55)'); rg.addColorStop(1,'rgba(255,210,120,0)');
+    ctx.fillStyle=rg; ctx.beginPath(); ctx.arc(x,y-h*0.4,60*size,0,6.28); ctx.fill();
+    // 外焰
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.bezierCurveTo(x-w*1.3, y-h*0.15, x-w*0.8+lean*12, y-h*0.65, tipX, y-h);
+    ctx.bezierCurveTo(x+w*0.8+lean*12, y-h*0.65, x+w*1.3, y-h*0.15, x, y);
+    const g = ctx.createLinearGradient(0,y,0,y-h);
+    g.addColorStop(0,'#ff7a00'); g.addColorStop(0.5,'#ffb72e'); g.addColorStop(1,'#fff3a0');
+    ctx.fillStyle=g; ctx.fill();
+    // 内焰
+    ctx.beginPath();
+    ctx.moveTo(x, y-2);
+    ctx.bezierCurveTo(x-w*0.6, y-h*0.15, x-w*0.3+lean*8, y-h*0.5, x+lean*20, y-h*0.62);
+    ctx.bezierCurveTo(x+w*0.3+lean*8, y-h*0.5, x+w*0.6, y-h*0.15, x, y-2);
+    ctx.fillStyle='rgba(255,255,235,0.95)'; ctx.fill();
+  }
+
+  function drawGust(t){
+    const k = (t-T_GUST)/1.0;
+    if(k<0||k>1) return;
+    ctx.save();
+    ctx.lineCap='round';
+    for(let i=0;i<5;i++){
+      const kk = clamp(k*1.4 - i*0.08, 0, 1);
+      if(kk<=0||kk>=1) continue;
+      const y = 470 + i*22;
+      const x0 = -60 + kk*520;
+      ctx.globalAlpha = Math.sin(kk*Math.PI)*0.85;
+      ctx.strokeStyle='#ffffff'; ctx.lineWidth=4-i*0.4;
+      ctx.beginPath();
+      ctx.moveTo(x0-140,y);
+      ctx.bezierCurveTo(x0-90,y-14,x0-40,y+14,x0,y);
+      ctx.stroke();
+    }
+    ctx.restore();
+    // 小字提示
+    const a = Math.sin(clamp(k,0,1)*Math.PI);
+    ctx.save(); ctx.globalAlpha=a;
+    ctx.font='900 46px '+FONT; ctx.textAlign='left'; ctx.textBaseline='middle';
+    ctx.lineWidth=8; ctx.strokeStyle='#7a1020'; ctx.lineJoin='round';
+    ctx.strokeText('呼～',40,440); ctx.fillStyle='#ffffff'; ctx.fillText('呼～',40,440);
+    ctx.restore();
+  }
+
+  function drawSmoke(t){
+    if(t<T_OUT) return;
+    for(const c of candles){
+      for(let j=0;j<26;j++){
+        const birth = T_OUT + j*0.045;
+        const age = t - birth;
+        if(age<0||age>1.8) continue;
+        const life = age/1.8;
+        const y = WICK_Y - 6 - age*95;
+        const x = c.x + Math.sin(age*4 + j*0.7 + c.x)*10*life + age*14;
+        const r = 4 + life*14;
+        ctx.fillStyle='rgba(225,225,230,'+(0.45*(1-life))+')';
+        ctx.beginPath(); ctx.arc(x,y,r,0,6.28); ctx.fill();
+      }
+    }
+  }
+
+  let start = null;
+  function frame(now){
+    if(start===null) start = now;
+    const t = ((now-start)/1000) % LOOP;
+
+    // 火焰状态
+    let lean = Math.sin(t*2)*0.05, size = ease(t/0.6);
+    if(t>=T_GUST){
+      const k = clamp((t-T_GUST)/(T_OUT-T_GUST),0,1);
+      lean = 0.15 + k*0.9 + Math.sin(t*40)*0.08*k;
+      size = 1 - ease((k-0.35)/0.65);
+    }
+    if(t>=T_OUT) size = 0;
+    const glow = t<T_OUT ? size : 0;
+
+    drawBg(t, glow*0.9+0.1);
+    drawConfetti(t);
+
+    // 大字
+    bigText('奶奶', 270, 150, 140, t, 0.1);
+    bigText('生日快乐', 270, 300, 118, t, 0.5);
+    // 八十大寿
+    const k3 = ease((t-1.0)/0.6);
+    if(k3>0){
+      ctx.save(); ctx.globalAlpha=k3;
+      ctx.font='900 50px '+FONT; ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.lineJoin='round'; ctx.lineWidth=8; ctx.strokeStyle='#7a1020';
+      ctx.strokeText('八十大寿 · 福寿安康',270,410);
+      ctx.fillStyle='#ffffff'; ctx.fillText('八十大寿 · 福寿安康',270,410);
+      ctx.restore();
+    }
+
+    drawCake();
+    candles.forEach((c,i)=>{
+      drawCandleBody(c);
+      drawFlame(c.x, WICK_Y+2, t, size, lean, i);
+      // 余烬红点
+      if(t>=T_OUT && t<T_OUT+0.8){
+        ctx.fillStyle='rgba(255,80,30,'+(1-(t-T_OUT)/0.8)+')';
+        ctx.beginPath(); ctx.arc(c.x,WICK_Y,3,0,6.28); ctx.fill();
+      }
+    });
+    drawGust(t);
+    drawSmoke(t);
+
+    // 首尾渐变，循环更顺
+    let fade = 0;
+    if(t<0.35) fade = 1 - t/0.35;
+    if(t>LOOP-0.45) fade = (t-(LOOP-0.45))/0.45;
+    if(fade>0){
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+      ctx.fillStyle='rgba(30,6,10,'+fade+')';
+      ctx.fillRect(0,0,vw,vh);
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

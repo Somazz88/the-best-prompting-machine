@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>下雪的小镇</title>
+<style>
+  html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#0b1028;}
+  canvas{display:block;width:100vw;height:100vh;}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+(() => {
+  const W = 540, H = 960, LOOP = 8000;
+  const TAU = Math.PI * 2;
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+
+  // ---------- 视口适配（铺满窗口） ----------
+  let dpr = 1, sc = 1, ox = 0, oy = 0;
+  function resize() {
+    dpr = window.devicePixelRatio || 1;
+    const cw = window.innerWidth, ch = window.innerHeight;
+    canvas.width = Math.round(cw * dpr);
+    canvas.height = Math.round(ch * dpr);
+    sc = Math.max(cw / W, ch / H);
+    ox = (cw - W * sc) / 2;
+    oy = (ch - H * sc) / 2;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  // ---------- 确定性随机 ----------
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      let t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  const R = mulberry32(20261216);
+  const rr = (a, b) => a + R() * (b - a);
+  const ri = (a, b) => Math.floor(rr(a, b + 1));
+
+  // ---------- 星星 ----------
+  const stars = [];
+  for (let i = 0; i < 90; i++) {
+    stars.push({ x: rr(0, W), y: rr(0, 480), r: rr(0.5, 1.6), f: ri(1, 4), ph: rr(0, TAU) });
+  }
+
+  // ---------- 远处的房子 ----------
+  const backBase = 655;
+  const backs = [];
+  {
+    let x = -15;
+    while (x < W + 10) {
+      const w = rr(42, 85), h = rr(48, 105), rh = rr(18, 34);
+      const shade = ri(0, 3);
+      const cols = ['#1f2846', '#252d4f', '#2a2f52', '#212a44'];
+      const wins = [];
+      const nr = Math.max(1, Math.floor((h - 16) / 22));
+      const nc = Math.max(1, Math.floor((w - 8) / 17));
+      for (let r = 0; r < nr; r++) for (let c = 0; c < nc; c++) {
+        if (R() < 0.55) wins.push({
+          x: x + 8 + c * ((w - 16) / Math.max(1, nc - 1 || 1)) - (nc === 1 ? -(w - 16) / 2 + 3 : 3),
+          y: backBase - h + 12 + r * 22, ph: rr(0, TAU), on: rr(-1, 0.2), f: ri(1, 2)
+        });
+      }
+      const hasCh = R() < 0.45;
+      backs.push({ x, w, h, rh, col: cols[shade], wins, ch: hasCh, chx: x + w * rr(0.6, 0.75) });
+      x += w + rr(-4, 6);
+    }
+  }
+
+  // ---------- 教堂 ----------
+  const church = { x: 238, w: 64, h: 150, base: 660 };
+
+  // ---------- 近处的房子 ----------
+  const frontBase = 790;
+  const fronts = [];
+  {
+    const palette = ['#6b3b45', '#3b5566', '#6a5038', '#4b4570', '#3f5e4f', '#71523f'];
+    let x = -40;
+    let pi = 0;
+    while (x < W + 20) {
+      const w = rr(100, 140), h = rr(90, 135), rh = rr(38, 58);
+      const wins = [];
+      const nr = h > 115 ? 2 : 1;
+      const nc = w > 120 ? 3 : 2;
+      const doorC = ri(0, nc - 1);
+      for (let r = 0; r < nr; r++) for (let c = 0; c < nc; c++) {
+        const wx = x + (c + 0.5) * (w / nc) - 9;
+        const wy = frontBase - h + 18 + r * 46;
+        if (r === nr - 1 && c === doorC && nr * 46 + 10 > h - 30) continue;
+        wins.push({ x: wx, y: wy, ph: rr(0, TAU), on: rr(-1, -0.3), f: ri(1, 2) });
+      }
+      fronts.push({
+        x, w, h, rh, col: palette[pi % palette.length], wins,
+        door: { x: x + (doorC + 0.5) * (w / nc) - 11 },
+        ch: R() < 0.8, chx: x + w * rr(0.62, 0.76),
+        icicles: Array.from({ length: ri(4, 8) }, () => ({ t: R(), l: rr(4, 12) }))
+      });
+      pi++;
+      x += w + rr(14, 30);
+    }
+  }
+
+  // 烟囱集合（用于烟）
+  const chimneys = [];
+  backs.forEach(b => { if (b.ch) chimneys.push({ x: b.chx + 5, y: backBase - b.h - b.rh * 0.85 - 4, s: 0.6, ph: R() }); });
+  fronts.forEach(b => { if (b.ch) chimneys.push({ x: b.chx + 7, y: frontBase - b.h - b.rh * 0.85 - 5, s: 1, ph: R() }); });
+
+  // ---------- 雪花 ----------
+  const SPAN = 1010;
+  function mkFlakes(n, k, rmin, rmax, alpha, amp) {
+    const arr = [];
+    for (let i = 0; i < n; i++) arr.push({
+      x: rr(-10, W + 10), y: rr(0, SPAN), k, r: rr(rmin, rmax),
+      a: alpha * rr(0.6, 1), amp: rr(amp * 0.4, amp), m: ri(1, 3), ph: rr(0, TAU)
+    });
+    return arr;
+  }
+  const flakesFar = mkFlakes(150, 1, 0.6, 1.4, 0.7, 8);
+  const flakesMid = mkFlakes(90, 1, 1.4, 2.4, 0.85, 14);
+  const flakesNear = mkFlakes(38, 2, 2.6, 4.2, 0.9, 22);
+
+  // 地面闪光
+  const sparkles = [];
+  for (let i = 0; i < 40; i++) sparkles.push({ x: rr(0, W), y: rr(800, 950), f: ri(1, 4), ph: rr(0, TAU) });
+
+  // 路灯
+  const lamps = [{ x: 70, base: 872 }, { x: 300, base: 872 }];
+  // 树
+  const tree = { x: 455, base: 885 };
+  const treeLights = [];
+  for (let i = 0; i < 26; i++) {
+    const lv = R();
+    const yy = tree.base - 30 - lv * 125;
+    const halfW = 8 + (1 - lv) * 46;
+    treeLights.push({ x: tree.x + rr(-halfW, halfW) * 0.85, y: yy + rr(-4, 8), c: ['#ff5a5a', '#ffd84a', '#6fe3ff', '#9cff7a', '#ff8ce6'][i % 5], g: i % 3 });
+  }
+
+  // ---------- 绘制辅助 ----------
+  function tri(a, b, c, d, e, f) {
+    ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c, d); ctx.lineTo(e, f); ctx.closePath(); ctx.fill();
+  }
+  function glow(x, y, r, color, a) {
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, color.replace('A', a));
+    g.addColorStop(1, color.replace('A', 0));
+    ctx.fillStyle = g;
+    ctx.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+
+  function drawSky(p) {
+    const g = ctx.createLinearGradient(0, 0, 0, 700);
+    g.addColorStop(0, '#070b24');
+    g.addColorStop(0.45, '#17204a');
+    g.addColorStop(0.8, '#34386b');
+    g.addColorStop(1, '#5a5585');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, 700);
+    for (const s of stars) {
+      const a = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(TAU * s.f * p + s.ph));
+      ctx.fillStyle = `rgba(255,255,240,${a})`;
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, TAU); ctx.fill();
+    }
+    // 月亮
+    const mx = 410, my = 170;
+    glow(mx, my, 150, 'rgba(200,215,255,A)', 0.22);
+    glow(mx, my, 70, 'rgba(240,240,255,A)', 0.35);
+    ctx.fillStyle = '#f4f1e1';
+    ctx.beginPath(); ctx.arc(mx, my, 38, 0, TAU); ctx.fill();
+    ctx.fillStyle = 'rgba(200,195,175,0.35)';
+    [[-12, -8, 8], [10, 6, 6], [-4, 14, 5], [14, -14, 4]].forEach(c => {
+      ctx.beginPath(); ctx.arc(mx + c[0], my + c[1], c[2], 0, TAU); ctx.fill();
+    });
+  }
+
+  function drawHills() {
+    ctx.fillStyle = '#6f7aa6';
+    ctx.beginPath(); ctx.moveTo(0, 700);
+    for (let x = 0; x <= W; x += 10) ctx.lineTo(x, 560 - 40 * Math.sin(x / 120 + 1) - 20 * Math.sin(x / 47));
+    ctx.lineTo(W, 700); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#8f9bc4';
+    ctx.beginPath(); ctx.moveTo(0, 700);
+    for (let x = 0; x <= W; x += 10) ctx.lineTo(x, 600 - 28 * Math.sin(x / 90 + 3) - 12 * Math.sin(x / 33));
+    ctx.lineTo(W, 700); ctx.closePath(); ctx.fill();
+    // 远处小树
+    ctx.fillStyle = '#4c5684';
+    for (let i = 0; i < 28; i++) {
+      const x = (i * 37 + 11) % W;
+      const y = 600 - 28 * Math.sin(x / 90 + 3) - 12 * Math.sin(x / 33) + 6;
+      tri(x - 6, y + 4, x, y - 18, x + 6, y + 4);
+    }
+  }
+
+  function drawRoof(x, top, w, rh, ov, dark) {
+    const mid = x + w / 2;
+    ctx.fillStyle = dark;
+    tri(x - ov, top + 5, mid, top - rh - 1, x + w + ov, top + 5);
+    ctx.fillStyle = '#eaf0fb';
+    tri(x - ov, top, mid, top - rh - 5, x + w + ov, top);
+    ctx.fillStyle = 'rgba(120,140,190,0.35)';
+    tri(x - ov, top, mid, top - rh - 5, mid, top);
+    // 檐口积雪
+    ctx.fillStyle = '#f2f6ff';
+    ctx.beginPath();
+    ctx.ellipse(mid, top, w / 2 + ov, 3.5, 0, 0, TAU);
+    ctx.fill();
+  }
+
+  function drawBackTown(p) {
+    for (const b of backs) {
+      const top = backBase - b.h;
+      if (b.ch) {
+        ctx.fillStyle = '#1a2038';
+        ctx.fillRect(b.chx, top - b.rh * 0.85, 10, b.rh * 0.85 + 4);
+        ctx.fillStyle = '#dfe7f5';
+        ctx.fillRect(b.chx - 2, top - b.rh * 0.85 - 4, 14, 5);
+      }
+      ctx.fillStyle = b.col;
+      ctx.fillRect(b.x, top, b.w, b.h);
+      drawRoof(b.x, top, b.w, b.rh, 4, '#161b30');
+      for (const w of b.wins) {
+        const s = Math.sin(TAU * p * w.f + w.ph);
+        if (s < w.on) continue;
+        const a = 0.75 + 0.25 * Math.sin(TAU * p * 3 + w.ph);
+        ctx.fillStyle = `rgba(255,200,110,${a})`;
+        ctx.fillRect(w.x, w.y, 6, 8);
+      }
+    }
+    // 教堂
+    const c = church, top = c.base - c.h;
+    ctx.fillStyle = '#262e52';
+    ctx.fillRect(c.x, top, c.w, c.h);
+    // 尖塔
+    ctx.fillStyle = '#161b30';
+    tri(c.x - 4, top + 4, c.x + c.w / 2, top - 85, c.x + c.w + 4, top + 4);
+    ctx.fillStyle = '#eaf0fb';
+    tri(c.x - 4, top, c.x + c.w / 2, top - 88, c.x + c.w / 2 + 10, top - 50);
+    ctx.fillStyle = '#eaf0fb';
+    ctx.beginPath(); ctx.ellipse(c.x + c.w / 2, top, c.w / 2 + 4, 3, 0, 0, TAU); ctx.fill();
+    // 十字
+    ctx.fillStyle = '#c9b98a';
+    ctx.fillRect(c.x + c.w / 2 - 1.5, top - 104, 3, 18);
+    ctx.fillRect(c.x + c.w / 2 - 6, top - 98, 12, 3);
+    // 圆窗
+    const pulse = 0.8 + 0.2 * Math.sin(TAU * p * 2);
+    glow(c.x + c.w / 2, top + 30, 30, 'rgba(255,190,100,A)', 0.4 * pulse);
+    ctx.fillStyle = `rgba(255,210,130,${pulse})`;
+    ctx.beginPath(); ctx.arc(c.x + c.w / 2, top + 30, 10, 0, TAU); ctx.fill();
+    ctx.strokeStyle = '#262e52'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(c.x + c.w / 2 - 10, top + 30); ctx.lineTo(c.x + c.w / 2 + 10, top + 30);
+    ctx.moveTo(c.x + c.w / 2, top + 20); ctx.lineTo(c.x + c.w / 2, top + 40); ctx.stroke();
+    // 拱门窗
+    ctx.fillStyle = `rgba(255,200,110,${0.85 * pulse})`;
+    for (let i = 0; i < 2; i++) {
+      const wx = c.x + 14 + i * 26, wy = top + 62;
+      ctx.beginPath(); ctx.moveTo(wx, wy + 30); ctx.lineTo(wx, wy + 6);
+      ctx.arc(wx + 5, wy + 6, 5, Math.PI, 0); ctx.lineTo(wx + 10, wy + 30); ctx.closePath(); ctx.fill();
+    }
+    ctx.fillStyle = '#5a3a2a';
+    ctx.beginPath(); ctx.moveTo(c.x + c.w / 2 - 9, c.base); ctx.lineTo(c.x + c.w / 2 - 9, c.base - 18);
+    ctx.arc(c.x + c.w / 2, c.base - 18, 9, Math.PI, 0); ctx.lineTo(c.x + c.w / 2 + 9, c.base); ctx.fill();
+  }
+
+  function drawMidGround() {
+    const g = ctx.createLinearGradient(0, 640, 0, 960);
+    g.addColorStop(0, '#aab6d6');
+    g.addColorStop(1, '#dfe6f4');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.moveTo(0, 960); ctx.lineTo(0, 652);
+    for (let x = 0; x <= W; x += 10) ctx.lineTo(x, 652 + 3 * Math.sin(x / 25));
+    ctx.lineTo(W, 960); ctx.closePath(); ctx.fill();
+  }
+
+  function drawFrontTown(p) {
+    for (const b of fronts) {
+      const top = frontBase - b.h;
+      if (b.ch) {
+        ctx.fillStyle = '#3a2a2c';
+        ctx.fillRect(b.chx, top - b.rh * 0.85, 14, b.rh * 0.85 + 6);
+        ctx.fillStyle = '#eef3fc';
+        ctx.beginPath(); ctx.ellipse(b.chx + 7, top - b.rh * 0.85 - 1, 10, 4.5, 0, 0, TAU); ctx.fill();
+      }
+      ctx.fillStyle = b.col;
+      ctx.fillRect(b.x, top, b.w, b.h);
+      // 墙面明暗
+      ctx.fillStyle = 'rgba(10,15,40,0.35)';
+      ctx.fillRect(b.x, top, b.w * 0.25, b.h);
+      ctx.fillStyle = 'rgba(0,0,0,0.12)';
+      for (let y = top + 8; y < frontBase; y += 10) ctx.fillRect(b.x, y, b.w, 1);
+      // 窗
+      for (const w of b.wins) {
+        const s = Math.sin(TAU * p * w.f + w.ph);
+        const lit = s >= w.on;
+        if (lit) {
+          const a = 0.85 + 0.15 * Math.sin(TAU * p * 4 + w.ph);
+          glow(w.x + 9, w.y + 11, 34, 'rgba(255,180,90,A)', 0.28 * a);
+          ctx.fillStyle = `rgba(255,205,120,${a})`;
+        } else ctx.fillStyle = '#1c2140';
+        ctx.fillRect(w.x, w.y, 18, 22);
+        ctx.strokeStyle = '#2a1f22'; ctx.lineWidth = 2;
+        ctx.strokeRect(w.x, w.y, 18, 22);
+        ctx.beginPath(); ctx.moveTo(w.x + 9, w.y); ctx.lineTo(w.x + 9, w.y + 22);
+        ctx.moveTo(w.x, w.y + 11); ctx.lineTo(w.x + 18, w.y + 11); ctx.stroke();
+        // 窗台积雪
+        ctx.fillStyle = '#eef3fc';
+        ctx.beginPath(); ctx.ellipse(w.x + 9, w.y + 23, 12, 2.5, 0, 0, TAU); ctx.fill();
+      }
+      // 门
+      const d = b.door;
+      ctx.fillStyle = '#2b1c18';
+      ctx.fillRect(d.x, frontBase - 36, 22, 36);
+      glow(d.x + 11, frontBase - 42, 16, 'rgba(255,200,120,A)', 0.6);
+      ctx.fillStyle = '#ffd890';
+      ctx.beginPath(); ctx.arc(d.x + 11, frontBase - 42, 2.5, 0, TAU); ctx.fill();
+      // 花环
+      ctx.strokeStyle = '#2f6b3c'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(d.x + 11, frontBase - 24, 5, 0, TAU); ctx.stroke();
+      ctx.fillStyle = '#d23b3b';
+      ctx.fillRect(d.x + 9, frontBase - 20, 4, 3);
+      drawRoof(b.x, top, b.w, b.rh, 8, '#2a1d22');
+      // 冰柱
+      ctx.fillStyle = 'rgba(210,230,255,0.85)';
+      for (const ic of b.icicles) {
+        const ix = b.x - 4 + ic.t * (b.w + 8);
+        tri(ix - 1.8, top + 3, ix, top + 3 + ic.l, ix + 1.8, top + 3);
+      }
+    }
+  }
+
+  function drawSmoke(p) {
+    const N = 7;
+    for (const c of chimneys) {
+      for (let i = 0; i < N; i++) {
+        const q = (p * 2 + i / N + c.ph) % 1;
+        const y = c.y - q * 70 * c.s;
+        const x = c.x + Math.sin(TAU * (q + c.ph)) * 5 * c.s + q * 18 * c.s;
+        const r = (4 + q * 12) * c.s;
+        const a = 0.28 * Math.sin(Math.PI * q);
+        ctx.fillStyle = `rgba(200,205,225,${a})`;
+        ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+      }
+    }
+  }
+
+  function drawFrontGround(p) {
+    const g = ctx.createLinearGradient(0, 780, 0, 960);
+    g.addColorStop(0, '#d5ddef');
+    g.addColorStop(1, '#f2f5fc');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.moveTo(0, 960); ctx.lineTo(0, 788);
+    for (let x = 0; x <= W; x += 8) ctx.lineTo(x, 786 + 4 * Math.sin(x / 30) + 2 * Math.sin(x / 11));
+    ctx.lineTo(W, 960); ctx.closePath(); ctx.fill();
+    // 小路
+    ctx.fillStyle = 'rgba(150,165,205,0.35)';
+    ctx.beginPath();
+    ctx.moveTo(0, 868); ctx.quadraticCurveTo(W / 2, 858, W, 870);
+    ctx.lineTo(W, 900); ctx.quadraticCurveTo(W / 2, 892, 0, 902); ctx.closePath(); ctx.fill();
+    // 闪光
+    for (const s of sparkles) {
+      const a = Math.max(0, Math.sin(TAU * s.f * p + s.ph));
+      if (a < 0.6) continue;
+      ctx.fillStyle = `rgba(255,255,255,${(a - 0.6) * 2.5})`;
+      ctx.fillRect(s.x - 0.8, s.y - 0.8, 1.6, 1.6);
+    }
+  }
+
+  function drawLamp(l, p) {
+    const lx = l.x, ly = l.base - 120;
+    const f = 0.92 + 0.08 * Math.sin(TAU * p * 6 + lx);
+    // 地面光晕
+    ctx.save();
+    ctx.translate(lx, l.base); ctx.scale(1, 0.28);
+    glow(0, 0, 90, 'rgba(255,200,120,A)', 0.4 * f);
+    ctx.restore();
+    glow(lx, ly, 110, 'rgba(255,190,110,A)', 0.28 * f);
+    ctx.fillStyle = '#1b1f33';
+    ctx.fillRect(lx - 2.5, ly, 5, 120);
+    ctx.fillRect(lx - 7, l.base - 6, 14, 6);
+    ctx.fillStyle = '#1b1f33';
+    tri(lx - 12, ly - 14, lx, ly - 26, lx + 12, ly - 14);
+    ctx.fillStyle = `rgba(255,225,150,${f})`;
+    ctx.fillRect(lx - 8, ly - 14, 16, 14);
+    ctx.strokeStyle = '#1b1f33'; ctx.lineWidth = 2;
+    ctx.strokeRect(lx - 8, ly - 14, 16, 14);
+    ctx.fillStyle = '#eef3fc';
+    ctx.beginPath(); ctx.ellipse(lx, ly - 24, 9, 3.5, 0, 0, TAU); ctx.fill();
+    glow(lx, ly - 7, 24, 'rgba(255,230,170,A)', 0.7 * f);
+  }
+
+  function drawTree(p) {
+    const tx = tree.x, tb = tree.base;
+    ctx.fillStyle = '#3b2a22';
+    ctx.fillRect(tx - 6, tb - 22, 12, 22);
+    const layers = [[tb - 18, 62, 58], [tb - 58, 50, 52], [tb - 95, 38, 48], [tb - 128, 26, 40]];
+    for (const [y, hw, h] of layers) {
+      ctx.fillStyle = '#1d4a35';
+      tri(tx - hw, y, tx, y - h, tx + hw, y);
+      ctx.fillStyle = '#163a2a';
+      tri(tx - hw, y, tx, y - h, tx, y);
+      ctx.fillStyle = '#eef3fc';
+      ctx.beginPath();
+      ctx.moveTo(tx - hw, y);
+      for (let i = 0; i <= 6; i++) {
+        const xx = tx - hw + (i / 6) * hw * 2;
+        ctx.lineTo(xx, y - (i % 2 ? 6 : 1));
+      }
+      ctx.lineTo(tx + hw, y + 2); ctx.lineTo(tx - hw, y + 2); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = 'rgba(238,243,252,0.9)';
+      tri(tx - hw * 0.25, y - h * 0.78, tx, y - h, tx + hw * 0.25, y - h * 0.78);
+    }
+    // 灯串
+    const step = Math.floor(p * 24);
+    for (let i = 0; i < treeLights.length; i++) {
+      const L = treeLights[i];
+      const on = (step + L.g) % 3 !== 0;
+      if (on) glow(L.x, L.y, 9, hexToRgbaT(L.c), 0.6);
+      ctx.fillStyle = on ? L.c : 'rgba(80,80,90,0.8)';
+      ctx.beginPath(); ctx.arc(L.x, L.y, 2.2, 0, TAU); ctx.fill();
+    }
+    // 星
+    const sy = tb - 172;
+    const sp = 0.8 + 0.2 * Math.sin(TAU * p * 4);
+    glow(tx, sy, 30, 'rgba(255,230,120,A)', 0.6 * sp);
+    ctx.fillStyle = '#ffe27a';
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const a = -Math.PI / 2 + i * Math.PI / 5;
+      const r = i % 2 ? 4 : 10;
+      ctx.lineTo(tx + Math.cos(a) * r, sy + Math.sin(a) * r);
+    }
+    ctx.closePath(); ctx.fill();
+  }
+  function hexToRgbaT(h) {
+    const n = parseInt(h.slice(1), 16);
+    return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},A)`;
+  }
+
+  function drawWalker(p) {
+    const x = -40 + 820 * p;
+    const y = 884;
+    const ph = TAU * p * 18;
+    // 脚印
+    for (let fx = x - 14; fx > x - 220; fx -= 14) {
+      const idx = Math.round((x - fx) / 14);
+      const a = 0.35 * (1 - (x - fx) / 220);
+      ctx.fillStyle = `rgba(120,135,180,${a})`;
+      ctx.beginPath(); ctx.ellipse(fx, y + 1 + (idx % 2 ? 3 : -1), 3.5, 1.6, 0, 0, TAU); ctx.fill();
+    }
+    // 影子
+    ctx.fillStyle = 'rgba(80,90,140,0.25)';
+    ctx.beginPath(); ctx.ellipse(x, y + 2, 14, 3, 0, 0, TAU); ctx.fill();
+    const bob = Math.abs(Math.sin(ph)) * 1.5;
+    // 腿
+    ctx.strokeStyle = '#2a2433'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+    const s = Math.sin(ph) * 6;
+    ctx.beginPath();
+    ctx.moveTo(x, y - 18 - bob); ctx.lineTo(x + s, y);
+    ctx.moveTo(x, y - 18 - bob); ctx.lineTo(x - s, y);
+    ctx.stroke();
+    // 外套
+    ctx.fillStyle = '#2f4f7a';
+    ctx.beginPath();
+    ctx.moveTo(x - 8, y - 16 - bob); ctx.lineTo(x - 6, y - 40 - bob);
+    ctx.lineTo(x + 6, y - 40 - bob); ctx.lineTo(x + 9, y - 16 - bob); ctx.closePath(); ctx.fill();
+    // 手臂
+    ctx.strokeStyle = '#2f4f7a'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(x, y - 36 - bob); ctx.lineTo(x - s * 0.8, y - 22 - bob); ctx.stroke();
+    // 围巾
+    ctx.fillStyle = '#d6403e';
+    ctx.fillRect(x - 6, y - 42 - bob, 12, 4);
+    const flap = Math.sin(ph * 0.5) * 2;
+    ctx.beginPath();
+    ctx.moveTo(x - 4, y - 41 - bob); ctx.lineTo(x - 15, y - 37 - bob + flap);
+    ctx.lineTo(x - 14, y - 34 - bob + flap); ctx.lineTo(x - 3, y - 38 - bob); ctx.fill();
+    // 头 + 帽子
+    ctx.fillStyle = '#f1cfb0';
+    ctx.beginPath(); ctx.arc(x + 1, y - 48 - bob, 6, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#d6403e';
+    ctx.beginPath(); ctx.arc(x + 1, y - 50 - bob, 6.5, Math.PI, 0); ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(x - 5.5, y - 51 - bob, 13, 2.5);
+    ctx.beginPath(); ctx.arc(x - 2, y - 57 - bob, 2.5, 0, TAU); ctx.fill();
+    // 提灯
+    const hx = x + 9 + s * 0.4, hy = y - 22 - bob;
+    ctx.strokeStyle = '#2f4f7a'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(x, y - 36 - bob); ctx.lineTo(hx, hy); ctx.stroke();
+    glow(hx, hy + 6, 22, 'rgba(255,200,110,A)', 0.55);
+    ctx.fillStyle = '#ffd47a';
+    ctx.fillRect(hx - 3, hy + 2, 6, 8);
+  }
+
+  function drawFlakes(arr, p) {
+    for (const f of arr) {
+      const y = ((f.y + f.k * SPAN * p) % SPAN) - 25;
+      const x = f.x + f.amp * Math.sin(TAU * f.m * p + f.ph);
+      ctx.fillStyle = `rgba(255,255,255,${f.a})`;
+      if (f.r < 1.3) ctx.fillRect(x - f.r, y - f.r, f.r * 2, f.r * 2);
+      else { ctx.beginPath(); ctx.arc(x, y, f.r, 0, TAU); ctx.fill(); }
+    }
+  }
+
+  function drawVignette() {
+    const g = ctx.createRadialGradient(W / 2, H / 2, 250, W / 2, H / 2, 620);
+    g.addColorStop(0, 'rgba(0,0,20,0)');
+    g.addColorStop(1, 'rgba(0,0,20,0.45)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  // ---------- 主循环 ----------
+  let start = null;
+  function frame(ts) {
+    if (start === null) start = ts;
+    const p = ((ts - start) % LOOP) / LOOP;
+
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = '#0b1028';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.setTransform(dpr * sc, 0, 0, dpr * sc, dpr * ox, dpr * oy);
+
+    drawSky(p);
+    drawFlakes(flakesFar, p);
+    drawHills();
+    drawMidGround();
+    drawBackTown(p);
+    drawSmoke(p);
+    drawFrontTown(p);
+    drawFrontGround(p);
+    drawFlakes(flakesMid, p);
+    lamps.forEach(l => drawLamp(l, p));
+    drawTree(p);
+    drawWalker(p);
+    drawFlakes(flakesNear, p);
+    drawVignette();
+
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

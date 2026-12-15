@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>热气球升空</title>
+<style>
+  html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#87bde8;}
+  canvas{display:block;width:100vw;height:100vh;}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+(() => {
+  const W = 540, H = 960, LOOP = 8; // 秒
+  const cv = document.getElementById('c');
+  const ctx = cv.getContext('2d');
+  let dpr = 1, sc = 1, ox = 0, oy = 0;
+
+  function resize() {
+    dpr = window.devicePixelRatio || 1;
+    const cw = window.innerWidth, ch = window.innerHeight;
+    cv.width = Math.round(cw * dpr);
+    cv.height = Math.round(ch * dpr);
+    sc = Math.max(cw / W, ch / H);           // 铺满窗口
+    ox = (cw - W * sc) / 2;
+    oy = (ch - H * sc) / 2;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  // ---------- 工具 ----------
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const smooth = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+  const mixColor = (c1, c2, t) => {
+    const r = Math.round(lerp(c1[0], c2[0], t));
+    const g = Math.round(lerp(c1[1], c2[1], t));
+    const b = Math.round(lerp(c1[2], c2[2], t));
+    return `rgb(${r},${g},${b})`;
+  };
+  // 伪随机（每次循环画面一致）
+  let seed = 7;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+
+  // ---------- 云 ----------
+  const clouds = [];
+  for (let i = 0; i < 26; i++) {
+    const layer = rnd() < 0.45 ? 0 : 1;          // 0 远 1 近
+    clouds.push({
+      x: rnd() * (W + 300) - 150,
+      y: 700 - rnd() * 2500,
+      s: layer ? 0.8 + rnd() * 0.7 : 0.45 + rnd() * 0.35,
+      f: layer ? 0.75 : 0.4,                       // 视差系数
+      v: (layer ? 10 : 5) * (0.6 + rnd() * 0.8),
+      a: layer ? 0.95 : 0.7,
+      puffs: Array.from({length: 5}, (_, k) => ({
+        dx: (k - 2) * 38 + (rnd() - 0.5) * 16,
+        dy: -Math.sin((k / 4) * Math.PI) * 26 + (rnd() - 0.5) * 8,
+        r: 26 + rnd() * 18
+      }))
+    });
+  }
+
+  // 地面上的树
+  const trees = [];
+  for (let i = 0; i < 18; i++) {
+    trees.push({ x: rnd() * W, s: 0.6 + rnd() * 0.7, d: rnd() });
+  }
+  trees.sort((a, b) => a.d - b.d);
+
+  // 鸟
+  const birds = Array.from({length: 5}, (_, i) => ({
+    x: -60 - i * 34 - rnd() * 20, y: 300 + i * 18 + rnd() * 30, ph: rnd() * 6
+  }));
+
+  // ---------- 绘制函数 ----------
+  function drawSky(alt) {
+    const k = smooth(alt / 1800);
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, mixColor([120, 170, 225], [40, 95, 185], k));
+    g.addColorStop(0.55, mixColor([175, 205, 235], [95, 155, 225], k));
+    g.addColorStop(1, mixColor([255, 205, 160], [165, 205, 240], k));
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  function drawSun(cam) {
+    const y = 640 + cam * 0.12;
+    const x = 420;
+    const g = ctx.createRadialGradient(x, y, 10, x, y, 160);
+    g.addColorStop(0, 'rgba(255,245,210,0.95)');
+    g.addColorStop(0.25, 'rgba(255,225,160,0.5)');
+    g.addColorStop(1, 'rgba(255,210,150,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(x, y, 160, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fff6dc';
+    ctx.beginPath(); ctx.arc(x, y, 34, 0, Math.PI * 2); ctx.fill();
+  }
+
+  function drawCloud(c, cam, time, front) {
+    if ((c.f > 0.6) !== front) return;
+    const y = c.y + cam * c.f;
+    if (y < -120 || y > H + 120) return;
+    let x = c.x + time * c.v;
+    x = ((x + 200) % (W + 400) + (W + 400)) % (W + 400) - 200;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(c.s, c.s);
+    ctx.globalAlpha = c.a;
+    // 底部阴影
+    ctx.fillStyle = 'rgba(190,205,230,0.9)';
+    for (const p of c.puffs) { ctx.beginPath(); ctx.arc(p.dx, p.dy + 8, p.r, 0, Math.PI * 2); ctx.fill(); }
+    ctx.fillStyle = '#ffffff';
+    for (const p of c.puffs) { ctx.beginPath(); ctx.arc(p.dx, p.dy, p.r, 0, Math.PI * 2); ctx.fill(); }
+    ctx.restore();
+  }
+
+  function drawHills(cam) {
+    // 远山
+    let base = 760 + cam * 0.35;
+    if (base < H + 200) {
+      ctx.fillStyle = '#9fbfa8';
+      ctx.beginPath(); ctx.moveTo(0, H + 400);
+      for (let x = 0; x <= W; x += 10) {
+        ctx.lineTo(x, base - 60 - Math.sin(x * 0.012 + 1) * 45 - Math.sin(x * 0.031) * 18);
+      }
+      ctx.lineTo(W, H + 400); ctx.fill();
+    }
+    // 中景
+    base = 820 + cam * 0.65;
+    if (base < H + 200) {
+      ctx.fillStyle = '#79a873';
+      ctx.beginPath(); ctx.moveTo(0, H + 400);
+      for (let x = 0; x <= W; x += 10) {
+        ctx.lineTo(x, base - 30 - Math.sin(x * 0.018 + 3) * 30);
+      }
+      ctx.lineTo(W, H + 400); ctx.fill();
+    }
+    // 近地面
+    base = 880 + cam;
+    if (base < H + 300) {
+      const g = ctx.createLinearGradient(0, base - 30, 0, base + 120);
+      g.addColorStop(0, '#6aa35a'); g.addColorStop(1, '#4e8644');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.moveTo(0, H + 500);
+      for (let x = 0; x <= W; x += 10) ctx.lineTo(x, base - Math.sin(x * 0.01) * 10);
+      ctx.lineTo(W, H + 500); ctx.fill();
+      // 树
+      for (const t of trees) {
+        const ty = base - Math.sin(t.x * 0.01) * 10 + 4 - t.d * 6;
+        if (Math.abs(t.x - 270) < 70) continue; // 留出起飞场地
+        ctx.save(); ctx.translate(t.x, ty); ctx.scale(t.s, t.s);
+        ctx.fillStyle = '#6b4a2e'; ctx.fillRect(-3, -14, 6, 14);
+        ctx.fillStyle = t.d > 0.5 ? '#3f7a3a' : '#4a8a42';
+        ctx.beginPath(); ctx.arc(0, -26, 16, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(-9, -18, 11, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(9, -18, 11, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+    }
+    return base;
+  }
+
+  function drawBirds(time, cam) {
+    ctx.strokeStyle = 'rgba(50,60,80,0.75)';
+    ctx.lineWidth = 2; ctx.lineCap = 'round';
+    for (const b of birds) {
+      const x = b.x + time * 45;
+      const y = b.y + cam * 0.5 + Math.sin(time * 1.5 + b.ph) * 6;
+      if (x < -30 || x > W + 30 || y > H + 20) continue;
+      const w = Math.sin(time * 9 + b.ph) * 5;
+      ctx.beginPath();
+      ctx.moveTo(x - 9, y - w); ctx.quadraticCurveTo(x - 4, y - 4 - w * 0.3, x, y);
+      ctx.quadraticCurveTo(x + 4, y - 4 - w * 0.3, x + 9, y - w);
+      ctx.stroke();
+    }
+  }
+
+  function envelopePath() {
+    // 气球伞面：底部开口 y=0 附近，顶部 y=-260
+    ctx.beginPath();
+    ctx.moveTo(-26, -20);
+    ctx.bezierCurveTo(-60, -60, -118, -110, -118, -175);
+    ctx.bezierCurveTo(-118, -240, -66, -275, 0, -275);
+    ctx.bezierCurveTo(66, -275, 118, -240, 118, -175);
+    ctx.bezierCurveTo(118, -110, 60, -60, 26, -20);
+    ctx.closePath();
+  }
+
+  function drawBalloon(x, y, ang, time, burn) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(ang);
+    // 坐标原点 = 篮子底部；伞面开口位于 -70
+    const top = -70;
+
+    // 绳子
+    ctx.strokeStyle = '#5a4030'; ctx.lineWidth = 1.6;
+    [[-24, -18], [-9, -7], [9, 7], [24, 18]].forEach(([a, b]) => {
+      ctx.beginPath(); ctx.moveTo(a, top - 20); ctx.lineTo(b, -34); ctx.stroke();
+    });
+
+    // 火焰
+    const fl = 0.75 + 0.25 * Math.sin(time * 31) * Math.sin(time * 17);
+    const fh = (14 + 22 * burn) * fl;
+    const fg = ctx.createRadialGradient(0, -42, 2, 0, -42 - fh * 0.5, fh);
+    fg.addColorStop(0, 'rgba(255,255,220,1)');
+    fg.addColorStop(0.4, 'rgba(255,190,60,0.95)');
+    fg.addColorStop(1, 'rgba(255,90,20,0)');
+    ctx.fillStyle = fg;
+    ctx.beginPath();
+    ctx.moveTo(-7, -38);
+    ctx.quadraticCurveTo(-9, -38 - fh * 0.6, 0, -38 - fh);
+    ctx.quadraticCurveTo(9, -38 - fh * 0.6, 7, -38);
+    ctx.closePath(); ctx.fill();
+    // 燃烧器
+    ctx.fillStyle = '#555'; ctx.fillRect(-9, -40, 18, 6);
+
+    // 伞面
+    ctx.save();
+    ctx.translate(0, top);
+    envelopePath();
+    ctx.save();
+    ctx.clip();
+    const cols = ['#e8453c', '#f6c344', '#2f8fd8', '#f6c344', '#e8453c', '#f6c344', '#2f8fd8', '#f6c344'];
+    const n = cols.length;
+    for (let i = 0; i < n; i++) {
+      // 用曲线条纹模拟球面
+      const a0 = -Math.PI / 2 + (i / n) * Math.PI;
+      const a1 = -Math.PI / 2 + ((i + 1) / n) * Math.PI;
+      const x0 = Math.sin(a0) * 125, x1 = Math.sin(a1) * 125;
+      ctx.fillStyle = cols[i];
+      ctx.beginPath();
+      ctx.moveTo(x0 * 0.2, 0);
+      ctx.quadraticCurveTo(x0 * 1.15, -170, 0, -290);
+      ctx.quadraticCurveTo(x1 * 1.15, -170, x1 * 0.2, 0);
+      ctx.closePath(); ctx.fill();
+    }
+    // 腰带装饰
+    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    ctx.fillRect(-130, -112, 260, 8);
+    ctx.fillStyle = '#8a2a24';
+    ctx.fillRect(-130, -50, 260, 40);
+    // 光影
+    const sh = ctx.createLinearGradient(-118, 0, 118, 0);
+    sh.addColorStop(0, 'rgba(0,0,40,0.28)');
+    sh.addColorStop(0.45, 'rgba(255,255,255,0)');
+    sh.addColorStop(0.7, 'rgba(255,255,255,0.12)');
+    sh.addColorStop(1, 'rgba(0,0,40,0.18)');
+    ctx.fillStyle = sh; ctx.fillRect(-130, -290, 260, 300);
+    const hl = ctx.createRadialGradient(-40, -210, 5, -40, -210, 70);
+    hl.addColorStop(0, 'rgba(255,255,255,0.45)');
+    hl.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = hl; ctx.fillRect(-130, -290, 260, 300);
+    // 火光映照底部
+    const glow = ctx.createRadialGradient(0, 0, 4, 0, 0, 90);
+    glow.addColorStop(0, `rgba(255,180,80,${0.35 * burn * fl})`);
+    glow.addColorStop(1, 'rgba(255,180,80,0)');
+    ctx.fillStyle = glow; ctx.fillRect(-130, -100, 260, 110);
+    ctx.restore();
+    envelopePath();
+    ctx.strokeStyle = 'rgba(80,30,20,0.35)'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.restore();
+
+    // 篮子
+    const bg = ctx.createLinearGradient(-20, -34, 20, 0);
+    bg.addColorStop(0, '#b07a42'); bg.addColorStop(1, '#7c5128');
+    ctx.fillStyle = bg;
+    ctx.beginPath();
+    ctx.moveTo(-20, -34); ctx.lineTo(20, -34); ctx.lineTo(17, 0); ctx.lineTo(-17, 0);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(60,35,15,0.6)'; ctx.lineWidth = 1;
+    for (let i = 1; i < 4; i++) {
+      ctx.beginPath(); ctx.moveTo(-20 + i * 0.8, -34 + i * 8.5); ctx.lineTo(20 - i * 0.8, -34 + i * 8.5); ctx.stroke();
+    }
+    ctx.fillStyle = '#5e3c1c'; ctx.fillRect(-22, -37, 44, 5);
+    ctx.restore();
+  }
+
+  // ---------- 主循环 ----------
+  const start = performance.now();
+  function frame(now) {
+    const time = (now - start) / 1000;
+    const lt = time % LOOP;
+    const t = lt / LOOP;
+
+    // 上升曲线：起飞缓慢，然后平稳爬升
+    const lift = 1900 * Math.pow(t, 1.6);
+    const follow = 420 * smooth(lift / 650);   // 气球在屏幕上上移的量
+    const cam = lift - follow;                 // 其余由镜头跟随
+    const by = 868 - follow;
+    const bx = 270 + Math.sin(lt * 1.1) * 14 * smooth(lift / 200) + t * 20;
+    const ang = Math.sin(lt * 1.1 + 0.6) * 0.035 * smooth(lift / 200);
+    const burn = lt < 1.6 ? 1 : 0.35 + 0.65 * Math.max(0, Math.sin(lt * 2.2));
+
+    ctx.setTransform(dpr * sc, 0, 0, dpr * sc, dpr * ox, dpr * oy);
+    drawSky(lift);
+    drawSun(cam);
+    for (const c of clouds) drawCloud(c, cam, lt, false);
+    drawBirds(lt, cam);
+    const ground = drawHills(cam);
+
+    // 气球地面影子
+    if (ground < H + 60) {
+      const h = (ground - by);
+      const a = clamp(0.35 - h / 900, 0, 0.35);
+      ctx.fillStyle = `rgba(20,50,20,${a})`;
+      ctx.beginPath();
+      ctx.ellipse(bx, ground + 4, 40 + h * 0.08, 7 + h * 0.01, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    drawBalloon(bx, by, ang, lt, burn);
+    for (const c of clouds) drawCloud(c, cam, lt, true);
+
+    // 循环首尾淡入淡出
+    let fade = 0;
+    if (lt < 0.5) fade = 1 - lt / 0.5;
+    else if (lt > LOOP - 0.6) fade = (lt - (LOOP - 0.6)) / 0.6;
+    if (fade > 0) {
+      ctx.fillStyle = `rgba(235,244,252,${smooth(fade)})`;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

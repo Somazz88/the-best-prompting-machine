@@ -1,0 +1,27 @@
+j1 turns 17 cost 0.513
+j2 turns 17 cost 0.509
+C1  两位都选 C1-raw  C1-raw: 11111 (=5)  C1-up: 11111 (=5)
+   j1 G3: Both show 奶奶生日快乐 correctly, have an 80 cake with lit candles, and end with the flames out and smoke rising. A's greeting is huge and split over two lines, which suits a grandmother with presbyopia (老花眼). B's text sits in a banner and is noticeably smaller, though B's party scene with balloons and bunting is richer.
+   j2 G3: 两个都写了「奶奶生日快乐」，蛋糕上有 80 字样的蜡烛，最后都被吹灭冒烟，都没有出现「妈」字。A 的字放在横幅里，大小够用，场景有彩旗、气球、窗户，比较丰富。B 的字分两行写得特别大，还加了「呼~」吹气和彩纸，更照顾老花眼的要求。
+C2  平（C2-raw / 平）  C2-up: 11111 (=5)  C2-raw: 11111 (=5)
+   j1 G4: Both light up red → green → yellow and show 红灯停 / 绿灯行 / 黄灯等一等 under the light, with no cars. B's figure clearly walks across the crosswalk from left to right while the light is green. A's scene is cuter, but the camera pans and the child ends up back where they started, so the crossing is hard to follow.
+   j2 G4: 两个都按 红→绿→黄 的顺序亮灯，三句话都一字不差，都在灯的下方，也都没有汽车。A 的小人在绿灯时从左边走过斑马线到右边，过马路最清楚。B 场景更丰富、字更大，但画面跟着小人平移，过马路的过程没那么直观。各有长处，整体差不多。
+C3  两位都选 C3-up  C3-up: 11111 (=5)  C3-raw: 11111 (=5)
+   j1 G5: Both count down 5 to 1 in the centre on a dark blue background, then show 2027新年快乐 with fireworks. A adds a ring timer, a city skyline, a moon and English subtitles, so it feels more finished. B is simpler, though its fireworks are denser.
+   j2 G5: 两个都是深蓝背景，5 到 1 依次出现在画面中间，之后出「2027新年快乐」并放烟花。B 多了进度圆环、城市夜景、月亮和英文副标题，做得更精致。A 比较简洁，只有数字、文字和烟花。
+K1  平（平 / 平）  
+   j1 G2: Both are a night town under a full moon with snow falling, and they are close in quality. A has a Christmas tree and a small walking figure. B has a snowman, pine trees and layered houses. Neither is clearly better.
+   j2 G2: 两个都是月夜下雪的小镇，房子窗户亮着灯，雪一直在下。A 房子更多、更立体，有雪人和雪松；B 有教堂钟楼、彩灯圣诞树，还有一个小人在雪地里走。质量差不多。
+K2  平（平 / 平）  C1-raw2: 11111 (=5)  C1-raw: 11111 (=5)
+   j1 G7: Both meet every item: large 奶奶生日快乐 text, an 80 cake with lit candles, and the candles blown out with smoke near the end. A uses two candles shaped like the digits 8 and 0. B has five thin candles plus confetti. The style and quality are almost the same.
+   j2 G7: 两个都是红底上用大号金色字写「奶奶生日快乐」，配粉色寿字蛋糕和 80 蜡烛，都有「呼~」吹灭冒烟和彩纸，都没有「妈」字。A 的蜡烛更多，B 的字描边更粗、更醒目，差别很小。
+P1  两位都选 P1-up  
+   j1 G6: A is the same picture as G2-B: a static town with snow falling. B has a church, a Christmas tree, chimney smoke, a snowman, someone walking a dog across the scene, and drifting clouds. B has more life and more detail.
+   j2 G6: A 是教堂、圣诞树、雪人、烟囱冒烟的雪夜小镇，还有人牵着狗走过，有极光般的天空，细节和动态都多。B 只有房子和雪花在动，画面比较静。
+P2  两位都选 P2-up  
+   j1 G8: B draws an actual tank on a wooden stand, with several goldfish clearly swimming around, plus pebbles, rocks and a light. A fills the whole screen with water, and its fish are often hidden behind dense water plants. B matches 'a fish tank' better and looks more refined.
+   j2 G8: A 是一个完整鱼缸，有灯罩、底座、石头、水草和气泡，几条金鱼在开阔的水里游，一直看得很清楚。B 的水草太密，金鱼常常被挡住，看不太清。
+P3  两位都选 P3-up  
+   j1 G1: Both balloons rise from the ground into the sky, and in both the background shifts from hills to open sky. B has more detail: sun rays, a small village, people on the ground, and a second balloon in the distance. A is clean, but its scene is plainer. In B the balloon is partly hidden by clouds near the end, which is a small flaw.
+   j2 G1: 两个都画了条纹热气球往上升。A 开头有地面、小村庄、人群和远处的小气球，后来地面和山慢慢退出画面，一路穿过云层，上升过程表现得很清楚。B 的地面也会退出、天色也会变深，但后半段气球基本停在画面上方，层次比 A 少一些。
+C 组两位都判做到的要求：原话 15 / 升级 15（共 15 条）
