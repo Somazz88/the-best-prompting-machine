@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小美 生日快乐</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #2a0f2e;
+  }
+  canvas {
+    display: block;
+    width: 100vw;
+    height: 100vh;
+  }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+(function () {
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+  const BASE_W = 540, BASE_H = 960;
+  const LOOP = 8; // 秒
+  let W = 0, H = 0, dpr = 1, scale = 1, offX = 0, offY = 0;
+
+  function resize() {
+    dpr = window.devicePixelRatio || 1;
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    scale = Math.min(W / BASE_W, H / BASE_H);
+    offX = (W - BASE_W * scale) / 2;
+    offY = (H - BASE_H * scale) / 2;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  // 固定随机数，保证每轮画面一致
+  let seed = 20261216;
+  function rand() {
+    seed = (seed * 16807) % 2147483647;
+    return (seed - 1) / 2147483646;
+  }
+
+  // 背景星星（闪烁频率为一轮的整数倍，循环无缝）
+  const stars = [];
+  for (let i = 0; i < 70; i++) {
+    stars.push({
+      x: rand(), y: rand(),
+      r: 0.6 + rand() * 1.8,
+      sp: (Math.PI * 2 / LOOP) * (1 + Math.floor(rand() * 4)),
+      ph: rand() * Math.PI * 2
+    });
+  }
+
+  // 漂浮的小粉色光点
+  const motes = [];
+  for (let i = 0; i < 26; i++) {
+    motes.push({
+      x: rand() * BASE_W,
+      y: rand() * BASE_H,
+      r: 1.5 + rand() * 3,
+      vy: 12 + rand() * 25,
+      sway: 10 + rand() * 20,
+      ph: rand() * Math.PI * 2
+    });
+  }
+
+  // 七颗心：围绕文字排成椭圆
+  const CX = 270, CY = 470;
+  const hearts = [];
+  const pinkSets = [
+    ['#ffe3f1', '#ff9fd0'],
+    ['#ffd6ec', '#ff8cc6'],
+    ['#ffe8f4', '#ffa8d6'],
+    ['#ffd9ee', '#ff94cb'],
+    ['#ffe1f0', '#ffb0da'],
+    ['#ffd3ea', '#ff88c4'],
+    ['#ffe6f3', '#ff9ccf']
+  ];
+  for (let i = 0; i < 7; i++) {
+    const a = -Math.PI / 2 + i * (Math.PI * 2 / 7);
+    hearts.push({
+      x: CX + Math.cos(a) * 200,
+      y: CY + Math.sin(a) * 310,
+      size: 1.55 + ((i * 37) % 5) * 0.12,
+      appear: 1.2 + i * 0.6,
+      rot: ((i % 2 ? 1 : -1) * (0.12 + (i % 3) * 0.05)),
+      colors: pinkSets[i],
+      sparks: Array.from({ length: 9 }, (_, k) => ({
+        a: k * (Math.PI * 2 / 9) + rand() * 0.4,
+        d: 40 + rand() * 30
+      }))
+    });
+  }
+
+  // 心形路径（参数方程），单位宽度约 32
+  function heartPath(k) {
+    ctx.beginPath();
+    for (let i = 0; i <= 60; i++) {
+      const t = (i / 60) * Math.PI * 2;
+      const x = 16 * Math.pow(Math.sin(t), 3);
+      const y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+      if (i === 0) ctx.moveTo(x * k, y * k);
+      else ctx.lineTo(x * k, y * k);
+    }
+    ctx.closePath();
+  }
+
+  function drawHeart(x, y, k, rot, colors, alpha) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    ctx.globalAlpha *= alpha;
+    const g = ctx.createRadialGradient(-5 * k, -6 * k, 1, 0, 0, 20 * k);
+    g.addColorStop(0, colors[0]);
+    g.addColorStop(1, colors[1]);
+    ctx.shadowColor = 'rgba(255, 160, 210, 0.9)';
+    ctx.shadowBlur = 22;
+    heartPath(k);
+    ctx.fillStyle = g;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    // 高光
+    ctx.beginPath();
+    ctx.ellipse(-7 * k, -6 * k, 3.2 * k, 2 * k, -0.6, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255,255,255,0.55)';
+    ctx.fill();
+    ctx.restore();
+  }
+
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const easeOutCubic = p => 1 - Math.pow(1 - p, 3);
+  function easeOutBack(p) {
+    const c1 = 2.2, c3 = c1 + 1;
+    return 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2);
+  }
+
+  const FONT = '"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Source Han Sans SC",sans-serif';
+
+  function drawText(t) {
+    // 小美
+    const p1 = clamp((t - 0.2) / 1.0, 0, 1);
+    if (p1 > 0) {
+      const s = 0.6 + 0.4 * easeOutBack(p1);
+      const breathe = 1 + Math.sin(t * 2.2) * 0.02 * p1;
+      ctx.save();
+      ctx.translate(CX, CY - 60);
+      ctx.scale(s * breathe, s * breathe);
+      ctx.globalAlpha *= easeOutCubic(p1);
+      ctx.font = 'bold 130px ' + FONT;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const g = ctx.createLinearGradient(0, -65, 0, 65);
+      g.addColorStop(0, '#ffffff');
+      g.addColorStop(1, '#ffc2e2');
+      ctx.shadowColor = 'rgba(255, 150, 205, 0.95)';
+      ctx.shadowBlur = 30;
+      ctx.fillStyle = g;
+      ctx.fillText('小美', 0, 0);
+      ctx.restore();
+    }
+
+    // 生日快乐（逐字出现）
+    const chars = ['生', '日', '快', '乐'];
+    const spacing = 78;
+    for (let i = 0; i < 4; i++) {
+      const p = clamp((t - 0.9 - i * 0.18) / 0.6, 0, 1);
+      if (p <= 0) continue;
+      const x = CX + (i - 1.5) * spacing;
+      const y = CY + 80 + (1 - easeOutCubic(p)) * 30 + Math.sin(t * 2.5 + i * 0.8) * 4 * p;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.globalAlpha *= p;
+      ctx.font = 'bold 66px ' + FONT;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.shadowColor = 'rgba(255, 140, 200, 0.9)';
+      ctx.shadowBlur = 20;
+      ctx.fillStyle = '#ffd9ec';
+      ctx.fillText(chars[i], 0, 0);
+      ctx.restore();
+    }
+
+    // 小字
+    const p3 = clamp((t - 1.8) / 0.8, 0, 1);
+    if (p3 > 0) {
+      ctx.save();
+      ctx.globalAlpha *= p3 * 0.85;
+      ctx.font = 'italic 24px Georgia, serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#ffcfe7';
+      ctx.shadowColor = 'rgba(255,150,205,0.8)';
+      ctx.shadowBlur = 10;
+      ctx.fillText('Happy Birthday', CX, CY + 150);
+      ctx.restore();
+    }
+  }
+
+  function drawHearts(t) {
+    hearts.forEach((h, i) => {
+      const dt = t - h.appear;
+      if (dt < 0) return;
+
+      // 出现时的光圈和小火花
+      if (dt < 0.8) {
+        const q = dt / 0.8;
+        ctx.save();
+        ctx.globalAlpha *= (1 - q);
+        ctx.strokeStyle = '#ffb8dc';
+        ctx.lineWidth = 3 * (1 - q) + 0.5;
+        ctx.beginPath();
+        ctx.arc(h.x, h.y, 10 + q * 60, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = '#ffe0f0';
+        h.sparks.forEach(sp => {
+          const d = sp.d * easeOutCubic(q);
+          ctx.beginPath();
+          ctx.arc(h.x + Math.cos(sp.a) * d, h.y + Math.sin(sp.a) * d, 2.5 * (1 - q) + 0.5, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.restore();
+      }
+
+      const p = clamp(dt / 0.6, 0, 1);
+      const pop = easeOutBack(p);
+      const bob = Math.sin(t * 2 + i * 1.3) * 6 * p;
+      const pulse = 1 + Math.sin(t * 4 + i) * 0.05 * p;
+      drawHeart(h.x, h.y + bob, h.size * pop * pulse, h.rot + Math.sin(t * 1.5 + i) * 0.06, h.colors, clamp(p * 1.5, 0, 1));
+    });
+  }
+
+  function drawBackground(t) {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#2a0f2e');
+    g.addColorStop(0.55, '#4a1a43');
+    g.addColorStop(1, '#6b2550');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+
+    // 中心柔光
+    const rg = ctx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, Math.max(W, H) * 0.55);
+    rg.addColorStop(0, 'rgba(255, 150, 205, 0.22)');
+    rg.addColorStop(1, 'rgba(255, 150, 205, 0)');
+    ctx.fillStyle = rg;
+    ctx.fillRect(0, 0, W, H);
+
+    // 星星
+    stars.forEach(s => {
+      const a = 0.3 + 0.7 * (0.5 + 0.5 * Math.sin(t * s.sp + s.ph));
+      ctx.globalAlpha = a;
+      ctx.fillStyle = '#fff0f8';
+      ctx.beginPath();
+      ctx.arc(s.x * W, s.y * H, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+  }
+
+  function drawMotes(t) {
+    motes.forEach(m => {
+      let y = (m.y - m.vy * t) % BASE_H;
+      if (y < 0) y += BASE_H;
+      const x = m.x + Math.sin(t * 1.2 + m.ph) * m.sway;
+      ctx.save();
+      ctx.globalAlpha *= 0.55;
+      ctx.fillStyle = '#ffb6da';
+      ctx.shadowColor = '#ffb6da';
+      ctx.shadowBlur = 8;
+      ctx.beginPath();
+      ctx.arc(x, y, m.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    });
+  }
+
+  const start = performance.now();
+  function frame(now) {
+    const t = ((now - start) / 1000) % LOOP;
+
+    drawBackground(t);
+
+    // 整轮淡入淡出，让循环衔接柔和
+    let master = 1;
+    if (t < 0.3) master = t / 0.3;
+    if (t > LOOP - 0.7) master = (LOOP - t) / 0.7;
+
+    ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * offX, dpr * offY);
+    ctx.globalAlpha = master;
+    drawMotes(t);
+    ctx.globalAlpha = master;
+    drawHearts(t);
+    drawText(t);
+    ctx.globalAlpha = 1;
+
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

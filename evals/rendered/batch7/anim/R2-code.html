@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>红队 vs 蓝队 计分板</title>
+<style>
+  html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#05070d;}
+  canvas{display:block;width:100vw;height:100vh;}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+const LW = 540, LH = 960, LOOP = 8;
+let W, H, S, OX, OY, DPR;
+
+function resize(){
+  DPR = window.devicePixelRatio || 1;
+  W = window.innerWidth; H = window.innerHeight;
+  cv.width = W * DPR; cv.height = H * DPR;
+  S = Math.min(W / LW, H / LH);
+  OX = (W - LW * S) / 2; OY = (H - LH * S) / 2;
+}
+window.addEventListener('resize', resize); resize();
+
+const RED = '#ff3b4e', RED2 = '#a3121f', BLUE = '#2f8bff', BLUE2 = '#0f3f99';
+const goals = [{t:1.4, team:0},{t:3.2, team:1},{t:4.8, team:1}];
+const WIN_T = 6.0;
+
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function easeOut(x){x=clamp(x,0,1);return 1-Math.pow(1-x,3);}
+function easeInOut(x){x=clamp(x,0,1);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;}
+function backOut(x){x=clamp(x,0,1);const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2);}
+
+function scoreAt(t, team){
+  let s=0; for(const g of goals) if(g.team===team && t>=g.t) s++; return s;
+}
+function lastGoal(t, team){
+  let lg=null; for(const g of goals) if(g.team===team && t>=g.t) lg=g; return lg;
+}
+function rr(x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
+}
+
+// confetti
+const conf = [];
+for(let i=0;i<120;i++){
+  conf.push({x:Math.random()*LW, vy:120+Math.random()*220, vx:(Math.random()-.5)*80,
+    d:Math.random()*0.8, s:5+Math.random()*7, r:Math.random()*6, vr:(Math.random()-.5)*10,
+    c:['#2f8bff','#8fc4ff','#ffffff','#ffd84a','#1a5fd6'][i%5]});
+}
+
+function drawBackground(t){
+  // full window bg
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  const g = ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,'#0b1330'); g.addColorStop(1,'#03050b');
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+  ctx.setTransform(DPR*S,0,0,DPR*S,DPR*OX,DPR*OY);
+  // stadium lights
+  for(let i=0;i<2;i++){
+    const x = i? LW-60:60, a = 0.25+0.08*Math.sin(t*3+i);
+    const lg = ctx.createRadialGradient(x,40,0,x,40,320);
+    lg.addColorStop(0,`rgba(200,220,255,${a})`); lg.addColorStop(1,'rgba(200,220,255,0)');
+    ctx.fillStyle=lg; ctx.fillRect(-200,-200,LW+400,700);
+  }
+}
+
+function drawHeader(t){
+  const a = easeOut(t/0.6);
+  ctx.globalAlpha=a;
+  ctx.fillStyle='#ffd84a'; ctx.font='bold 22px sans-serif'; ctx.textAlign='center';
+  ctx.fillText('★  冠 军 杯 决 赛  ★', LW/2, 70);
+  ctx.globalAlpha=1;
+}
+
+function drawTeam(t, team, cx){
+  const col = team? BLUE:RED, col2 = team? BLUE2:RED2;
+  const name = team? '蓝 队':'红 队';
+  const appear = easeOut((t-0.1-team*0.15)/0.6);
+  const y0 = 120 + (1-appear)*-60;
+  ctx.globalAlpha = appear;
+  let glow = 0;
+  const lg = lastGoal(t,team);
+  if(lg) glow = Math.max(0, 1-(t-lg.t)/1.2);
+  if(team===1 && t>WIN_T) glow = Math.max(glow, 0.6+0.4*Math.sin(t*8));
+  // panel
+  ctx.save();
+  ctx.shadowColor = col; ctx.shadowBlur = 10+40*glow;
+  const pg = ctx.createLinearGradient(0,y0,0,y0+330);
+  pg.addColorStop(0,col); pg.addColorStop(1,col2);
+  rr(cx-115,y0,230,330,22); ctx.fillStyle=pg; ctx.fill();
+  ctx.restore();
+  ctx.lineWidth=3; ctx.strokeStyle=`rgba(255,255,255,${0.3+0.6*glow})`;
+  rr(cx-115,y0,230,330,22); ctx.stroke();
+  // badge
+  ctx.beginPath(); ctx.arc(cx,y0+60,32,0,Math.PI*2);
+  ctx.fillStyle='rgba(255,255,255,.95)'; ctx.fill();
+  ctx.fillStyle=col; ctx.font='bold 30px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText(team?'蓝':'红', cx, y0+61);
+  ctx.fillStyle='#fff'; ctx.font='bold 30px sans-serif';
+  ctx.fillText(name, cx, y0+122);
+  // score box
+  const bx=cx-80, by=y0+150, bw=160, bh=160;
+  rr(bx,by,bw,bh,16); ctx.fillStyle='rgba(0,0,0,.55)'; ctx.fill();
+  ctx.save(); rr(bx,by,bw,bh,16); ctx.clip();
+  const sc = scoreAt(t,team);
+  let p = 1, old = sc;
+  if(lg){ p = easeOut((t-lg.t)/0.45); old = sc-1; }
+  const pop = lg ? 1 + 0.35*Math.max(0,1-(t-lg.t)/0.5)*Math.sin(clamp((t-lg.t)/0.5,0,1)*Math.PI) : 1;
+  ctx.font='bold 130px "Arial Black",Arial,sans-serif'; ctx.fillStyle='#fff';
+  if(p<1){
+    ctx.globalAlpha = appear*(1-p);
+    ctx.fillText(old, cx, by+bh/2+6 - p*bh);
+  }
+  ctx.globalAlpha = appear;
+  ctx.save(); ctx.translate(cx, by+bh/2+6 + (1-p)*bh); ctx.scale(pop,pop);
+  ctx.shadowColor=col; ctx.shadowBlur=30*glow;
+  ctx.fillText(sc,0,0); ctx.restore();
+  // middle line (flip clock style)
+  ctx.fillStyle='rgba(0,0,0,.4)'; ctx.fillRect(bx,by+bh/2-1,bw,2);
+  ctx.restore();
+  ctx.globalAlpha=1; ctx.textBaseline='alphabetic';
+}
+
+function drawClock(t){
+  const a = easeOut((t-0.3)/0.5);
+  ctx.globalAlpha=a;
+  const mins = Math.min(90, Math.floor(clamp(t/WIN_T,0,1)*90));
+  const secs = Math.floor((clamp(t/WIN_T,0,1)*90*60)%60);
+  rr(LW/2-38,240,76,40,10); ctx.fillStyle='#111827'; ctx.fill();
+  ctx.strokeStyle='#ffd84a'; ctx.lineWidth=2; ctx.stroke();
+  ctx.fillStyle='#ffd84a'; ctx.font='bold 20px monospace'; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText(String(mins).padStart(2,'0')+':'+String(secs).padStart(2,'0'), LW/2, 261);
+  ctx.fillStyle='#fff'; ctx.font='bold 34px sans-serif';
+  ctx.fillText(':', LW/2, 320);
+  ctx.fillStyle='rgba(255,255,255,.7)'; ctx.font='bold 16px sans-serif';
+  ctx.fillText('VS', LW/2, 200);
+  ctx.globalAlpha=1; ctx.textBaseline='alphabetic';
+}
+
+// pitch
+const PX=30, PY=500, PW=480, PH=320;
+function ballPos(t){
+  const cx=LW/2, cy=PY+PH/2;
+  const idle = tt=>({x:cx+Math.sin(tt*4)*18, y:cy+Math.cos(tt*3)*10});
+  // fade in at kickoff after the ball leaves the net
+  let fin = 1;
+  for(const g of goals){ const e=g.t+0.7; if(t>=e && t<e+0.25) fin=(t-e)/0.25; }
+  for(const g of goals){
+    const start=g.t-0.9, end=g.t;
+    const gx = g.team===0 ? PX+PW+14 : PX-14;  // red attacks right, blue attacks left
+    if(t>=start && t<end){
+      const p=easeInOut((t-start)/0.9);
+      const s0=idle(start);
+      const arc = Math.sin(p*Math.PI)*(g.team?60:-60);
+      return {x:s0.x+(gx-s0.x)*p, y:s0.y+(cy-s0.y)*p+arc, team:g.team, a:fin};
+    }
+    if(t>=end && t<end+0.7){ // ball rests in net, then fades out
+      return {x:gx + (g.team?-6:6)*Math.sin((t-end)*20)*Math.max(0,1-(t-end)*3), y:cy, team:g.team,
+        a:1-clamp((t-end-0.45)/0.25,0,1)};
+    }
+  }
+  // idle dribble
+  const ip = idle(t);
+  return {x:ip.x, y:ip.y, team:-1, a:fin};
+}
+
+function drawPitch(t){
+  const a = easeOut((t-0.4)/0.6);
+  ctx.globalAlpha=a;
+  // grass stripes
+  for(let i=0;i<8;i++){
+    ctx.fillStyle = i%2? '#1f7a3a':'#238a42';
+    ctx.fillRect(PX+i*PW/8,PY,PW/8,PH);
+  }
+  ctx.strokeStyle='rgba(255,255,255,.85)'; ctx.lineWidth=3;
+  ctx.strokeRect(PX,PY,PW,PH);
+  ctx.beginPath(); ctx.moveTo(LW/2,PY); ctx.lineTo(LW/2,PY+PH); ctx.stroke();
+  ctx.beginPath(); ctx.arc(LW/2,PY+PH/2,48,0,Math.PI*2); ctx.stroke();
+  ctx.strokeRect(PX,PY+PH/2-80,60,160); ctx.strokeRect(PX+PW-60,PY+PH/2-80,60,160);
+  // goals
+  const flashL = goals.filter(g=>g.team===1).some(g=>t>=g.t&&t<g.t+0.7);
+  const flashR = goals.filter(g=>g.team===0).some(g=>t>=g.t&&t<g.t+0.7);
+  ctx.fillStyle = flashL ? `rgba(47,139,255,${0.5+0.4*Math.sin(t*30)})` : 'rgba(255,255,255,.25)';
+  ctx.fillRect(PX-22,PY+PH/2-40,22,80); ctx.strokeRect(PX-22,PY+PH/2-40,22,80);
+  ctx.fillStyle = flashR ? `rgba(255,59,78,${0.5+0.4*Math.sin(t*30)})` : 'rgba(255,255,255,.25)';
+  ctx.fillRect(PX+PW,PY+PH/2-40,22,80); ctx.strokeRect(PX+PW,PY+PH/2-40,22,80);
+  // labels
+  ctx.font='bold 14px sans-serif'; ctx.textAlign='center';
+  ctx.fillStyle=BLUE; ctx.fillText('← 蓝队进攻', PX+90, PY+PH+26);
+  ctx.fillStyle=RED; ctx.fillText('红队进攻 →', PX+PW-90, PY+PH+26);
+  // ball
+  const b = ballPos(t);
+  ctx.globalAlpha = a*b.a;
+  ctx.save();
+  if(b.team>=0){ ctx.shadowColor = b.team?BLUE:RED; ctx.shadowBlur=20; }
+  ctx.beginPath(); ctx.arc(b.x,b.y,11,0,Math.PI*2); ctx.fillStyle='#fff'; ctx.fill();
+  ctx.restore();
+  ctx.beginPath(); ctx.arc(b.x,b.y,4,0,Math.PI*2); ctx.fillStyle='#222'; ctx.fill();
+  ctx.globalAlpha=1;
+}
+
+function drawGoalBanner(t){
+  for(const g of goals){
+    const dt=t-g.t;
+    if(dt<0||dt>1.1) continue;
+    const s = backOut(dt/0.35);
+    const a = dt>0.8 ? 1-(dt-0.8)/0.3 : 1;
+    const col = g.team?BLUE:RED;
+    ctx.save(); ctx.globalAlpha=a;
+    ctx.translate(LW/2,460); ctx.scale(s,s); ctx.rotate(-0.05);
+    rr(-170,-40,340,80,16); ctx.fillStyle=col; ctx.fill();
+    ctx.lineWidth=4; ctx.strokeStyle='#fff'; ctx.stroke();
+    ctx.fillStyle='#fff'; ctx.font='bold 40px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText((g.team?'蓝队':'红队')+' 进球！', 0, 2);
+    ctx.restore();
+  }
+  ctx.textBaseline='alphabetic';
+}
+
+function drawWin(t){
+  const dt=t-WIN_T; if(dt<0) return;
+  ctx.fillStyle=`rgba(0,10,40,${0.6*easeOut(dt/0.5)})`;
+  ctx.fillRect(-500,-500,LW+1000,LH+1000);
+  // rays
+  ctx.save(); ctx.translate(LW/2,560); ctx.rotate(dt*0.6);
+  ctx.globalAlpha=0.25*easeOut(dt/0.5);
+  for(let i=0;i<14;i++){
+    ctx.rotate(Math.PI*2/14);
+    ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(-40,-700); ctx.lineTo(40,-700); ctx.closePath();
+    ctx.fillStyle='#5aa6ff'; ctx.fill();
+  }
+  ctx.restore();
+  // confetti
+  for(const c of conf){
+    const ct = dt - c.d; if(ct<0) continue;
+    const y = -20 + c.vy*ct, x = c.x + c.vx*ct + Math.sin(ct*4+c.r)*15;
+    ctx.save(); ctx.translate(x,y); ctx.rotate(c.r + c.vr*ct);
+    ctx.fillStyle=c.c; ctx.fillRect(-c.s/2,-c.s/4,c.s,c.s/2); ctx.restore();
+  }
+  // banner
+  const s = backOut(dt/0.5);
+  ctx.save(); ctx.translate(LW/2,560); ctx.scale(s,s);
+  ctx.shadowColor='#2f8bff'; ctx.shadowBlur=40;
+  const bg=ctx.createLinearGradient(0,-80,0,80);
+  bg.addColorStop(0,BLUE); bg.addColorStop(1,BLUE2);
+  rr(-210,-85,420,170,24); ctx.fillStyle=bg; ctx.fill();
+  ctx.shadowBlur=0; ctx.lineWidth=5; ctx.strokeStyle='#ffd84a'; ctx.stroke();
+  ctx.fillStyle='#ffd84a'; ctx.font='bold 26px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText('🏆  比赛结束  1 : 2', 0, -40);
+  ctx.fillStyle='#fff'; ctx.font='bold 70px sans-serif';
+  const pulse = 1+0.04*Math.sin(dt*8);
+  ctx.scale(pulse,pulse);
+  ctx.fillText('蓝队获胜', 0, 28);
+  ctx.restore();
+  ctx.textBaseline='alphabetic';
+}
+
+const t0 = performance.now();
+function frame(now){
+  const t = ((now - t0)/1000) % LOOP;
+  drawBackground(t);
+  drawHeader(t);
+  drawTeam(t,0,LW/2-140+15);
+  drawTeam(t,1,LW/2+140-15);
+  drawClock(t);
+  drawPitch(t);
+  drawGoalBanner(t);
+  drawWin(t);
+  // loop fade
+  if(t>7.6){
+    ctx.fillStyle=`rgba(3,5,11,${(t-7.6)/0.4})`;
+    ctx.fillRect(-500,-500,LW+1000,LH+1000);
+  }
+  if(t<0.15){
+    ctx.fillStyle=`rgba(3,5,11,${1-t/0.15})`;
+    ctx.fillRect(-500,-500,LW+1000,LH+1000);
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

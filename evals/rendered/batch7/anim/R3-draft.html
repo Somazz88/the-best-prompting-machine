@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>下载进度动画</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #0f1a14;
+  }
+  canvas {
+    display: block;
+    width: 100vw;
+    height: 100vh;
+  }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+(function () {
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+
+  // 逻辑画布尺寸（竖屏）
+  const W = 540, H = 960;
+  const LOOP = 8000; // 一轮 8 秒
+
+  // 时间轴（毫秒）
+  const T_FADE_IN = 400;
+  const T_START = 500;      // 进度开始
+  const T_END = 5300;       // 进度到 100%
+  const T_DONE = 5500;      // 切换为“下载完成”
+  const T_FADE_OUT = 7500;  // 开始淡出
+
+  const FONT = '"PingFang SC","Microsoft YaHei","Noto Sans CJK SC","Hiragino Sans GB","Source Han Sans SC",sans-serif';
+
+  let dpr = 1, scale = 1, offX = 0, offY = 0, vw = 0, vh = 0;
+
+  function resize() {
+    dpr = window.devicePixelRatio || 1;
+    vw = window.innerWidth;
+    vh = window.innerHeight;
+    canvas.width = Math.round(vw * dpr);
+    canvas.height = Math.round(vh * dpr);
+    scale = Math.min(vw / W, vh / H);
+    offX = (vw - W * scale) / 2;
+    offY = (vh - H * scale) / 2;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const easeOutCubic = t => 1 - Math.pow(1 - t, 3);
+  const easeOutBack = t => {
+    const c1 = 1.70158, c3 = c1 + 1;
+    return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+  };
+
+  // 模拟真实下载：有快有慢，但单调递增，最终精确到 1
+  function progressAt(t) {
+    if (t <= 0) return 0;
+    if (t >= 1) return 1;
+    const base = 0.5 - 0.5 * Math.cos(Math.PI * t);         // 平滑起止
+    const wobble = 0.035 * Math.sin(t * Math.PI * 3) * Math.sin(Math.PI * t);
+    return clamp(base + wobble, 0, 1);
+  }
+
+  function roundRect(x, y, w, h, r) {
+    r = Math.min(r, h / 2, w / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.arcTo(x + w, y, x + w, y + r, r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.arcTo(x + w, y + h, x + w - r, y + h, r);
+    ctx.lineTo(x + r, y + h);
+    ctx.arcTo(x, y + h, x, y + h - r, r);
+    ctx.lineTo(x, y + r);
+    ctx.arcTo(x, y, x + r, y, r);
+    ctx.closePath();
+  }
+
+  // 背景粒子
+  const particles = [];
+  for (let i = 0; i < 40; i++) {
+    particles.push({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      r: 1 + Math.random() * 2.5,
+      sp: 10 + Math.random() * 30,
+      a: 0.08 + Math.random() * 0.2
+    });
+  }
+
+  let startTime = null;
+  let lastNow = null;
+
+  function frame(now) {
+    if (startTime === null) { startTime = now; lastNow = now; }
+    const dt = Math.min(0.05, (now - lastNow) / 1000);
+    lastNow = now;
+    const t = (now - startTime) % LOOP;
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    // 背景铺满整个窗口
+    const bg = ctx.createLinearGradient(0, 0, 0, vh);
+    bg.addColorStop(0, '#0d1712');
+    bg.addColorStop(1, '#13241b');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, vw, vh);
+
+    ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * offX, dpr * offY);
+
+    // 整体透明度（循环淡入淡出）
+    let alpha = 1;
+    if (t < T_FADE_IN) alpha = t / T_FADE_IN;
+    else if (t > T_FADE_OUT) alpha = 1 - (t - T_FADE_OUT) / (LOOP - T_FADE_OUT);
+    alpha = clamp(alpha, 0, 1);
+
+    const p = progressAt((t - T_START) / (T_END - T_START));
+    const done = t >= T_DONE;
+    const doneK = clamp((t - T_DONE) / 600, 0, 1);
+
+    // 粒子上升
+    for (const pt of particles) {
+      pt.y -= pt.sp * dt * (done ? 2 : 1);
+      if (pt.y < -10) { pt.y = H + 10; pt.x = Math.random() * W; }
+      ctx.globalAlpha = pt.a * alpha;
+      ctx.fillStyle = '#4ade80';
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.globalAlpha = alpha;
+
+    const cx = W / 2;
+    const barW = 400, barH = 36;
+    const barX = cx - barW / 2, barY = 500;
+
+    // 中心光晕
+    const glow = ctx.createRadialGradient(cx, barY, 10, cx, barY, 320);
+    glow.addColorStop(0, `rgba(34,197,94,${0.12 + 0.15 * p + 0.1 * doneK})`);
+    glow.addColorStop(1, 'rgba(34,197,94,0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, W, H);
+
+    // ---------- 顶部图标：下载箭头 / 完成对勾 ----------
+    const iconY = 330;
+    const iconR = 62;
+    ctx.save();
+    ctx.translate(cx, iconY);
+
+    // 圆圈底
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = 'rgba(74,222,128,0.18)';
+    ctx.beginPath();
+    ctx.arc(0, 0, iconR, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // 圆圈进度
+    ctx.strokeStyle = '#22c55e';
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.arc(0, 0, iconR, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * p);
+    ctx.stroke();
+
+    if (!done) {
+      // 下载箭头，上下轻轻跳动
+      const bob = Math.sin(t / 180) * 6;
+      ctx.strokeStyle = '#4ade80';
+      ctx.lineWidth = 7;
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(0, -26 + bob);
+      ctx.lineTo(0, 16 + bob);
+      ctx.moveTo(-17, 0 + bob);
+      ctx.lineTo(0, 17 + bob);
+      ctx.lineTo(17, 0 + bob);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-24, 30);
+      ctx.lineTo(24, 30);
+      ctx.stroke();
+    } else {
+      // 实心圆弹出 + 对勾绘制
+      const s = easeOutBack(clamp(doneK * 1.4, 0, 1));
+      ctx.fillStyle = '#22c55e';
+      ctx.beginPath();
+      ctx.arc(0, 0, iconR * 0.88 * s, 0, Math.PI * 2);
+      ctx.fill();
+
+      const ck = clamp((t - T_DONE - 200) / 400, 0, 1);
+      if (ck > 0) {
+        const pts = [[-24, 2], [-7, 19], [26, -17]];
+        const l1 = Math.hypot(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]);
+        const l2 = Math.hypot(pts[2][0] - pts[1][0], pts[2][1] - pts[1][1]);
+        let d = easeOutCubic(ck) * (l1 + l2);
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 9;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(pts[0][0], pts[0][1]);
+        if (d <= l1) {
+          const k = d / l1;
+          ctx.lineTo(pts[0][0] + (pts[1][0] - pts[0][0]) * k, pts[0][1] + (pts[1][1] - pts[0][1]) * k);
+        } else {
+          ctx.lineTo(pts[1][0], pts[1][1]);
+          const k = (d - l1) / l2;
+          ctx.lineTo(pts[1][0] + (pts[2][0] - pts[1][0]) * k, pts[1][1] + (pts[2][1] - pts[1][1]) * k);
+        }
+        ctx.stroke();
+      }
+
+      // 完成时的扩散波纹
+      const ring = clamp((t - T_DONE) / 900, 0, 1);
+      if (ring < 1) {
+        ctx.strokeStyle = `rgba(74,222,128,${1 - ring})`;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(0, 0, iconR + ring * 70, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+
+    // ---------- 文字：正在下载 / 下载完成 ----------
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const labelY = 448;
+    if (!done) {
+      const fadeOutK = clamp((t - T_END) / (T_DONE - T_END), 0, 1);
+      ctx.globalAlpha = alpha * (1 - fadeOutK);
+      ctx.fillStyle = '#e8f5ec';
+      ctx.font = `bold 36px ${FONT}`;
+      const dots = '.'.repeat(Math.floor(t / 350) % 4);
+      const base = '正在下载';
+      const bw = ctx.measureText(base).width;
+      ctx.textAlign = 'left';
+      ctx.fillText(base + dots, cx - bw / 2, labelY);
+      ctx.textAlign = 'center';
+    } else {
+      const k = easeOutBack(clamp(doneK * 1.2, 0, 1));
+      ctx.globalAlpha = alpha * clamp(doneK * 2, 0, 1);
+      ctx.save();
+      ctx.translate(cx, labelY);
+      ctx.scale(0.7 + 0.3 * k, 0.7 + 0.3 * k);
+      ctx.fillStyle = '#4ade80';
+      ctx.shadowColor = 'rgba(74,222,128,0.6)';
+      ctx.shadowBlur = 18;
+      ctx.font = `bold 40px ${FONT}`;
+      ctx.fillText('下载完成', 0, 0);
+      ctx.restore();
+    }
+    ctx.globalAlpha = alpha;
+
+    // ---------- 进度条 ----------
+    // 轨道
+    roundRect(barX, barY, barW, barH, barH / 2);
+    ctx.fillStyle = 'rgba(255,255,255,0.08)';
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = 'rgba(74,222,128,0.25)';
+    ctx.stroke();
+
+    // 绿色填充
+    const fillW = Math.max(0, barW * p);
+    if (fillW > 0.5) {
+      ctx.save();
+      roundRect(barX, barY, barW, barH, barH / 2);
+      ctx.clip();
+
+      const g = ctx.createLinearGradient(barX, 0, barX + barW, 0);
+      g.addColorStop(0, '#16a34a');
+      g.addColorStop(1, '#4ade80');
+      ctx.fillStyle = g;
+      ctx.shadowColor = '#22c55e';
+      ctx.shadowBlur = 20;
+      roundRect(barX, barY, Math.max(fillW, barH), barH, barH / 2);
+      if (fillW < barH) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(barX, barY, fillW, barH);
+        ctx.clip();
+        roundRect(barX, barY, barH, barH, barH / 2);
+        ctx.fill();
+        ctx.restore();
+      } else {
+        ctx.fill();
+      }
+      ctx.shadowBlur = 0;
+
+      // 斜条纹滚动
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(barX, barY, fillW, barH);
+      ctx.clip();
+      ctx.fillStyle = `rgba(255,255,255,${done ? 0.08 * (1 - doneK) : 0.14})`;
+      const off = (t / 25) % 40;
+      for (let x = barX - 60 + off; x < barX + fillW + 40; x += 40) {
+        ctx.beginPath();
+        ctx.moveTo(x, barY + barH);
+        ctx.lineTo(x + 20, barY + barH);
+        ctx.lineTo(x + 40, barY);
+        ctx.lineTo(x + 20, barY);
+        ctx.closePath();
+        ctx.fill();
+      }
+      // 高光
+      const hl = ctx.createLinearGradient(0, barY, 0, barY + barH);
+      hl.addColorStop(0, 'rgba(255,255,255,0.35)');
+      hl.addColorStop(0.5, 'rgba(255,255,255,0)');
+      ctx.fillStyle = hl;
+      ctx.fillRect(barX, barY, fillW, barH);
+      ctx.restore();
+
+      // 完成时的扫光
+      if (done) {
+        const sw = clamp((t - T_DONE) / 800, 0, 1);
+        const sx = barX - 80 + (barW + 160) * sw;
+        const sg = ctx.createLinearGradient(sx - 60, 0, sx + 60, 0);
+        sg.addColorStop(0, 'rgba(255,255,255,0)');
+        sg.addColorStop(0.5, 'rgba(255,255,255,0.55)');
+        sg.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = sg;
+        ctx.fillRect(barX, barY, barW, barH);
+      }
+      ctx.restore();
+    }
+
+    // ---------- 百分比 ----------
+    const pct = Math.round(p * 100);
+    ctx.fillStyle = done ? '#4ade80' : '#cfe9d8';
+    ctx.font = `bold 54px ${FONT}`;
+    ctx.textAlign = 'center';
+    ctx.fillText(pct + '%', cx, barY + barH + 70);
+
+    // 副信息：已下载大小
+    const total = 128.0;
+    ctx.font = `22px ${FONT}`;
+    ctx.fillStyle = 'rgba(207,233,216,0.55)';
+    ctx.fillText(`${(total * p).toFixed(1)} MB / ${total.toFixed(1)} MB`, cx, barY + barH + 125);
+
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(frame);
+  }
+
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>地铁线路图</title>
+<style>
+  html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#0d1320;}
+  canvas{display:block;width:100vw;height:100vh;}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+(function(){
+  const cvs = document.getElementById('c');
+  const ctx = cvs.getContext('2d');
+  const W = 540, H = 960;
+  let scale = 1, offX = 0, offY = 0, dpr = 1;
+
+  function resize(){
+    dpr = window.devicePixelRatio || 1;
+    const w = window.innerWidth, h = window.innerHeight;
+    cvs.width = Math.round(w * dpr);
+    cvs.height = Math.round(h * dpr);
+    scale = Math.min(w / W, h / H);
+    offX = (w - W * scale) / 2;
+    offY = (h - H * scale) / 2;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  const FONT = '"PingFang SC","Microsoft YaHei","Noto Sans CJK SC","Hiragino Sans GB","Heiti SC",sans-serif';
+  const LINE = '#ff5a5f';
+
+  // 路线顶点（地铁图风格，45° 折角）
+  const verts = [
+    {x:140,y:150,st:0},
+    {x:140,y:320,st:1},
+    {x:140,y:390},
+    {x:210,y:460},
+    {x:300,y:460,st:2},
+    {x:330,y:460},
+    {x:400,y:530},
+    {x:400,y:660,st:3},
+    {x:400,y:720},
+    {x:330,y:790},
+    {x:160,y:790,st:4}
+  ];
+  const stations = [
+    {name:'中央站', lx:172, ly:150, align:'left'},
+    {name:'公园站', lx:172, ly:320, align:'left'},
+    {name:'大学站', lx:300, ly:418, align:'center'},
+    {name:'机场站', lx:368, ly:660, align:'right'},
+    {name:'海边站', lx:160, ly:842, align:'center'}
+  ];
+
+  // 累计长度
+  const cum = [0];
+  for(let i=1;i<verts.length;i++){
+    const a=verts[i-1], b=verts[i];
+    cum.push(cum[i-1] + Math.hypot(b.x-a.x, b.y-a.y));
+  }
+  const total = cum[cum.length-1];
+  verts.forEach((v,i)=>{ if(v.st!==undefined) stations[v.st].s = cum[i]; stations[v.st!==undefined?v.st:0]; });
+  stations.forEach((s,i)=>{ const v = verts.find(v=>v.st===i); s.x=v.x; s.y=v.y; });
+
+  function pointAt(s){
+    s = Math.max(0, Math.min(total, s));
+    for(let i=1;i<verts.length;i++){
+      if(s <= cum[i] || i===verts.length-1){
+        const a=verts[i-1], b=verts[i];
+        const seg = cum[i]-cum[i-1];
+        const t = seg>0 ? (s-cum[i-1])/seg : 0;
+        return {x:a.x+(b.x-a.x)*t, y:a.y+(b.y-a.y)*t};
+      }
+    }
+  }
+
+  // 时间轴
+  const CYCLE = 7.6;
+  const FIRST_DWELL = 0.8, DWELL = 0.6, LAST_DWELL = 1.2;
+  const travelTotal = CYCLE - FIRST_DWELL - 3*DWELL - LAST_DWELL;
+  const phases = [];
+  const arrive = [0];
+  let t = 0;
+  phases.push({type:'dwell', s:0, t0:t, t1:t+FIRST_DWELL}); t += FIRST_DWELL;
+  for(let i=1;i<5;i++){
+    const s0=stations[i-1].s, s1=stations[i].s;
+    const dur = travelTotal * (s1-s0)/total;
+    phases.push({type:'move', s0, s1, t0:t, t1:t+dur}); t += dur;
+    arrive.push(t);
+    const d = i<4 ? DWELL : LAST_DWELL;
+    phases.push({type:'dwell', s:s1, t0:t, t1:t+d}); t += d;
+  }
+
+  const ease = x => x<0.5 ? 4*x*x*x : 1-Math.pow(-2*x+2,3)/2;
+
+  function trainS(tt){
+    for(const p of phases){
+      if(tt>=p.t0 && tt<p.t1){
+        if(p.type==='dwell') return p.s;
+        return p.s0 + (p.s1-p.s0)*ease((tt-p.t0)/(p.t1-p.t0));
+      }
+    }
+    return total;
+  }
+
+  function strokePath(s0, s1){
+    ctx.beginPath();
+    const p0 = pointAt(s0);
+    ctx.moveTo(p0.x,p0.y);
+    for(let i=0;i<verts.length;i++){
+      if(cum[i]>s0 && cum[i]<s1) ctx.lineTo(verts[i].x, verts[i].y);
+    }
+    const p1 = pointAt(s1);
+    ctx.lineTo(p1.x,p1.y);
+    ctx.stroke();
+  }
+
+  function roundRect(x,y,w,h,r){
+    ctx.beginPath();
+    ctx.moveTo(x+r,y);
+    ctx.arcTo(x+w,y,x+w,y+h,r);
+    ctx.arcTo(x+w,y+h,x,y+h,r);
+    ctx.arcTo(x,y+h,x,y,r);
+    ctx.arcTo(x,y,x+w,y,r);
+    ctx.closePath();
+  }
+
+  function drawTrain(s, tt){
+    const pf = pointAt(s+12), pb = pointAt(s-12);
+    let ang = Math.atan2(pf.y-pb.y, pf.x-pb.x);
+    if(pf.x===pb.x && pf.y===pb.y) ang = Math.PI/2;
+    const p = pointAt(s);
+    ctx.save();
+    ctx.translate(p.x,p.y);
+    ctx.rotate(ang);
+    // 光晕
+    ctx.shadowColor = 'rgba(255,220,120,0.8)';
+    ctx.shadowBlur = 18;
+    ctx.fillStyle = '#ffffff';
+    roundRect(-26,-12,52,24,10);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    // 车头
+    ctx.fillStyle = LINE;
+    roundRect(14,-12,12,24,8);
+    ctx.fill();
+    // 车窗
+    ctx.fillStyle = '#2b3a55';
+    for(let i=0;i<3;i++){
+      roundRect(-21+i*12,-6,8,12,2);
+      ctx.fill();
+    }
+    // 车灯
+    ctx.fillStyle = '#fff6b0';
+    ctx.beginPath(); ctx.arc(24,-6,2,0,Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(24,6,2,0,Math.PI*2); ctx.fill();
+    ctx.restore();
+  }
+
+  let start = null;
+  function frame(now){
+    if(start===null) start = now;
+    const tt = ((now-start)/1000) % CYCLE;
+
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.fillStyle = '#0d1320';
+    ctx.fillRect(0,0,cvs.width,cvs.height);
+    ctx.setTransform(dpr*scale,0,0,dpr*scale,dpr*offX,dpr*offY);
+
+    // 背景
+    const g = ctx.createLinearGradient(0,0,0,H);
+    g.addColorStop(0,'#141c2e'); g.addColorStop(1,'#0b101b');
+    ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+    ctx.strokeStyle = 'rgba(255,255,255,0.035)';
+    ctx.lineWidth = 1;
+    for(let x=0;x<=W;x+=30){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+    for(let y=0;y<=H;y+=30){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+
+    // 标题
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'left';
+    ctx.fillStyle = LINE;
+    roundRect(40,60,62,34,8); ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 20px '+FONT;
+    ctx.textAlign = 'center';
+    ctx.fillText('1号线', 71, 78);
+    ctx.textAlign = 'left';
+    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    ctx.font = '18px '+FONT;
+    ctx.fillText('中央站 → 海边站', 116, 78);
+
+    const s = trainS(tt);
+
+    // 线路：未走过（暗）
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.strokeStyle = 'rgba(255,90,95,0.28)';
+    ctx.lineWidth = 12;
+    strokePath(0,total);
+    // 已走过（亮）
+    if(s>0){
+      ctx.save();
+      ctx.shadowColor = LINE; ctx.shadowBlur = 14;
+      ctx.strokeStyle = LINE;
+      ctx.lineWidth = 12;
+      strokePath(0,s);
+      ctx.restore();
+    }
+
+    // 站点
+    let current = -1;
+    for(let i=0;i<5;i++) if(tt>=arrive[i]) current = i;
+    stations.forEach((st,i)=>{
+      const since = tt - arrive[i];
+      const lit = since>=0 ? Math.min(1, since/0.35) : 0;
+      const isCur = i===current && Math.abs(s-st.s)<1;
+
+      // 到站扩散光圈
+      if(since>=0 && since<0.9){
+        const k = since/0.9;
+        ctx.strokeStyle = 'rgba(255,230,140,'+(1-k)*0.9+')';
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(st.x,st.y,14+k*30,0,Math.PI*2); ctx.stroke();
+      }
+      // 站点圆
+      ctx.fillStyle = lit>0 ? '#fffbe8' : '#c9ced8';
+      ctx.strokeStyle = lit>0 ? LINE : 'rgba(255,90,95,0.55)';
+      ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.arc(st.x,st.y,13,0,Math.PI*2); ctx.fill(); ctx.stroke();
+
+      // 站名
+      ctx.save();
+      ctx.font = 'bold 26px '+FONT;
+      ctx.textAlign = st.align;
+      ctx.textBaseline = 'middle';
+      const dim = [110,118,135], br = [255,236,160];
+      const c = dim.map((d,j)=>Math.round(d+(br[j]-d)*lit));
+      if(lit>0){
+        const pulse = isCur ? 0.75+0.25*Math.sin(tt*8) : 0.6;
+        ctx.shadowColor = 'rgba(255,215,90,'+(lit*pulse)+')';
+        ctx.shadowBlur = 22*lit;
+      }
+      ctx.fillStyle = 'rgb('+c.join(',')+')';
+      const sc = 1 + (since>=0 && since<0.4 ? Math.sin(since/0.4*Math.PI)*0.15 : 0);
+      ctx.translate(st.lx, st.ly);
+      ctx.scale(sc,sc);
+      ctx.fillText(st.name,0,0);
+      if(lit>0){ ctx.shadowBlur = 8*lit; ctx.fillText(st.name,0,0); }
+      ctx.restore();
+    });
+
+    // 火车
+    drawTrain(s, tt);
+
+    // 底部信息栏
+    let moving = false, nextIdx = current;
+    for(const p of phases) if(tt>=p.t0 && tt<p.t1 && p.type==='move'){ moving = true; nextIdx = current+1; }
+    ctx.fillStyle = 'rgba(255,255,255,0.06)';
+    roundRect(40,880,460,52,12); ctx.fill();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = '20px '+FONT;
+    if(moving){
+      ctx.fillStyle = 'rgba(255,255,255,0.75)';
+      ctx.fillText('下一站：'+stations[nextIdx].name, W/2, 906);
+    }else{
+      ctx.fillStyle = '#ffe8a0';
+      ctx.fillText((current===4?'终点站：':'到站：')+stations[current].name, W/2, 906);
+    }
+
+    // 首尾淡入淡出
+    let fade = 0;
+    if(tt<0.3) fade = 1-tt/0.3;
+    else if(tt>CYCLE-0.35) fade = (tt-(CYCLE-0.35))/0.35;
+    if(fade>0){
+      ctx.fillStyle = 'rgba(13,19,32,'+fade+')';
+      ctx.fillRect(0,0,W,H);
+    }
+
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>钟表走动</title>
+<style>
+  html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#1b1420;}
+  canvas{display:block;width:100vw;height:100vh;}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+const W = 540, H = 960;
+let scale = 1, ox = 0, oy = 0, dpr = 1;
+
+function resize(){
+  dpr = window.devicePixelRatio || 1;
+  cv.width = Math.round(innerWidth * dpr);
+  cv.height = Math.round(innerHeight * dpr);
+  scale = Math.min(innerWidth / W, innerHeight / H);
+  ox = (innerWidth - W * scale) / 2;
+  oy = (innerHeight - H * scale) / 2;
+}
+addEventListener('resize', resize);
+resize();
+
+function rr(x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r);
+  ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);
+  ctx.arcTo(x,y,x+w,y,r);
+  ctx.closePath();
+}
+function easeOutBack(p){
+  const c1 = 2.2, c3 = c1 + 1;
+  return 1 + c3*Math.pow(p-1,3) + c1*Math.pow(p-1,2);
+}
+
+const CX = 270, CY = 340, R = 190;
+const PIVOT_Y = 545, ROD = 250;
+
+function drawBackground(){
+  // 全窗口背景（铺满）
+  const g = ctx.createLinearGradient(0,0,0,cv.height);
+  g.addColorStop(0,'#2a1f33');
+  g.addColorStop(1,'#120c16');
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.fillStyle = g;
+  ctx.fillRect(0,0,cv.width,cv.height);
+  ctx.setTransform(dpr*scale,0,0,dpr*scale,dpr*ox,dpr*oy);
+
+  // 墙面柔光
+  const rg = ctx.createRadialGradient(CX, CY, 50, CX, CY, 520);
+  rg.addColorStop(0,'rgba(255,200,140,0.16)');
+  rg.addColorStop(1,'rgba(255,200,140,0)');
+  ctx.fillStyle = rg;
+  ctx.fillRect(-400,-400,W+800,H+800);
+}
+
+function drawCase(){
+  // 阴影
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,0.55)';
+  ctx.shadowBlur = 40;
+  ctx.shadowOffsetY = 18;
+  rr(40,100,460,800,60);
+  const wood = ctx.createLinearGradient(40,0,500,0);
+  wood.addColorStop(0,'#5a2f1a');
+  wood.addColorStop(0.5,'#8a4b2a');
+  wood.addColorStop(1,'#4b2614');
+  ctx.fillStyle = wood;
+  ctx.fill();
+  ctx.restore();
+
+  // 木纹
+  ctx.save();
+  rr(40,100,460,800,60); ctx.clip();
+  ctx.strokeStyle = 'rgba(40,15,5,0.18)';
+  ctx.lineWidth = 2;
+  for(let i=0;i<18;i++){
+    ctx.beginPath();
+    const x = 50 + i*26;
+    ctx.moveTo(x,100);
+    for(let y=100;y<=900;y+=40){
+      ctx.lineTo(x + Math.sin(y*0.02 + i)*6, y);
+    }
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // 边框高光
+  rr(40,100,460,800,60);
+  ctx.strokeStyle = 'rgba(255,210,160,0.25)';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+
+  // 摆锤窗
+  rr(140,560,260,300,40);
+  const glass = ctx.createLinearGradient(0,560,0,860);
+  glass.addColorStop(0,'#1c1012');
+  glass.addColorStop(1,'#2e1a14');
+  ctx.fillStyle = glass;
+  ctx.fill();
+  ctx.lineWidth = 8;
+  ctx.strokeStyle = '#c99a4a';
+  ctx.stroke();
+}
+
+function drawDial(now){
+  // 金色外圈
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,0.5)';
+  ctx.shadowBlur = 20;
+  ctx.beginPath();
+  ctx.arc(CX,CY,R+22,0,Math.PI*2);
+  const gold = ctx.createLinearGradient(CX-R,CY-R,CX+R,CY+R);
+  gold.addColorStop(0,'#f6d98a');
+  gold.addColorStop(0.5,'#b8862f');
+  gold.addColorStop(1,'#f0cf7a');
+  ctx.fillStyle = gold;
+  ctx.fill();
+  ctx.restore();
+
+  // 表盘
+  ctx.beginPath();
+  ctx.arc(CX,CY,R,0,Math.PI*2);
+  const face = ctx.createRadialGradient(CX-40,CY-60,20,CX,CY,R);
+  face.addColorStop(0,'#fffaf0');
+  face.addColorStop(1,'#efe2c6');
+  ctx.fillStyle = face;
+  ctx.fill();
+
+  // 刻度
+  for(let i=0;i<60;i++){
+    const a = i/60*Math.PI*2;
+    const big = i%5===0;
+    const r1 = R-12, r2 = big ? R-34 : R-22;
+    ctx.beginPath();
+    ctx.moveTo(CX+Math.sin(a)*r1, CY-Math.cos(a)*r1);
+    ctx.lineTo(CX+Math.sin(a)*r2, CY-Math.cos(a)*r2);
+    ctx.lineWidth = big ? 5 : 2;
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = big ? '#3a2416' : '#8a735a';
+    ctx.stroke();
+  }
+
+  // 数字
+  ctx.fillStyle = '#3a2416';
+  ctx.font = 'bold 34px Georgia, "Times New Roman", serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for(let i=1;i<=12;i++){
+    const a = i/12*Math.PI*2;
+    const r = R-62;
+    ctx.fillText(String(i), CX+Math.sin(a)*r, CY-Math.cos(a)*r+2);
+  }
+
+  // 秒针跳动时的轻微脉冲环
+  const f = (now % 1000)/1000;
+  if(f < 0.4){
+    const k = f/0.4;
+    ctx.beginPath();
+    ctx.arc(CX,CY,14 + k*40,0,Math.PI*2);
+    ctx.strokeStyle = `rgba(200,60,40,${0.35*(1-k)})`;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+}
+
+function hand(angle, len, tail, width, color, shadow){
+  ctx.save();
+  ctx.translate(CX,CY);
+  ctx.rotate(angle);
+  if(shadow){
+    ctx.shadowColor = 'rgba(0,0,0,0.35)';
+    ctx.shadowBlur = 6;
+    ctx.shadowOffsetX = 4;
+    ctx.shadowOffsetY = 5;
+  }
+  ctx.beginPath();
+  ctx.moveTo(-width/2, tail);
+  ctx.lineTo(-width*0.3, -len*0.85);
+  ctx.lineTo(0, -len);
+  ctx.lineTo(width*0.3, -len*0.85);
+  ctx.lineTo(width/2, tail);
+  ctx.closePath();
+  ctx.fillStyle = color;
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawHands(now){
+  const d = new Date(now);
+  const ms = d.getMilliseconds();
+  const s = d.getSeconds();
+  const m = d.getMinutes();
+  const h = d.getHours() % 12;
+
+  // 秒针：每秒跳一格，带回弹
+  const p = Math.min(ms/260, 1);
+  const secPos = (s - 1) + easeOutBack(p);
+  const secA = secPos/60*Math.PI*2;
+
+  const minA = (m + (s + ms/1000)/60)/60*Math.PI*2;
+  const hourA = (h + (m + s/60)/60)/12*Math.PI*2;
+
+  hand(hourA, R*0.52, 18, 14, '#2b1a10', true);
+  hand(minA, R*0.78, 22, 10, '#2b1a10', true);
+
+  // 秒针（细长红针 + 尾部配重）
+  ctx.save();
+  ctx.translate(CX,CY);
+  ctx.rotate(secA);
+  ctx.shadowColor = 'rgba(0,0,0,0.3)';
+  ctx.shadowBlur = 4;
+  ctx.shadowOffsetX = 3;
+  ctx.shadowOffsetY = 4;
+  ctx.strokeStyle = '#c8322a';
+  ctx.lineWidth = 3;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(0, 40);
+  ctx.lineTo(0, -R*0.88);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(0, 30, 8, 0, Math.PI*2);
+  ctx.fillStyle = '#c8322a';
+  ctx.fill();
+  ctx.restore();
+
+  // 中心轴
+  ctx.beginPath();
+  ctx.arc(CX,CY,11,0,Math.PI*2);
+  ctx.fillStyle = '#c8322a';
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(CX,CY,4,0,Math.PI*2);
+  ctx.fillStyle = '#f6d98a';
+  ctx.fill();
+
+  // 玻璃反光
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(CX,CY,R,0,Math.PI*2);
+  ctx.clip();
+  const gl = ctx.createLinearGradient(CX-R,CY-R,CX+R*0.2,CY+R*0.2);
+  gl.addColorStop(0,'rgba(255,255,255,0.35)');
+  gl.addColorStop(0.45,'rgba(255,255,255,0.05)');
+  gl.addColorStop(0.5,'rgba(255,255,255,0)');
+  ctx.fillStyle = gl;
+  ctx.fillRect(CX-R,CY-R,R*2,R*2);
+  ctx.restore();
+}
+
+function drawPendulum(now){
+  // 周期 2 秒：每到一侧极点正好对应一次秒针跳动
+  const t = now/1000;
+  const ang = 0.26*Math.cos(Math.PI*t);
+
+  ctx.save();
+  rr(140,560,260,300,40);
+  ctx.clip();
+
+  // 背后光晕随摆动
+  const bx = CX + Math.sin(ang)*ROD;
+  const by = PIVOT_Y + Math.cos(ang)*ROD;
+  const glow = ctx.createRadialGradient(bx,by,10,bx,by,120);
+  glow.addColorStop(0,'rgba(255,200,110,0.25)');
+  glow.addColorStop(1,'rgba(255,200,110,0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(140,560,260,300);
+
+  ctx.translate(CX, PIVOT_Y);
+  ctx.rotate(-ang);
+
+  // 摆杆
+  const rod = ctx.createLinearGradient(-4,0,4,0);
+  rod.addColorStop(0,'#8a6526');
+  rod.addColorStop(0.5,'#f6d98a');
+  rod.addColorStop(1,'#8a6526');
+  ctx.fillStyle = rod;
+  ctx.fillRect(-4, 0, 8, ROD - 30);
+
+  // 摆锤
+  ctx.beginPath();
+  ctx.arc(0, ROD, 42, 0, Math.PI*2);
+  const bob = ctx.createRadialGradient(-14, ROD-14, 4, 0, ROD, 42);
+  bob.addColorStop(0,'#fff1c0');
+  bob.addColorStop(0.4,'#e0b257');
+  bob.addColorStop(1,'#8a6526');
+  ctx.fillStyle = bob;
+  ctx.fill();
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = '#6b4a18';
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(0, ROD, 26, 0, Math.PI*2);
+  ctx.strokeStyle = 'rgba(107,74,24,0.6)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.restore();
+
+  // 玻璃反光
+  ctx.save();
+  rr(140,560,260,300,40);
+  ctx.clip();
+  const gl = ctx.createLinearGradient(140,560,300,760);
+  gl.addColorStop(0,'rgba(255,255,255,0.14)');
+  gl.addColorStop(0.5,'rgba(255,255,255,0)');
+  ctx.fillStyle = gl;
+  ctx.fillRect(140,560,260,300);
+  ctx.restore();
+
+  // 滴答字样，每秒闪一次，左右交替
+  const sec = Math.floor(t);
+  const f = t - sec;
+  if(f < 0.5){
+    const a = 1 - f/0.5;
+    ctx.save();
+    ctx.globalAlpha = a;
+    ctx.fillStyle = '#f6d98a';
+    ctx.font = 'italic bold 26px Georgia, serif';
+    ctx.textAlign = 'center';
+    const left = sec % 2 === 0;
+    ctx.fillText(left ? '滴' : '答', left ? 95 : 445, 640 - f*30);
+    ctx.restore();
+  }
+}
+
+function drawTop(){
+  // 顶部装饰
+  ctx.beginPath();
+  ctx.arc(CX, 100, 34, Math.PI, 0);
+  ctx.fillStyle = '#6b3820';
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(CX, 92, 10, 0, Math.PI*2);
+  ctx.fillStyle = '#e0b257';
+  ctx.fill();
+}
+
+function drawDigital(now){
+  const d = new Date(now);
+  const pad = n => String(n).padStart(2,'0');
+  const str = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  ctx.fillStyle = 'rgba(246,217,138,0.85)';
+  ctx.font = '600 30px "Courier New", monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(str, CX, 935);
+}
+
+function frame(){
+  const now = Date.now();
+  drawBackground();
+  drawTop();
+  drawCase();
+  drawDial(now);
+  drawHands(now);
+  drawPendulum(now);
+  drawDigital(now);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

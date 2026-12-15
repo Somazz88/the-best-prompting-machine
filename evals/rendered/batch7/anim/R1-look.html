@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>咖啡菜单</title>
+<style>
+  html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#2a1a12;}
+  canvas{display:block;width:100vw;height:100vh;}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+const W = 540, H = 960, LOOP = 8000;
+let dpr = 1, scale = 1, ox = 0, oy = 0;
+
+function resize(){
+  dpr = window.devicePixelRatio || 1;
+  cv.width = Math.round(innerWidth * dpr);
+  cv.height = Math.round(innerHeight * dpr);
+  scale = Math.min(innerWidth / W, innerHeight / H);
+  ox = (innerWidth - W * scale) / 2;
+  oy = (innerHeight - H * scale) / 2;
+}
+addEventListener('resize', resize);
+resize();
+
+const FONT = '"PingFang SC","Microsoft YaHei","Noto Sans CJK SC","Heiti SC",sans-serif';
+const SERIF = '"Songti SC","STSong","SimSun","Noto Serif CJK SC",serif';
+
+const items = [
+  {name:'美式', en:'Americano', price:12, t:1.3},
+  {name:'拿铁', en:'Latte',     price:15, t:2.3},
+  {name:'摩卡', en:'Mocha',     price:18, t:3.3},
+];
+
+const clamp = (v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const easeOut = x => 1 - Math.pow(1 - clamp(x), 3);
+const easeBack = x => { x = clamp(x); const c1=1.70158,c3=c1+1; return 1 + c3*Math.pow(x-1,3) + c1*Math.pow(x-1,2); };
+
+// 咖啡豆粒子
+const beans = Array.from({length:14}, (_,i)=>({
+  x: Math.random()*W, y: Math.random()*H,
+  r: 6 + Math.random()*6, rot: Math.random()*Math.PI*2,
+  vy: 8 + Math.random()*14, vr: (Math.random()-.5)*0.6
+}));
+
+function drawBackground(t){
+  // 全窗口背景
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  const g = ctx.createLinearGradient(0,0,0,innerHeight);
+  g.addColorStop(0,'#3b2417');
+  g.addColorStop(1,'#1e120b');
+  ctx.fillStyle = g;
+  ctx.fillRect(0,0,innerWidth,innerHeight);
+  const rg = ctx.createRadialGradient(innerWidth/2, innerHeight*0.45, 10, innerWidth/2, innerHeight*0.45, Math.max(innerWidth,innerHeight)*0.7);
+  rg.addColorStop(0,'rgba(255,190,120,0.12)');
+  rg.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle = rg;
+  ctx.fillRect(0,0,innerWidth,innerHeight);
+}
+
+function drawBeans(sec){
+  for(const b of beans){
+    const y = (b.y + sec*b.vy) % (H+40) - 20;
+    ctx.save();
+    ctx.translate(b.x, y);
+    ctx.rotate(b.rot + sec*b.vr);
+    ctx.globalAlpha = 0.18;
+    ctx.fillStyle = '#c98a55';
+    ctx.beginPath();
+    ctx.ellipse(0,0,b.r,b.r*1.4,0,0,Math.PI*2);
+    ctx.fill();
+    ctx.strokeStyle = '#2a1a12';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(0,-b.r*1.2);
+    ctx.quadraticCurveTo(b.r*0.5,0,0,b.r*1.2);
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+function drawCup(cx, cy, s, sec, alpha){
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.translate(cx, cy);
+  ctx.scale(s, s);
+  // 蒸汽
+  ctx.strokeStyle = 'rgba(255,235,210,0.7)';
+  ctx.lineWidth = 3;
+  ctx.lineCap = 'round';
+  for(let i=-1;i<=1;i++){
+    ctx.beginPath();
+    for(let k=0;k<=20;k++){
+      const yy = -38 - k*2.2;
+      const xx = i*14 + Math.sin(k*0.35 + sec*4 + i)*5;
+      if(k===0) ctx.moveTo(xx,yy); else ctx.lineTo(xx,yy);
+    }
+    ctx.globalAlpha = alpha * (0.5 + 0.3*Math.sin(sec*3+i));
+    ctx.stroke();
+  }
+  ctx.globalAlpha = alpha;
+  // 杯身
+  ctx.fillStyle = '#f3e3cc';
+  ctx.beginPath();
+  ctx.moveTo(-40,-30);
+  ctx.lineTo(40,-30);
+  ctx.quadraticCurveTo(38,30,20,34);
+  ctx.lineTo(-20,34);
+  ctx.quadraticCurveTo(-38,30,-40,-30);
+  ctx.fill();
+  // 把手
+  ctx.strokeStyle = '#f3e3cc';
+  ctx.lineWidth = 8;
+  ctx.beginPath();
+  ctx.arc(44,-6,14,-Math.PI/2,Math.PI/2);
+  ctx.stroke();
+  // 咖啡面
+  ctx.fillStyle = '#6b3e22';
+  ctx.beginPath();
+  ctx.ellipse(0,-30,40,7,0,0,Math.PI*2);
+  ctx.fill();
+  // 碟子
+  ctx.fillStyle = '#e6d2b5';
+  ctx.beginPath();
+  ctx.ellipse(0,38,62,9,0,0,Math.PI*2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawTitle(sec, fade){
+  const p = easeOut((sec-0.1)/0.9);
+  ctx.save();
+  ctx.globalAlpha = p * fade;
+  drawCup(W/2, 150 + (1-p)*-30, 1, sec, 1);
+  ctx.globalAlpha = p * fade;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#f7e6cf';
+  ctx.font = `bold 52px ${SERIF}`;
+  ctx.fillText('咖啡菜单', W/2, 270 + (1-p)*20);
+  ctx.fillStyle = '#c99a6b';
+  ctx.font = `500 18px ${FONT}`;
+  ctx.fillText('C O F F E E   M E N U', W/2, 318 + (1-p)*20);
+  // 分隔线
+  const lw = 340 * easeOut((sec-0.5)/0.8);
+  ctx.strokeStyle = '#c99a6b';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(W/2 - lw/2, 350);
+  ctx.lineTo(W/2 + lw/2, 350);
+  ctx.stroke();
+  ctx.restore();
+}
+
+const LEFT = 80, RIGHT = 460; // 名称左对齐 / 价格右对齐的基准线
+
+function drawItem(it, idx, sec, fade){
+  const p = (sec - it.t) / 0.7;
+  if(p <= 0) return;
+  const e = easeOut(p);
+  const y = 430 + idx * 110;
+  ctx.save();
+  ctx.globalAlpha = clamp(p*1.5) * fade;
+  const dx = (1-e) * -60;
+
+  // 名称
+  ctx.textBaseline = 'alphabetic';
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#fff3e2';
+  ctx.font = `bold 40px ${FONT}`;
+  ctx.fillText(it.name, LEFT + dx, y);
+  const nameW = ctx.measureText(it.name).width;
+  ctx.fillStyle = '#b8875a';
+  ctx.font = `italic 17px Georgia, ${SERIF}`;
+  ctx.fillText(it.en, LEFT + dx, y + 30);
+
+  // 价格（右对齐到同一条线）
+  const pe = easeBack((sec - it.t - 0.25)/0.6);
+  ctx.textAlign = 'right';
+  ctx.font = `bold 40px ${FONT}`;
+  const priceStr = String(it.price);
+  const pw = ctx.measureText(priceStr).width;
+  ctx.font = `bold 24px ${FONT}`;
+  const yuan = '元';
+  const yw = ctx.measureText(yuan).width;
+  ctx.save();
+  ctx.globalAlpha = clamp((sec - it.t - 0.25)/0.3) * fade;
+  ctx.translate(RIGHT, y - 14);
+  ctx.scale(pe, pe);
+  ctx.fillStyle = '#ffc979';
+  ctx.font = `bold 24px ${FONT}`;
+  ctx.fillText(yuan, 0, 14);
+  ctx.font = `bold 40px ${FONT}`;
+  ctx.fillText(priceStr, -yw - 4, 14);
+  ctx.restore();
+
+  // 点状引导线
+  const startX = LEFT + nameW + 16;
+  const endX = RIGHT - yw - 4 - pw - 16;
+  const lp = easeOut((sec - it.t - 0.1)/0.6);
+  ctx.fillStyle = 'rgba(201,154,107,0.8)';
+  for(let x = startX; x < startX + (endX - startX) * lp; x += 12){
+    ctx.beginPath();
+    ctx.arc(x, y - 10, 2, 0, Math.PI*2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawWelcome(sec, fade){
+  const st = 4.5;
+  const p = (sec - st);
+  if(p <= 0) return;
+  const text = '欢迎光临';
+  ctx.save();
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = `bold 64px ${SERIF}`;
+  const total = ctx.measureText(text).width;
+  const cw = total / text.length;
+  const baseX = W/2 - total/2 + cw/2;
+  const y = 810;
+
+  // 光晕
+  const gp = easeOut(p/1.2);
+  const gl = ctx.createRadialGradient(W/2, y, 10, W/2, y, 220);
+  gl.addColorStop(0, `rgba(255,200,120,${0.25*gp*fade})`);
+  gl.addColorStop(1, 'rgba(255,200,120,0)');
+  ctx.fillStyle = gl;
+  ctx.fillRect(0, y-220, W, 440);
+
+  for(let i=0;i<text.length;i++){
+    const cp = (p - i*0.18) / 0.6;
+    if(cp <= 0) continue;
+    const s = easeBack(cp);
+    ctx.save();
+    ctx.globalAlpha = clamp(cp*1.5) * fade;
+    ctx.translate(baseX + i*cw, y + (1-easeOut(cp))*30);
+    ctx.scale(s, s);
+    ctx.fillStyle = '#ffd89a';
+    ctx.shadowColor = 'rgba(255,170,80,0.6)';
+    ctx.shadowBlur = 18;
+    ctx.fillText(text[i], 0, Math.sin(sec*3 + i)*2);
+    ctx.restore();
+  }
+  // 底部小字
+  const sp = clamp((p - 1.0)/0.6);
+  ctx.globalAlpha = sp * fade;
+  ctx.fillStyle = '#c99a6b';
+  ctx.font = `16px ${FONT}`;
+  ctx.fillText('— W E L C O M E —', W/2, y + 58);
+  ctx.restore();
+}
+
+let start = null;
+function frame(now){
+  if(start === null) start = now;
+  const ms = (now - start) % LOOP;
+  const sec = ms / 1000;
+  const fade = sec > 7.3 ? clamp(1 - (sec - 7.3)/0.6) : 1;
+
+  drawBackground(sec);
+  ctx.setTransform(dpr*scale,0,0,dpr*scale,dpr*ox,dpr*oy);
+
+  drawBeans((now - start)/1000);
+
+  // 菜单卡边框
+  ctx.save();
+  ctx.globalAlpha = 0.5 * easeOut(sec/0.8) * fade;
+  ctx.strokeStyle = '#8a5a36';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(36, 40, W-72, H-80);
+  ctx.strokeRect(44, 48, W-88, H-96);
+  ctx.restore();
+
+  drawTitle(sec, fade);
+  items.forEach((it,i)=>drawItem(it, i, sec, fade));
+  drawWelcome(sec, fade);
+
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

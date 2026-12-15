@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>消息弹出动画</title>
+<style>
+  html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#1b1f2e;}
+  canvas{display:block;width:100vw;height:100vh;}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+const W = 540, H = 960;
+const LOOP = 8;
+const FONT = '"PingFang SC","Microsoft YaHei","Noto Sans CJK SC","Hiragino Sans GB",sans-serif';
+
+let cw, ch, dpr, scale, ox, oy;
+function resize(){
+  dpr = window.devicePixelRatio || 1;
+  cw = window.innerWidth; ch = window.innerHeight;
+  canvas.width = cw * dpr; canvas.height = ch * dpr;
+  scale = Math.min(cw / W, ch / H);
+  ox = (cw - W * scale) / 2; oy = (ch - H * scale) / 2;
+}
+window.addEventListener('resize', resize);
+resize();
+
+// 消息：出现时间（秒）
+const messages = [
+  { text: '你好', t: 0.9 },
+  { text: '在吗', t: 2.3 },
+  { text: '晚上一起吃饭吗', t: 3.8 },
+];
+const APPEAR = 0.55;
+
+// 手机与布局
+const phone = { x: 50, y: 60, w: 440, h: 840, r: 60 };
+const scr = { x: phone.x + 14, y: phone.y + 14, w: phone.w - 28, h: phone.h - 28, r: 48 };
+const headerTop = scr.y + 50, headerH = 76;
+const chatTop = headerTop + headerH;
+const inputH = 84;
+const chatBottom = scr.y + scr.h - inputH;
+
+const BUB = { font: 26, lh: 36, padX: 20, padY: 14, maxW: 250, gap: 18 };
+const AVATAR = 44;
+
+// 预先排版
+function wrap(text){
+  ctx.font = `${BUB.font}px ${FONT}`;
+  const lines = []; let cur = '';
+  for (const ch of text){
+    if (ctx.measureText(cur + ch).width > BUB.maxW - BUB.padX * 2 && cur){
+      lines.push(cur); cur = ch;
+    } else cur += ch;
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}
+messages.forEach(m => {
+  m.lines = wrap(m.text);
+  ctx.font = `${BUB.font}px ${FONT}`;
+  const tw = Math.max(...m.lines.map(l => ctx.measureText(l).width));
+  m.w = tw + BUB.padX * 2;
+  m.h = m.lines.length * BUB.lh + BUB.padY * 2;
+});
+
+const clamp = v => Math.max(0, Math.min(1, v));
+const easeOutCubic = x => 1 - Math.pow(1 - x, 3);
+const easeOutBack = x => { const c1 = 1.6, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+
+function rr(x, y, w, h, r){
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function drawBackground(t){
+  // 铺满整个窗口
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const g = ctx.createLinearGradient(0, 0, cw, ch);
+  g.addColorStop(0, '#2a2f4a');
+  g.addColorStop(1, '#141724');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, cw, ch);
+  // 柔和光晕
+  const cx = cw / 2 + Math.sin(t * 0.8) * 40, cy = ch * 0.45;
+  const rg = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(cw, ch) * 0.6);
+  rg.addColorStop(0, 'rgba(120,140,255,0.18)');
+  rg.addColorStop(1, 'rgba(120,140,255,0)');
+  ctx.fillStyle = rg;
+  ctx.fillRect(0, 0, cw, ch);
+}
+
+function drawPhone(){
+  // 阴影 + 机身
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,0.55)';
+  ctx.shadowBlur = 50; ctx.shadowOffsetY = 20;
+  rr(phone.x, phone.y, phone.w, phone.h, phone.r);
+  ctx.fillStyle = '#0d0f14';
+  ctx.fill();
+  ctx.restore();
+  rr(phone.x + 2, phone.y + 2, phone.w - 4, phone.h - 4, phone.r - 2);
+  ctx.strokeStyle = '#3a3f4d'; ctx.lineWidth = 3; ctx.stroke();
+  // 侧键
+  ctx.fillStyle = '#2a2e38';
+  rr(phone.x - 5, phone.y + 180, 6, 60, 3); ctx.fill();
+  rr(phone.x - 5, phone.y + 260, 6, 60, 3); ctx.fill();
+  rr(phone.x + phone.w - 1, phone.y + 220, 6, 90, 3); ctx.fill();
+}
+
+function drawScreen(t, globalA){
+  ctx.save();
+  rr(scr.x, scr.y, scr.w, scr.h, scr.r);
+  ctx.clip();
+  // 聊天背景
+  ctx.fillStyle = '#ededed';
+  ctx.fillRect(scr.x, scr.y, scr.w, scr.h);
+
+  drawMessages(t, globalA);
+
+  // 状态栏
+  ctx.fillStyle = '#f7f7f7';
+  ctx.fillRect(scr.x, scr.y, scr.w, 50);
+  ctx.fillStyle = '#111';
+  ctx.font = `600 20px ${FONT}`;
+  ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+  ctx.fillText('18:30', scr.x + 34, scr.y + 27);
+  // 信号与电池
+  for (let i = 0; i < 4; i++){
+    ctx.fillRect(scr.x + scr.w - 120 + i * 7, scr.y + 33 - (i + 1) * 4, 5, (i + 1) * 4);
+  }
+  rr(scr.x + scr.w - 76, scr.y + 18, 36, 18, 5);
+  ctx.strokeStyle = '#111'; ctx.lineWidth = 2; ctx.stroke();
+  rr(scr.x + scr.w - 73, scr.y + 21, 24, 12, 3); ctx.fill();
+  ctx.fillRect(scr.x + scr.w - 38, scr.y + 23, 3, 8);
+  // 刘海
+  rr(scr.x + scr.w / 2 - 60, scr.y + 10, 120, 32, 16);
+  ctx.fillStyle = '#000'; ctx.fill();
+
+  // 顶栏
+  ctx.fillStyle = '#f7f7f7';
+  ctx.fillRect(scr.x, headerTop, scr.w, headerH);
+  ctx.fillStyle = '#ddd';
+  ctx.fillRect(scr.x, headerTop + headerH - 1, scr.w, 1);
+  // 返回箭头
+  ctx.strokeStyle = '#111'; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ctx.moveTo(scr.x + 38, headerTop + 26);
+  ctx.lineTo(scr.x + 26, headerTop + 38);
+  ctx.lineTo(scr.x + 38, headerTop + 50);
+  ctx.stroke();
+  // 名字
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#111';
+  ctx.font = `600 26px ${FONT}`;
+  // 是否“正在输入”
+  let typing = false;
+  for (const m of messages){
+    if (t > m.t - 0.9 && t < m.t) typing = true;
+  }
+  ctx.fillText('阿杰', scr.x + scr.w / 2, headerTop + (typing ? 28 : 38));
+  if (typing){
+    ctx.font = `16px ${FONT}`;
+    ctx.fillStyle = '#888';
+    const dots = '.'.repeat(1 + Math.floor(t * 4) % 3);
+    ctx.fillText('对方正在输入' + dots, scr.x + scr.w / 2, headerTop + 54);
+  }
+  // 更多
+  ctx.fillStyle = '#111';
+  for (let i = 0; i < 3; i++){
+    ctx.beginPath();
+    ctx.arc(scr.x + scr.w - 50 + i * 10, headerTop + 38, 2.8, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // 输入栏
+  ctx.fillStyle = '#f7f7f7';
+  ctx.fillRect(scr.x, chatBottom, scr.w, inputH);
+  ctx.fillStyle = '#ddd';
+  ctx.fillRect(scr.x, chatBottom, scr.w, 1);
+  rr(scr.x + 60, chatBottom + 14, scr.w - 140, 42, 8);
+  ctx.fillStyle = '#fff'; ctx.fill();
+  ctx.strokeStyle = '#555'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(scr.x + 34, chatBottom + 35, 15, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(scr.x + scr.w - 46, chatBottom + 35, 15, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(scr.x + scr.w - 54, chatBottom + 35); ctx.lineTo(scr.x + scr.w - 38, chatBottom + 35);
+  ctx.moveTo(scr.x + scr.w - 46, chatBottom + 27); ctx.lineTo(scr.x + scr.w - 46, chatBottom + 43);
+  ctx.stroke();
+  // Home 条
+  rr(scr.x + scr.w / 2 - 70, scr.y + scr.h - 14, 140, 5, 3);
+  ctx.fillStyle = '#111'; ctx.fill();
+
+  ctx.restore();
+}
+
+function drawMessages(t, globalA){
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(scr.x, chatTop, scr.w, chatBottom - chatTop);
+  ctx.clip();
+
+  const progress = messages.map(m => clamp((t - m.t) / APPEAR));
+  const baseBottom = chatBottom - 22;
+
+  for (let i = 0; i < messages.length; i++){
+    const p = progress[i];
+    if (p <= 0) continue;
+    const m = messages[i];
+    // 后面的消息把它往上推
+    let push = 0;
+    for (let j = i + 1; j < messages.length; j++){
+      push += easeOutCubic(progress[j]) * (messages[j].h + BUB.gap);
+    }
+    const ep = easeOutCubic(p);
+    const rise = (1 - ep) * 60;          // 从下面冒出来
+    const sc = 0.6 + 0.4 * easeOutBack(p);
+    const bottom = baseBottom - push + rise;
+    const top = bottom - m.h;
+    const ax = scr.x + 20;
+    const bx = ax + AVATAR + 14;
+
+    ctx.save();
+    ctx.globalAlpha = clamp(p * 2) * globalA;
+    // 以气泡左下角为原点缩放
+    ctx.translate(ax, bottom);
+    ctx.scale(sc, sc);
+    ctx.translate(-ax, -bottom);
+
+    // 头像
+    rr(ax, top, AVATAR, AVATAR, 8);
+    const ag = ctx.createLinearGradient(ax, top, ax + AVATAR, top + AVATAR);
+    ag.addColorStop(0, '#ffb36b'); ag.addColorStop(1, '#ff7a59');
+    ctx.fillStyle = ag; ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.font = `600 22px ${FONT}`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('杰', ax + AVATAR / 2, top + AVATAR / 2 + 1);
+
+    // 气泡
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.08)';
+    ctx.shadowBlur = 6; ctx.shadowOffsetY = 2;
+    rr(bx, top, m.w, m.h, 10);
+    ctx.fillStyle = '#ffffff'; ctx.fill();
+    ctx.restore();
+    // 小尖角
+    ctx.beginPath();
+    ctx.moveTo(bx, top + 16);
+    ctx.lineTo(bx - 8, top + 22);
+    ctx.lineTo(bx, top + 28);
+    ctx.closePath();
+    ctx.fillStyle = '#ffffff'; ctx.fill();
+
+    ctx.fillStyle = '#111';
+    ctx.font = `${BUB.font}px ${FONT}`;
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    m.lines.forEach((l, k) => {
+      ctx.fillText(l, bx + BUB.padX, top + BUB.padY + BUB.lh * k + BUB.lh / 2 + 1);
+    });
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+function drawNotify(t){
+  // 新消息到来时手机轻微震动由外部处理；这里画一个小的气泡光点
+}
+
+let start = null;
+function frame(now){
+  if (start === null) start = now;
+  const t = ((now - start) / 1000) % LOOP;
+
+  drawBackground(t);
+
+  // 结尾淡出，为循环做准备
+  const globalA = 1 - clamp((t - 7.1) / 0.6);
+
+  // 每条新消息到达时手机轻震
+  let shake = 0;
+  for (const m of messages){
+    const d = t - m.t;
+    if (d >= 0 && d < 0.3) shake += Math.sin(d * 90) * (1 - d / 0.3) * 3;
+  }
+  // 整体轻微浮动
+  const floatY = Math.sin(t / LOOP * Math.PI * 2) * 6;
+
+  ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * ox, dpr * oy);
+  ctx.translate(shake, floatY);
+  drawPhone();
+  drawScreen(t, globalA);
+
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

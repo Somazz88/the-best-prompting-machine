@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>四季之树</title>
+<style>
+  html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#000;}
+  canvas{display:block;width:100%;height:100%;}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+(function(){
+  const W = 540, H = 960;
+  const LOOP = 8000;          // 一轮 8 秒
+  const SEASON = 2;           // 每季 2 秒
+  const BLEND = 0.45;         // 季节过渡时长（秒）
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+  let scale = 1, offX = 0, offY = 0, dpr = 1;
+
+  function resize(){
+    dpr = window.devicePixelRatio || 1;
+    const w = window.innerWidth, h = window.innerHeight;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    scale = Math.max(w / W, h / H);
+    offX = (w - W * scale) / 2;
+    offY = (h - H * scale) / 2;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  // 可复现随机数
+  function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+  const rnd = mulberry32(20261216);
+
+  // ---------- 生成树 ----------
+  const branches = [];
+  const leaves = [];
+  const blossoms = [];
+  const GROUND_Y = 790;
+
+  function grow(x, y, ang, len, wid, depth){
+    const x2 = x + Math.cos(ang) * len;
+    const y2 = y + Math.sin(ang) * len;
+    branches.push({x1:x, y1:y, x2:x2, y2:y2, w:wid, d:depth});
+    if (depth >= 7 || len < 12){
+      // 枝梢：长叶子和花
+      const n = 7;
+      for (let i=0;i<n;i++){
+        const a = rnd()*Math.PI*2, r = rnd()*26;
+        leaves.push({
+          x: x2 + Math.cos(a)*r, y: y2 + Math.sin(a)*r*0.85,
+          s: 6 + rnd()*6, rot: rnd()*Math.PI*2,
+          th: rnd(), v: rnd(), ph: rnd()*Math.PI*2
+        });
+      }
+      for (let i=0;i<3;i++){
+        const a = rnd()*Math.PI*2, r = rnd()*22;
+        blossoms.push({x:x2+Math.cos(a)*r, y:y2+Math.sin(a)*r, s:3+rnd()*3, th:rnd(), ph:rnd()*6});
+      }
+      return;
+    }
+    const kids = depth < 2 ? 2 + (rnd()<0.5?1:0) : 2;
+    for (let i=0;i<kids;i++){
+      const spread = 0.35 + rnd()*0.35;
+      const na = ang + (i - (kids-1)/2) * spread * 1.3 + (rnd()-0.5)*0.25;
+      grow(x2, y2, na, len*(0.68+rnd()*0.12), wid*0.66, depth+1);
+    }
+  }
+  grow(270, GROUND_Y + 10, -Math.PI/2, 175, 34, 0);
+  branches.sort((a,b)=>a.d-b.d);
+  leaves.sort((a,b)=>a.v-b.v);
+
+  // 飘落的叶子
+  const fallers = [];
+  for (let i=0;i<40;i++){
+    fallers.push({x: 90 + rnd()*360, y0: 280 + rnd()*300, sp: 70 + rnd()*90,
+      amp: 15 + rnd()*30, f: 1 + rnd()*2, ph: rnd()*6.28, s: 6+rnd()*5, v: rnd()});
+  }
+  // 雪花
+  const flakes = [];
+  for (let i=0;i<170;i++){
+    flakes.push({x: rnd()*W, y0: rnd()*H, sp: 50 + rnd()*110, r: 1.2 + rnd()*3.2,
+      amp: 8 + rnd()*25, f: 0.5 + rnd()*1.5, ph: rnd()*6.28});
+  }
+  // 云
+  const clouds = [{x:80,y:150,s:1},{x:400,y:230,s:0.8},{x:260,y:110,s:0.6}];
+
+  // ---------- 季节参数 ----------
+  const seasons = [
+    { name:'春', en:'SPRING',
+      sky1:[140,205,248], sky2:[228,246,255], ground:[128,198,96], ground2:[96,168,72],
+      leafA:[120,200,80], leafB:[175,228,110], leafAmt:0.55, blossom:1, sun:0.55,
+      snow:0, fall:0, text:[255,255,255], textShadow:[220,90,130] },
+    { name:'夏', en:'SUMMER',
+      sky1:[50,140,235], sky2:[160,215,255], ground:[70,165,60], ground2:[45,130,45],
+      leafA:[25,110,40], leafB:[70,165,60], leafAmt:1.0, blossom:0, sun:1,
+      snow:0, fall:0, text:[255,255,255], textShadow:[20,90,40] },
+    { name:'秋', en:'AUTUMN',
+      sky1:[238,160,100], sky2:[255,226,170], ground:[196,150,78], ground2:[160,110,55],
+      leafA:[200,55,30], leafB:[245,185,40], leafAmt:0.8, blossom:0, sun:0.5,
+      snow:0, fall:1, text:[255,250,235], textShadow:[150,60,20] },
+    { name:'冬', en:'WINTER',
+      sky1:[110,128,158], sky2:[205,216,232], ground:[240,245,252], ground2:[210,222,238],
+      leafA:[200,55,30], leafB:[245,185,40], leafAmt:-0.15, blossom:0, sun:0,
+      snow:1, fall:0, text:[255,255,255], textShadow:[60,80,120] }
+  ];
+
+  function lerp(a,b,t){return a+(b-a)*t;}
+  function mix(A,B,t){
+    const o = {};
+    for (const k in A){
+      const a = A[k], b = B[k];
+      if (Array.isArray(a)) o[k] = a.map((v,i)=>lerp(v,b[i],t));
+      else if (typeof a === 'number') o[k] = lerp(a,b,t);
+      else o[k] = a;
+    }
+    return o;
+  }
+  function rgb(c,a){ return a===undefined ? `rgb(${c[0]|0},${c[1]|0},${c[2]|0})` : `rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`; }
+  function smooth(x){ x = Math.max(0,Math.min(1,x)); return x*x*(3-2*x); }
+  function clamp01(x){return Math.max(0,Math.min(1,x));}
+
+  // ---------- 绘制 ----------
+  function drawCloud(x,y,s,alpha){
+    ctx.fillStyle = `rgba(255,255,255,${alpha})`;
+    ctx.beginPath();
+    ctx.arc(x, y, 28*s, 0, 6.28);
+    ctx.arc(x+30*s, y-12*s, 34*s, 0, 6.28);
+    ctx.arc(x+64*s, y, 26*s, 0, 6.28);
+    ctx.arc(x+32*s, y+10*s, 28*s, 0, 6.28);
+    ctx.fill();
+  }
+
+  function drawLeaf(x,y,s,rot,col){
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.rotate(rot);
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.moveTo(-s,0);
+    ctx.quadraticCurveTo(0,-s*0.75,s,0);
+    ctx.quadraticCurveTo(0,s*0.75,-s,0);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function frame(now){
+    const t = (now % LOOP) / 1000;
+    const si = Math.floor(t / SEASON) % 4;
+    const p = t - si * SEASON;
+    const k = smooth((p - (SEASON - BLEND)) / BLEND);
+    const P = mix(seasons[si], seasons[(si+1)%4], k);
+
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.setTransform(dpr*scale,0,0,dpr*scale,dpr*offX,dpr*offY);
+
+    // 天空
+    const g = ctx.createLinearGradient(0,0,0,H);
+    g.addColorStop(0, rgb(P.sky1));
+    g.addColorStop(0.8, rgb(P.sky2));
+    ctx.fillStyle = g;
+    ctx.fillRect(-2,-2,W+4,H+4);
+
+    // 太阳
+    if (P.sun > 0.01){
+      const sx = 430, sy = 150;
+      const rg = ctx.createRadialGradient(sx,sy,10,sx,sy,130);
+      rg.addColorStop(0, `rgba(255,245,200,${0.7*P.sun})`);
+      rg.addColorStop(1, 'rgba(255,245,200,0)');
+      ctx.fillStyle = rg;
+      ctx.beginPath(); ctx.arc(sx,sy,130,0,6.28); ctx.fill();
+      ctx.fillStyle = `rgba(255,230,120,${P.sun})`;
+      ctx.beginPath(); ctx.arc(sx,sy,42,0,6.28); ctx.fill();
+    }
+
+    // 云
+    for (const c of clouds){
+      const x = ((c.x + now*0.012*c.s) % (W+200)) - 100;
+      drawCloud(x, c.y, c.s, 0.55 + 0.35*P.snow);
+    }
+
+    // 地面
+    ctx.fillStyle = rgb(P.ground2);
+    ctx.beginPath();
+    ctx.moveTo(-10, GROUND_Y - 10);
+    ctx.quadraticCurveTo(140, GROUND_Y - 60, 300, GROUND_Y - 20);
+    ctx.quadraticCurveTo(450, GROUND_Y + 10, W+10, GROUND_Y - 40);
+    ctx.lineTo(W+10, H+10); ctx.lineTo(-10, H+10); ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = rgb(P.ground);
+    ctx.beginPath();
+    ctx.moveTo(-10, GROUND_Y + 20);
+    ctx.quadraticCurveTo(270, GROUND_Y - 20, W+10, GROUND_Y + 25);
+    ctx.lineTo(W+10, H+10); ctx.lineTo(-10, H+10); ctx.closePath();
+    ctx.fill();
+
+    // 树的阴影
+    ctx.fillStyle = 'rgba(0,0,0,0.12)';
+    ctx.beginPath(); ctx.ellipse(275, GROUND_Y+18, 120, 16, 0, 0, 6.28); ctx.fill();
+
+    // 树枝（随风轻摆）
+    const sway = Math.sin(now/900) * 0.004;
+    ctx.lineCap = 'round';
+    for (const b of branches){
+      const sx = sway * b.d * b.d * 6;
+      ctx.strokeStyle = b.d < 2 ? '#5a3a22' : '#65432a';
+      ctx.lineWidth = Math.max(1.2, b.w);
+      ctx.beginPath();
+      ctx.moveTo(b.x1 + sway*(b.d-1)*(b.d-1)*6*(b.d>0?1:0), b.y1);
+      ctx.lineTo(b.x2 + sx, b.y2);
+      ctx.stroke();
+    }
+    // 树枝上的积雪
+    if (P.snow > 0.01){
+      ctx.strokeStyle = `rgba(255,255,255,${0.9*P.snow})`;
+      for (const b of branches){
+        if (b.w < 2.5) continue;
+        const sx = sway * b.d * b.d * 6;
+        ctx.lineWidth = Math.max(1.5, b.w*0.35);
+        ctx.beginPath();
+        ctx.moveTo(b.x1 + sway*(b.d-1)*(b.d-1)*6*(b.d>0?1:0), b.y1 - b.w*0.35);
+        ctx.lineTo(b.x2 + sx, b.y2 - b.w*0.35);
+        ctx.stroke();
+      }
+    }
+
+    // 叶子
+    const ls = sway * 49 * 6;
+    for (const l of leaves){
+      const sz = clamp01((P.leafAmt - l.th) * 4);
+      if (sz <= 0) continue;
+      const c = [lerp(P.leafA[0],P.leafB[0],l.v), lerp(P.leafA[1],P.leafB[1],l.v), lerp(P.leafA[2],P.leafB[2],l.v)];
+      const wob = Math.sin(now/600 + l.ph) * 0.15;
+      drawLeaf(l.x + ls, l.y, l.s * sz, l.rot + wob, rgb(c));
+    }
+
+    // 春天的花
+    if (P.blossom > 0.01){
+      for (const b of blossoms){
+        const a = clamp01((P.blossom - b.th*0.3) * 1.5);
+        if (a <= 0) continue;
+        const x = b.x + ls, y = b.y, s = b.s * (0.8 + 0.2*Math.sin(now/400+b.ph));
+        ctx.fillStyle = `rgba(255,170,200,${a})`;
+        for (let i=0;i<5;i++){
+          const an = i*1.2566 + b.ph;
+          ctx.beginPath(); ctx.arc(x+Math.cos(an)*s, y+Math.sin(an)*s, s*0.8, 0, 6.28); ctx.fill();
+        }
+        ctx.fillStyle = `rgba(255,230,120,${a})`;
+        ctx.beginPath(); ctx.arc(x,y,s*0.5,0,6.28); ctx.fill();
+      }
+    }
+
+    // 秋天飘落的叶子
+    if (P.fall > 0.01){
+      const ft = (now/1000);
+      for (const f of fallers){
+        const range = GROUND_Y - f.y0 + 20;
+        const dy = (ft * f.sp + f.ph*50) % range;
+        const y = f.y0 + dy;
+        const x = f.x + Math.sin(ft*f.f + f.ph) * f.amp;
+        const c = [lerp(200,245,f.v), lerp(55,185,f.v), lerp(30,40,f.v)];
+        ctx.globalAlpha = P.fall * clamp01((range - dy) / 30);
+        drawLeaf(x, y, f.s, ft*f.f*2 + f.ph, rgb(c));
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    // 冬天下雪
+    if (P.snow > 0.01){
+      const ft = now/1000;
+      ctx.fillStyle = `rgba(255,255,255,${0.95*P.snow})`;
+      for (const s of flakes){
+        const y = (s.y0 + ft*s.sp) % (H + 20) - 10;
+        const x = (s.x + Math.sin(ft*s.f + s.ph)*s.amp + W) % W;
+        ctx.beginPath(); ctx.arc(x, y, s.r, 0, 6.28); ctx.fill();
+      }
+    }
+
+    // 季节名字
+    const lp = p;
+    const alpha = smooth(lp / 0.35) * (1 - smooth((lp - (SEASON - 0.4)) / 0.35));
+    const S = seasons[si];
+    if (alpha > 0.01){
+      const rise = (1 - smooth(lp/0.5)) * 20;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = 'bold 150px "KaiTi","STKaiti","Kaiti SC","SimSun","Songti SC",serif';
+      ctx.shadowColor = rgb(S.textShadow, 0.8);
+      ctx.shadowBlur = 18;
+      ctx.shadowOffsetY = 4;
+      ctx.fillStyle = rgb(S.text);
+      ctx.fillText(S.name, W/2, 175 + rise);
+      ctx.shadowBlur = 8;
+      ctx.font = 'bold 28px Georgia, "Times New Roman", serif';
+      ctx.fillText(S.en.split('').join(' '), W/2, 280 + rise);
+      ctx.restore();
+    }
+
+    // 底部季节进度点
+    for (let i=0;i<4;i++){
+      const x = W/2 - 60 + i*40;
+      ctx.fillStyle = i === si ? 'rgba(255,255,255,0.95)' : 'rgba(255,255,255,0.4)';
+      ctx.beginPath(); ctx.arc(x, H-60, i===si?7:5, 0, 6.28); ctx.fill();
+    }
+
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

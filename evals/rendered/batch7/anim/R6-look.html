@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>排行榜</title>
+<style>
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0f1630; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+(function () {
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+  const W = 540, H = 960;
+  const LOOP = 8.0;
+
+  // 原始数据 -> 从高到低排序
+  const data = [
+    { name: '小明', score: 90 },
+    { name: '小红', score: 85 },
+    { name: '小刚', score: 95 },
+    { name: '小丽', score: 80 },
+    { name: '小华', score: 88 }
+  ].sort((a, b) => b.score - a.score);
+
+  const badgeColors = [
+    ['#ffe27a', '#e0a419'], // 金
+    ['#f1f4f8', '#a9b3c1'], // 银
+    ['#f3b98a', '#b86b34'], // 铜
+    ['#8fb4ff', '#4a6fd1'],
+    ['#8fb4ff', '#4a6fd1']
+  ];
+  const barColors = [
+    ['#ffd54a', '#ff9f1c'],
+    ['#dfe6ef', '#9aa8bb'],
+    ['#f0a06a', '#c2632b'],
+    ['#6fd3ff', '#3b82f6'],
+    ['#6fd3ff', '#3b82f6']
+  ];
+
+  let scale = 1, offX = 0, offY = 0, dpr = 1;
+  function resize() {
+    dpr = window.devicePixelRatio || 1;
+    const w = window.innerWidth, h = window.innerHeight;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    scale = Math.min(w / W, h / H);
+    offX = (w - W * scale) / 2;
+    offY = (h - H * scale) / 2;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  // 缓动
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const easeOutCubic = t => 1 - Math.pow(1 - t, 3);
+  const easeOutBack = t => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
+  const easeOutElastic = t => {
+    if (t === 0 || t === 1) return t;
+    const c4 = (2 * Math.PI) / 3;
+    return Math.pow(2, -10 * t) * Math.sin((t * 10 - 0.75) * c4) + 1;
+  };
+  const prog = (t, start, dur) => clamp((t - start) / dur, 0, 1);
+
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  // 背景星点
+  const stars = [];
+  for (let i = 0; i < 60; i++) {
+    stars.push({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.6 + 0.4, p: Math.random() * Math.PI * 2 });
+  }
+
+  function drawBackground(t) {
+    // 铺满整个窗口
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const g = ctx.createLinearGradient(0, 0, 0, window.innerHeight);
+    g.addColorStop(0, '#1b2350');
+    g.addColorStop(1, '#0b0f24');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, window.innerWidth, window.innerHeight);
+
+    ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * offX, dpr * offY);
+    for (const s of stars) {
+      const a = 0.25 + 0.35 * (0.5 + 0.5 * Math.sin(t * 2 + s.p));
+      ctx.fillStyle = `rgba(255,255,255,${a})`;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function drawTitle(t) {
+    const p = easeOutBack(prog(t, 0.1, 0.7));
+    const a = prog(t, 0.1, 0.4);
+    ctx.save();
+    ctx.globalAlpha = a;
+    ctx.translate(W / 2, 140 - (1 - p) * 40);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = 'bold 56px "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif';
+    ctx.shadowColor = 'rgba(255,200,60,0.6)';
+    ctx.shadowBlur = 20;
+    const tg = ctx.createLinearGradient(0, -30, 0, 30);
+    tg.addColorStop(0, '#fff3b0');
+    tg.addColorStop(1, '#ffb627');
+    ctx.fillStyle = tg;
+    ctx.fillText('成绩排行榜', 0, 0);
+    ctx.shadowBlur = 0;
+    // 下划线
+    const lw = 220 * easeOutCubic(prog(t, 0.5, 0.5));
+    ctx.fillStyle = '#ffb627';
+    roundRect(-lw / 2, 44, lw, 5, 2.5);
+    ctx.fill();
+    ctx.font = '22px "PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.fillStyle = 'rgba(220,228,255,0.75)';
+    ctx.globalAlpha = a * prog(t, 0.6, 0.4);
+    ctx.fillText('按分数从高到低', 0, 82);
+    ctx.restore();
+  }
+
+  const ROW_X = 30, ROW_W = 480, ROW_H = 108, ROW_Y0 = 290, ROW_GAP = 128;
+  const rowStart = i => 1.0 + i * 0.55;
+
+  function drawRow(i, t) {
+    const d = data[i];
+    const st = rowStart(i);
+    const pin = prog(t, st, 0.6);
+    if (pin <= 0) return;
+    const e = easeOutBack(pin);
+    const y = ROW_Y0 + i * ROW_GAP;
+    const slide = (1 - e) * 560;
+
+    ctx.save();
+    ctx.globalAlpha = clamp(pin * 1.8, 0, 1);
+    ctx.translate(slide, 0);
+
+    // 卡片
+    ctx.shadowColor = 'rgba(0,0,0,0.35)';
+    ctx.shadowBlur = 18;
+    ctx.shadowOffsetY = 6;
+    roundRect(ROW_X, y, ROW_W, ROW_H, 22);
+    const cg = ctx.createLinearGradient(ROW_X, y, ROW_X + ROW_W, y);
+    if (i === 0) {
+      cg.addColorStop(0, 'rgba(255,214,90,0.30)');
+      cg.addColorStop(1, 'rgba(255,170,40,0.12)');
+    } else {
+      cg.addColorStop(0, 'rgba(255,255,255,0.13)');
+      cg.addColorStop(1, 'rgba(255,255,255,0.05)');
+    }
+    ctx.fillStyle = cg;
+    ctx.fill();
+    ctx.shadowColor = 'transparent';
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = i === 0 ? 'rgba(255,210,90,0.85)' : 'rgba(255,255,255,0.18)';
+    ctx.stroke();
+
+    // 名次徽章
+    const cx = ROW_X + 52, cy = y + ROW_H / 2;
+    const bg = ctx.createLinearGradient(cx, cy - 30, cx, cy + 30);
+    bg.addColorStop(0, badgeColors[i][0]);
+    bg.addColorStop(1, badgeColors[i][1]);
+    ctx.fillStyle = bg;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 30, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = i < 3 ? '#3a2a05' : '#ffffff';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = 'bold 30px "Arial Black",Arial,sans-serif';
+    ctx.fillText(String(i + 1), cx, cy + 1);
+
+    // 名字
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 32px "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif';
+    ctx.fillText(d.name, ROW_X + 100, cy - 16);
+
+    // 分数条
+    const barX = ROW_X + 100, barY = cy + 16, barMax = 200, barH = 14;
+    ctx.fillStyle = 'rgba(255,255,255,0.12)';
+    roundRect(barX, barY, barMax, barH, 7);
+    ctx.fill();
+    const fp = easeOutCubic(prog(t, st + 0.35, 0.8));
+    const bw = Math.max(barH, barMax * (d.score / 100) * fp);
+    const bgr = ctx.createLinearGradient(barX, 0, barX + barMax, 0);
+    bgr.addColorStop(0, barColors[i][0]);
+    bgr.addColorStop(1, barColors[i][1]);
+    ctx.fillStyle = bgr;
+    roundRect(barX, barY, bw, barH, 7);
+    ctx.fill();
+
+    // 分数（滚动计数）
+    const shown = Math.round(d.score * fp);
+    ctx.textAlign = 'right';
+    ctx.font = 'bold 42px "Arial Black",Arial,sans-serif';
+    ctx.fillStyle = i === 0 ? '#ffd54a' : '#ffffff';
+    ctx.fillText(String(shown), ROW_X + 385, cy - 2);
+    ctx.font = '18px "PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.fillStyle = 'rgba(255,255,255,0.65)';
+    ctx.fillText('分', ROW_X + 385, cy + 30);
+
+    ctx.restore();
+  }
+
+  function drawTrophy(cx, cy, s) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(s, s);
+
+    const gold = ctx.createLinearGradient(-22, -30, 22, 30);
+    gold.addColorStop(0, '#fff1a1');
+    gold.addColorStop(0.45, '#ffc928');
+    gold.addColorStop(1, '#c98400');
+
+    // 把手
+    ctx.strokeStyle = '#e8a815';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.arc(-20, -16, 10, Math.PI * 0.5, Math.PI * 1.5);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(20, -16, 10, -Math.PI * 0.5, Math.PI * 0.5);
+    ctx.stroke();
+
+    // 杯身
+    ctx.fillStyle = gold;
+    ctx.beginPath();
+    ctx.moveTo(-22, -30);
+    ctx.lineTo(22, -30);
+    ctx.quadraticCurveTo(22, 6, 0, 10);
+    ctx.quadraticCurveTo(-22, 6, -22, -30);
+    ctx.closePath();
+    ctx.fill();
+
+    // 杯口
+    ctx.fillStyle = '#fff4b8';
+    ctx.fillRect(-24, -33, 48, 5);
+
+    // 杯柄
+    ctx.fillStyle = '#e0a015';
+    ctx.fillRect(-4, 9, 8, 12);
+    // 底座
+    ctx.fillStyle = gold;
+    roundRect(-15, 20, 30, 7, 2);
+    ctx.fill();
+    ctx.fillStyle = '#8a5a12';
+    roundRect(-19, 27, 38, 8, 2);
+    ctx.fill();
+
+    // 星
+    ctx.fillStyle = '#fffbe0';
+    ctx.beginPath();
+    for (let k = 0; k < 10; k++) {
+      const r = k % 2 === 0 ? 8 : 3.5;
+      const a = -Math.PI / 2 + k * Math.PI / 5;
+      const px = Math.cos(a) * r, py = -12 + Math.sin(a) * r;
+      if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill();
+
+    // 高光
+    ctx.fillStyle = 'rgba(255,255,255,0.45)';
+    ctx.beginPath();
+    ctx.ellipse(-12, -18, 3, 9, 0.1, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function drawTrophyLayer(t) {
+    const st = rowStart(4) + 0.9;
+    const p = prog(t, st, 0.9);
+    if (p <= 0) return;
+    const y = ROW_Y0 + ROW_H / 2;
+    const x = ROW_X + 445;
+    const s = easeOutElastic(p);
+    const local = t - st;
+
+    ctx.save();
+    // 光芒
+    ctx.translate(x, y);
+    ctx.globalAlpha = clamp(p * 2, 0, 1) * (0.55 + 0.2 * Math.sin(local * 4));
+    ctx.rotate(local * 0.8);
+    for (let k = 0; k < 12; k++) {
+      ctx.rotate(Math.PI / 6);
+      const rg = ctx.createLinearGradient(0, 0, 0, -44);
+      rg.addColorStop(0, 'rgba(255,220,100,0.8)');
+      rg.addColorStop(1, 'rgba(255,220,100,0)');
+      ctx.fillStyle = rg;
+      ctx.beginPath();
+      ctx.moveTo(-5, 0);
+      ctx.lineTo(5, 0);
+      ctx.lineTo(0, -44 * s);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // 奖杯本体（轻微摆动）
+    const wob = Math.sin(local * 3) * 0.06 * clamp(local, 0, 1);
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(wob);
+    ctx.shadowColor = 'rgba(255,200,40,0.9)';
+    ctx.shadowBlur = 20;
+    drawTrophy(0, 0, s * 1.05);
+    ctx.restore();
+
+    // 闪光小星
+    for (let k = 0; k < 5; k++) {
+      const ph = local * 2.2 + k * 1.3;
+      const a = Math.max(0, Math.sin(ph));
+      const ang = k * 1.26 + local * 0.5;
+      const rr = 46 + (k % 2) * 10;
+      const sx = x + Math.cos(ang) * rr, sy = y + Math.sin(ang) * rr * 0.8;
+      ctx.save();
+      ctx.globalAlpha = a * clamp(p * 2, 0, 1);
+      ctx.fillStyle = '#fff6c8';
+      ctx.translate(sx, sy);
+      const sz = 3 + a * 3;
+      ctx.beginPath();
+      ctx.moveTo(0, -sz * 2); ctx.lineTo(sz * 0.5, 0); ctx.lineTo(0, sz * 2); ctx.lineTo(-sz * 0.5, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(-sz * 2, 0); ctx.lineTo(0, sz * 0.5); ctx.lineTo(sz * 2, 0); ctx.lineTo(0, -sz * 0.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  // 第一名卡片的扫光
+  function drawShine(t) {
+    const st = rowStart(4) + 1.5;
+    const p = prog(t, st, 1.0);
+    if (p <= 0 || p >= 1) return;
+    const y = ROW_Y0;
+    ctx.save();
+    roundRect(ROW_X, y, ROW_W, ROW_H, 22);
+    ctx.clip();
+    const sx = ROW_X - 120 + (ROW_W + 240) * easeOutCubic(p);
+    const g = ctx.createLinearGradient(sx - 60, 0, sx + 60, 0);
+    g.addColorStop(0, 'rgba(255,255,255,0)');
+    g.addColorStop(0.5, 'rgba(255,255,255,0.35)');
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(sx - 60, y, 120, ROW_H);
+    ctx.restore();
+  }
+
+  let startTime = null;
+  function frame(now) {
+    if (startTime === null) startTime = now;
+    const t = ((now - startTime) / 1000) % LOOP;
+
+    drawBackground(t);
+
+    // 结尾淡出
+    const fade = 1 - prog(t, 7.3, 0.6);
+    ctx.save();
+    ctx.globalAlpha = fade;
+    drawTitle(t);
+    for (let i = 0; i < data.length; i++) drawRow(i, t);
+    drawShine(t);
+    drawTrophyLayer(t);
+    ctx.restore();
+
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

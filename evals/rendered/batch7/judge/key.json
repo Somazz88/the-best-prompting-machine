@@ -1,0 +1,142 @@
+{
+ "j1-look": {
+  "G1": {
+   "item": "R5",
+   "arm": "look",
+   "A": "R5-draft",
+   "B": "R5-look"
+  },
+  "G2": {
+   "item": "K-look",
+   "arm": "look",
+   "A": "Q1-draft",
+   "B": "Q1-draft"
+  },
+  "G3": {
+   "item": "R2",
+   "arm": "look",
+   "A": "R2-look",
+   "B": "R2-draft"
+  },
+  "G4": {
+   "item": "R6",
+   "arm": "look",
+   "A": "R6-draft",
+   "B": "R6-look"
+  },
+  "G5": {
+   "item": "R1",
+   "arm": "look",
+   "A": "R1-look",
+   "B": "R1-draft"
+  }
+ },
+ "j2-look": {
+  "G1": {
+   "item": "R5",
+   "arm": "look",
+   "A": "R5-look",
+   "B": "R5-draft"
+  },
+  "G2": {
+   "item": "K-look",
+   "arm": "look",
+   "A": "Q1-draft",
+   "B": "Q1-draft"
+  },
+  "G3": {
+   "item": "R2",
+   "arm": "look",
+   "A": "R2-draft",
+   "B": "R2-look"
+  },
+  "G4": {
+   "item": "R6",
+   "arm": "look",
+   "A": "R6-look",
+   "B": "R6-draft"
+  },
+  "G5": {
+   "item": "R1",
+   "arm": "look",
+   "A": "R1-draft",
+   "B": "R1-look"
+  }
+ },
+ "j1-code": {
+  "G1": {
+   "item": "R2",
+   "arm": "code",
+   "A": "R2-draft",
+   "B": "R2-code"
+  },
+  "G2": {
+   "item": "K-code",
+   "arm": "code",
+   "A": "Q1-draft",
+   "B": "Q1-draft"
+  },
+  "G3": {
+   "item": "R4",
+   "arm": "code",
+   "A": "R4-draft",
+   "B": "R4-code"
+  },
+  "G4": {
+   "item": "R1",
+   "arm": "code",
+   "A": "R1-draft",
+   "B": "R1-code"
+  },
+  "G5": {
+   "item": "R5",
+   "arm": "code",
+   "A": "R5-draft",
+   "B": "R5-code"
+  },
+  "G6": {
+   "item": "Q4",
+   "arm": "code",
+   "A": "Q4-code",
+   "B": "Q4-draft"
+  }
+ },
+ "j2-code": {
+  "G1": {
+   "item": "R2",
+   "arm": "code",
+   "A": "R2-code",
+   "B": "R2-draft"
+  },
+  "G2": {
+   "item": "K-code",
+   "arm": "code",
+   "A": "Q1-draft",
+   "B": "Q1-draft"
+  },
+  "G3": {
+   "item": "R4",
+   "arm": "code",
+   "A": "R4-code",
+   "B": "R4-draft"
+  },
+  "G4": {
+   "item": "R1",
+   "arm": "code",
+   "A": "R1-code",
+   "B": "R1-draft"
+  },
+  "G5": {
+   "item": "R5",
+   "arm": "code",
+   "A": "R5-code",
+   "B": "R5-draft"
+  },
+  "G6": {
+   "item": "Q4",
+   "arm": "code",
+   "A": "Q4-draft",
+   "B": "Q4-code"
+  }
+ }
+}
