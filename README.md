@@ -135,7 +135,7 @@ AVOID: no readable text, no logos, no watermark; the card stays rigid; no cuts, 
 npx skills add Somazz88/the-best-prompting-machine
 ```
 
-这条命令实测过一次（2026-12-15，Windows，Node 24）：它从 GitHub 找到 upgrader，装进当前项目的 `.agents/skills/upgrader/`，skills CLI 说 Codex 和 Cursor 都读这个目录。只装给某几个工具，加 `-a codex cursor`；装到全局，加 `-g`。我们没在 Codex 或 Cursor 里实际用过它。装不上就用后面的手动方法。需要 Node.js 22.20 以上（[skills CLI](https://github.com/vercel-labs/skills) 的要求）。也可以手动装：把 `skills/upgrader` 整个文件夹复制到 `~/.claude/skills/`（Claude Code）或你的 agent 读取 skills 的目录。
+实测过一次（2026-12-15，Windows，Node 24），跑的是不用回答提问的写法 `npx skills add Somazz88/the-best-prompting-machine -p -s upgrader -a codex cursor -y --copy`：它从 GitHub 找到 upgrader，装进当前项目的 `.agents/skills/upgrader/`，skills CLI 说 Codex 和 Cursor 都读这个目录。上面不带参数的写法会一步步问你装给哪些工具，这个交互过程我们没跑过。装到全局，加 `-g`。我们没在 Codex 或 Cursor 里实际用过它。装不上就用后面的手动方法。需要 Node.js 22.20 以上（[skills CLI](https://github.com/vercel-labs/skills) 的要求）。也可以手动装：把 `skills/upgrader` 整个文件夹复制到 `~/.claude/skills/`（Claude Code）或你的 agent 读取 skills 的目录。
 
 装好后说「升级一下这个 prompt：……」。想让它每次都自动先升级再动手，见 [integrations/auto-upgrade.md](integrations/auto-upgrade.md)。
 

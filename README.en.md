@@ -146,7 +146,7 @@ Claude makes the call, not a keyword list. To turn it off: `/plugin disable the-
 npx skills add Somazz88/the-best-prompting-machine
 ```
 
-Tested once (2026-12-15, Windows, Node 24): it finds the upgrader on GitHub and installs it into `.agents/skills/upgrader/` in the current project, which the skills CLI says Codex and Cursor both read. Add `-a codex cursor` to install for just those, or `-g` to install globally. We have not used it inside Codex or Cursor themselves. If it fails, use the manual copy below. Needs Node.js 22.20 or later (a requirement of the [skills CLI](https://github.com/vercel-labs/skills)). Or copy the `skills/upgrader` folder into `~/.claude/skills/` (Claude Code) or wherever your agent reads skills.
+Tested once (2026-12-15, Windows, Node 24) in its non-interactive form, `npx skills add Somazz88/the-best-prompting-machine -p -s upgrader -a codex cursor -y --copy`: it finds the upgrader on GitHub and installs it into `.agents/skills/upgrader/` in the current project, which the skills CLI says Codex and Cursor both read. The bare command above asks you step by step which tools to install for; we have not run that interactive path. Add `-g` to install globally. We have not used it inside Codex or Cursor themselves. If it fails, use the manual copy below. Needs Node.js 22.20 or later (a requirement of the [skills CLI](https://github.com/vercel-labs/skills)). Or copy the `skills/upgrader` folder into `~/.claude/skills/` (Claude Code) or wherever your agent reads skills.
 
 Then say "upgrade this prompt: ...". To make your agent upgrade every rough request before acting, see [integrations/auto-upgrade.md](integrations/auto-upgrade.md).
 
