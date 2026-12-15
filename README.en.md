@@ -121,10 +121,10 @@ Why these 20: [docs/sources.md](docs/sources.md) (in Chinese). Requests outside 
 In Claude Code, type:
 
 ```
-/plugin install prompt-upgrader --marketplace Somazz88/prompt-upgrader
+/plugin install the-best-prompting-machine --marketplace Somazz88/the-best-prompting-machine
 ```
 
-The one-step install needs Claude Code 2.1.275 or later. On older versions, run `/plugin marketplace add Somazz88/prompt-upgrader`, then `/plugin install prompt-upgrader@somazz88`. Node.js is not needed.
+The one-step install needs Claude Code 2.1.275 or later. On older versions, run `/plugin marketplace add Somazz88/the-best-prompting-machine`, then `/plugin install the-best-prompting-machine@somazz88`. Node.js is not needed. If you installed it before 0.3.0 under the old name `prompt-upgrader`, run `/plugin uninstall prompt-upgrader` and install it again as above to keep getting updates.
 
 Then just talk as usual. The plugin holds two things: the upgrader skill, and a hook that runs each time you send a message. The hook adds a reminder of about 180 words for Claude ([hooks/auto-upgrade.txt](hooks/auto-upgrade.txt)):
 - If the message asks you to make or work something out (a page, copy, an image, a data analysis, a comparison that ends in a recommendation, research, a study plan, instructions for another AI...), use the upgrader first, even if it looks simple.
@@ -132,7 +132,7 @@ Then just talk as usual. The plugin holds two things: the upgrader skill, and a 
 - If it needs photo editing, an image, video, music or 3D model you do not have here, deliver the upgraded prompt, even if a file is missing.
 - Answer as usual for one-line factual questions, explaining code or errors, small edits, exact values, chat, follow-ups and requests that are already detailed.
 
-Claude makes the call, not a keyword list. To turn it off: `/plugin disable prompt-upgrader`.
+Claude makes the call, not a keyword list. To turn it off: `/plugin disable the-best-prompting-machine`.
 
 **Measured** (Claude Code 2.1.329, Sonnet, one run per request, personal settings not loaded; scripts and every run in [evals/auto-trigger/](evals/auto-trigger/)):
 - The reminder went through three versions. The shipped one loaded the upgrader on its own for 5 of 6 new requests that were never used while writing it. The miss was "fix my Python script": Claude looked for the script, found none, and stopped to ask for it. Those six were requests the keyword router could read, so they are the clearer ones; the hard ones were used to write the reminder (12 of 14 there). Read 5/6 as optimistic and as direction only.
@@ -143,7 +143,7 @@ Claude makes the call, not a keyword list. To turn it off: `/plugin disable prom
 ### 2. Agent Skill (Codex, Cursor, GitHub Copilot, Gemini CLI and others)
 
 ```
-npx skills add Somazz88/prompt-upgrader
+npx skills add Somazz88/the-best-prompting-machine
 ```
 
 We have not tested this command ourselves; if it fails, use the manual copy below. Needs Node.js 22.20 or later (a requirement of the [skills CLI](https://github.com/vercel-labs/skills)). Or copy the `skills/upgrader` folder into `~/.claude/skills/` (Claude Code) or wherever your agent reads skills.
@@ -155,7 +155,7 @@ Then say "upgrade this prompt: ...". To make your agent upgrade every rough requ
 Claude Code:
 
 ```
-claude mcp add prompt-upgrader -- npx -y github:Somazz88/prompt-upgrader
+claude mcp add the-best-prompting-machine -- npx -y github:Somazz88/the-best-prompting-machine
 ```
 
 Claude Desktop (`claude_desktop_config.json`), Cursor (`.cursor/mcp.json`) and others:
@@ -163,9 +163,9 @@ Claude Desktop (`claude_desktop_config.json`), Cursor (`.cursor/mcp.json`) and o
 ```json
 {
   "mcpServers": {
-    "prompt-upgrader": {
+    "the-best-prompting-machine": {
       "command": "npx",
-      "args": ["-y", "github:Somazz88/prompt-upgrader"]
+      "args": ["-y", "github:Somazz88/the-best-prompting-machine"]
     }
   }
 }

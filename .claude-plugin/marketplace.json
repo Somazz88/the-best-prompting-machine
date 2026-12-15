@@ -7,7 +7,7 @@
   },
   "plugins": [
     {
-      "name": "prompt-upgrader",
+      "name": "the-best-prompting-machine",
       "source": "./",
       "description": "Upgrades rough requests into expert prompts across 20 domains, automatically."
     }

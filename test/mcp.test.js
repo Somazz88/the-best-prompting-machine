@@ -48,7 +48,7 @@ test('MCP server: initialize, list and call every tool, prompt and resource', as
       clientInfo: { name: 'test', version: '0.0.0' },
     });
     assert.ok(init.result, JSON.stringify(init.error));
-    assert.equal(init.result.serverInfo.name, 'prompt-upgrader');
+    assert.equal(init.result.serverInfo.name, 'the-best-prompting-machine');
     assert.match(init.result.instructions || '', /upgrade_prompt/);
     notify('notifications/initialized');
 

@@ -13,7 +13,7 @@ const market = json('.claude-plugin/marketplace.json');
 const hooks = json('hooks/hooks.json');
 
 test('plugin manifest matches the package', () => {
-  assert.equal(plugin.name, 'prompt-upgrader');
+  assert.equal(plugin.name, 'the-best-prompting-machine');
   assert.equal(plugin.version, pkg.version);
   assert.equal(plugin.license, pkg.license);
   assert.ok(!('engines' in plugin), 'engines breaks Claude Code before 2.1.76');
@@ -33,8 +33,8 @@ test('the prompt hook prints a fixed reminder and needs nothing installed', () =
   // `cat` exists in Git Bash and is an alias in PowerShell, so the hook runs on a machine without Node.
   assert.equal(entry.command, 'cat "${CLAUDE_PLUGIN_ROOT}/hooks/auto-upgrade.txt"');
   const note = readFileSync(path.join(root, 'hooks/auto-upgrade.txt'), 'utf8');
-  assert.match(note, /^prompt-upgrader:/);
-  assert.match(note, /prompt-upgrader:upgrader/, 'plugin skills are namespaced');
+  assert.match(note, /^the-best-prompting-machine:/);
+  assert.match(note, /the-best-prompting-machine:upgrader/, 'plugin skills are namespaced');
   assert.ok(/^[\x20-\x7e\n]*$/.test(note), 'ASCII only, so no shell can mangle it');
   assert.ok(note.length < 1200, `the note is added to every message, keep it short (${note.length})`);
   for (const skip of ['small edits', 'questions', 'follow-ups', 'did not type']) assert.ok(note.includes(skip), skip);

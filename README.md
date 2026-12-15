@@ -110,10 +110,10 @@ AVOID: no readable text, no logos, no watermark; the card stays rigid; no cuts, 
 在 Claude Code 里输入：
 
 ```
-/plugin install prompt-upgrader --marketplace Somazz88/prompt-upgrader
+/plugin install the-best-prompting-machine --marketplace Somazz88/the-best-prompting-machine
 ```
 
-一步装好需要 Claude Code 2.1.275 以上。旧版本分两步：先 `/plugin marketplace add Somazz88/prompt-upgrader`，再 `/plugin install prompt-upgrader@somazz88`。不需要装 Node.js。
+一步装好需要 Claude Code 2.1.275 以上。旧版本分两步：先 `/plugin marketplace add Somazz88/the-best-prompting-machine`，再 `/plugin install the-best-prompting-machine@somazz88`。不需要装 Node.js。0.3.0 之前用旧名 `prompt-upgrader` 装过的：先 `/plugin uninstall prompt-upgrader`，再按上面重新装，以后才收得到更新。
 
 装好后照常说话。插件里有两样东西：升级器 Skill，和一个你每发一条消息就运行的钩子。钩子给 Claude 加一段约 180 个英文词的提醒（[hooks/auto-upgrade.txt](hooks/auto-upgrade.txt)），大意是：
 - 这条消息要你做东西或得出结论（做页面、写文案、出图、分析数据、比较后给推荐、查资料、出学习计划、给别的 AI 写指令……），就先用升级器，哪怕看起来简单。
@@ -121,7 +121,7 @@ AVOID: no readable text, no logos, no watermark; the card stays rigid; no cuts, 
 - 要用到这里没有的修图、出图、视频、音乐、3D 模型的，交升级后的 prompt，缺文件也先交。
 - 一句话能答的事实问题、解释代码或报错、只改一处、给具体数值、闲聊、接着做的、已经写得很细的，照常回答。
 
-判断由 Claude 来做，不靠关键词。不想自动了：`/plugin disable prompt-upgrader`。
+判断由 Claude 来做，不靠关键词。不想自动了：`/plugin disable the-best-prompting-machine`。
 
 **实测**（Claude Code 2.1.329，Sonnet，每条跑一次，不读个人设置；脚本和每次运行的结果在 [evals/auto-trigger/](evals/auto-trigger/)）：
 - 提醒改了三版。现在这版在 6 条改提醒时从没用过的新需求上，5 条自动调用了升级器。漏掉的一条是「修 Python 脚本」：它先去找脚本文件，没找到就停下来要文件。这 6 条是关键词路由能认出的、说得比较清楚的需求，难认的那批用来调了提醒（14 条里 12 条），所以 5/6 偏乐观，样本也小，只能说明大方向。
@@ -132,7 +132,7 @@ AVOID: no readable text, no logos, no watermark; the card stays rigid; no cuts, 
 ### 2. Agent Skill（Codex、Cursor、GitHub Copilot、Gemini CLI 等）
 
 ```
-npx skills add Somazz88/prompt-upgrader
+npx skills add Somazz88/the-best-prompting-machine
 ```
 
 这条命令我们还没实测过；装不上就用后面的手动方法。需要 Node.js 22.20 以上（[skills CLI](https://github.com/vercel-labs/skills) 的要求）。也可以手动装：把 `skills/upgrader` 整个文件夹复制到 `~/.claude/skills/`（Claude Code）或你的 agent 读取 skills 的目录。
@@ -144,7 +144,7 @@ npx skills add Somazz88/prompt-upgrader
 Claude Code：
 
 ```
-claude mcp add prompt-upgrader -- npx -y github:Somazz88/prompt-upgrader
+claude mcp add the-best-prompting-machine -- npx -y github:Somazz88/the-best-prompting-machine
 ```
 
 Claude Desktop（`claude_desktop_config.json`）、Cursor（`.cursor/mcp.json`）等：
@@ -152,9 +152,9 @@ Claude Desktop（`claude_desktop_config.json`）、Cursor（`.cursor/mcp.json`�
 ```json
 {
   "mcpServers": {
-    "prompt-upgrader": {
+    "the-best-prompting-machine": {
       "command": "npx",
-      "args": ["-y", "github:Somazz88/prompt-upgrader"]
+      "args": ["-y", "github:Somazz88/the-best-prompting-machine"]
     }
   }
 }

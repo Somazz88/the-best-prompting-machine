@@ -1,10 +1,11 @@
 {
-  "name": "prompt-upgrader",
+  "name": "the-best-prompting-machine",
   "version": "0.3.0",
   "description": "The Best Prompting Machine: the best prompt upgrader in the world. Turn a plain-language request, phrased however you like, into an expert-level prompt. 20 domains (video, animation, storyboard, image, UI, coding, app building, writing, data, research, slides, agent prompts and more). Ships as a Claude Code plugin that upgrades automatically, an Agent Skill, an MCP server, a web page and a single-file system prompt.",
   "type": "module",
   "license": "MIT",
   "bin": {
+    "the-best-prompting-machine": "mcp/server.js",
     "prompt-upgrader": "mcp/server.js",
     "prompt-upgrader-mcp": "mcp/server.js"
   },

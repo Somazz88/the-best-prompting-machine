@@ -51,7 +51,7 @@ function buildInstruction({ prompt, domain, target_tool, mode }) {
 }
 
 function createServer() {
-  const server = new McpServer({ name: 'prompt-upgrader', version: pkg.version }, { instructions: INSTRUCTIONS });
+  const server = new McpServer({ name: 'the-best-prompting-machine', version: pkg.version }, { instructions: INSTRUCTIONS });
 
   server.registerTool(
     'upgrade_prompt',
@@ -160,4 +160,4 @@ function createServer() {
 
 const server = createServer();
 await server.connect(new StdioServerTransport());
-console.error(`prompt-upgrader MCP server ${pkg.version} running on stdio (${domains.length} domains)`);
+console.error(`The Best Prompting Machine MCP server ${pkg.version} running on stdio (${domains.length} domains)`);

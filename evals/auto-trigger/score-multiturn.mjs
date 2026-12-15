@@ -13,7 +13,7 @@ for (const c of cases) c.turns.forEach((t, i) => {
   let hook = false, skill = false, cost = 0, text = '';
   for (const line of readFileSync(f, 'utf8').split('\n')) {
     let j; try { j = JSON.parse(line); } catch { continue; }
-    if (j.type === 'system' && j.subtype === 'hook_response' && String(j.output || '').startsWith('prompt-upgrader:')) { hook = true; skill = false; text = ''; }
+    if (j.type === 'system' && j.subtype === 'hook_response' && String(j.output || '').match(/^(prompt-upgrader|the-best-prompting-machine):/)) { hook = true; skill = false; text = ''; }
     if (j.type === 'assistant') for (const b of j.message.content || []) {
       if (b.type === 'tool_use' && b.name === 'Skill' && /upgrader/.test(JSON.stringify(b.input))) skill = true;
       if (b.type === 'text') text += b.text + ' ';

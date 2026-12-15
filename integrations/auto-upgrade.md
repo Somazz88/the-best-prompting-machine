@@ -16,7 +16,7 @@
 ## 先升级再动手
 
 我给你一句粗糙的需求（要你做功能、做页面、写东西、出图出视频的 prompt）时，先用 upgrader skill
-（或 prompt-upgrader MCP 的 upgrade_prompt 工具，mode 选 upgrade_and_do）把它升级：
+（或 The Best Prompting Machine MCP 的 upgrade_prompt 工具，mode 选 upgrade_and_do）把它升级：
 
 1. 先给我不超过 15 行的「我理解的任务」：目标、完成条件、你替我假设了什么。
 2. 只问会让结果完全不同的问题，最多 3 个，每个给选项。没有就直接开工。
@@ -31,7 +31,7 @@
 ## Upgrade before you act
 
 When I give you a rough one-line request (build a feature, make a page, write something, or a prompt
-for an image/video model), first upgrade it with the upgrader skill (or the prompt-upgrader MCP tool
+for an image/video model), first upgrade it with the upgrader skill (or the The Best Prompting Machine MCP tool
 upgrade_prompt with mode upgrade_and_do):
 
 1. Show me a "here's what I understood" of at most 15 lines: goal, done-criteria, what you assumed.
