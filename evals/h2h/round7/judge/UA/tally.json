@@ -1,0 +1,86 @@
+{
+  "old": {
+    "count": {
+      "ours": 7,
+      "rival": 1,
+      "tie": 2
+    },
+    "position": {
+      "judgeSaysA": 8,
+      "judgeSaysB": 11,
+      "judgeSaysTie": 1
+    },
+    "items": {
+      "U01": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "A delivers a complete 28-shot table with a first/last-shot bookend (第1镜 and 第26镜), shoot order and consent rules, needing only 小区名 and 投放时间 filled in; B is a good brief but defers all shot design and forces the user to supply local rules and slogan first.",
+        "reason2": "B hands over a finished 28-shot table with a per-shot shooting-notes column, shooting order and consent rules, while A is only a brief for a model and leaves the user waiting on a generation; B hardcodes the item-to-bin mapping but tells the user to check it against the local guide."
+      },
+      "U02": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "A gives a full 39-shot list with a concrete left/right screen-direction rule, per-scene light rules and a bench-seat motif payoff (第39镜); B only instructs the model to write ~48 shots and leaves story and lyric mapping undone.",
+        "reason2": "B delivers a concrete 39-shot script with a left/right rule, the empty-bench motif and fixed English set-sheet sentences, with provisional song-section timings it says it will adjust; A is a generic brief with the lyrics left as a placeholder."
+      },
+      "U03": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "The user asked to be given a shot list; A supplies a 16-shot table with a door-light motif and 【开锁方式】/【核心卖点】 placeholders so no features are invented, while B returns a brief that still has to be run before any shots exist.",
+        "reason2": "B gives the 16-shot table the user asked for with family scenes and an open-lock placeholder instead of invented features; A only returns a prompt that asks a model to pick the scenes."
+      },
+      "U04": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "A lays out all 30 timed shots with a beam motif, 'the shape' constraints and a silent drop before the title, which is exactly 'lay out the shots'; B is a solid generation brief but yields no actual shots.",
+        "reason2": "B includes the full 30-shot list with the lamp-beam motif, a silence drop and match cuts, plus a cost estimate; A's locked descriptions and prompt rules are good but it leaves the shot list itself to be generated."
+      },
+      "U05": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "B adds 'If you cannot find it... stop and tell me', a no-silent-downscale clause, and a before/after 'Done when', plus ready Photoshop/phone steps; A is sound but lacks the find-or-ask safeguard.",
+        "reason2": "A tells the model to stop if it cannot find the pimple, forbids silent downscaling, and adds Photoshop and Snapseed steps; B is tidy but has none of these safeguards."
+      },
+      "U06": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "A's single prompt has strong hard rules on faces, keeps B/W as B/W, bans upscaling, and gives a 'Done when' plus Photoshop steps and rescan advice; B's two-step split is sensible but its 'highest resolution you can' invites upscaling.",
+        "reason2": "B uses one prompt with hard face rules, no upscaling, conservative repair of creases over faces with a report back, and keeps B&W as B&W; A's two-step split is workable but adds friction."
+      },
+      "U07": {
+        "result": "rival",
+        "pass1": "rival",
+        "pass2": "rival",
+        "reason1": "B gives three separate ready-to-send prompts each with the identical identity paragraph and the three photos attached, which fits how image tools work; A packs three images into one message with a mid-task 'show me the sentence' step that many tools cannot do.",
+        "reason2": "A sends each scene as its own prompt with an identical identity paragraph and all three photos, which is the more robust way to keep the same rabbit; B's single three-image prompt can fail when only one image is returned per reply."
+      },
+      "U08": {
+        "result": "ours",
+        "pass1": "ours",
+        "pass2": "ours",
+        "reason1": "A covers keeping the original area untouched, continuing wall/floor lines, no invented objects, and a 'tell me new dimensions' output, and adds a phone-retake fallback for listings; B's 'one third of the original width' is concrete but less careful.",
+        "reason2": "B sizes the extension to the sofa, protects the original pixels, bans tiled patterns and added objects, and warns about AI-extended listings with a 0.5x lens option; A fixes one third of the width arbitrarily."
+      },
+      "U09": {
+        "result": "tie",
+        "pass1": "ours",
+        "pass2": "tie",
+        "reason1": "B labels gray placeholders with their theme and uses a pinned filter bar, 'use exactly this text', tokens and reduced-motion handling, so filtering can be verified in the prototype; A forbids any text on placeholders (每个占位框上不要写字), which makes filter results hard to see.",
+        "reason2": "Both set concrete tokens, states, accessibility and responsive rules for Figma Make; A has the sharper lightbox and keyboard behavior, B scopes two pages and fills sample themes, and neither is clearly better."
+      },
+      "U10": {
+        "result": "tie",
+        "pass1": "rival",
+        "pass2": "ours",
+        "reason1": "B assumes desktop-first for an internal expense tool, asks for current look as material, includes a rejected-and-resubmit flow and a lean field-sorting table; A is thorough but assumes a mobile-first 390 frame and is heavier than needed.",
+        "reason2": "B adds the field-audit five-way routing, a flow with the user's thoughts at each step, five exception branches, measurable done-when and a layout-comparison instruction; A is cleaner but less complete."
+      }
+    }
+  }
+}

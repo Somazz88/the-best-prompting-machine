@@ -1,0 +1,86 @@
+{
+  "old": {
+    "count": {
+      "ours": 0,
+      "rival": 1,
+      "tie": 9
+    },
+    "position": {
+      "judgeSaysA": 7,
+      "judgeSaysB": 3,
+      "judgeSaysTie": 10
+    },
+    "items": {
+      "V01": {
+        "result": "tie",
+        "pass1": "ours",
+        "pass2": "rival",
+        "reason1": "A keeps the model-in-gym request in three of four images (cover, Taobao secondary, detail) plus a white-background main; B's fourth image is a no-person bench shot, and its '裁成 1:1 后杯子和脸仍然都在' crop idea is good but does not make up for fewer model shots.",
+        "reason2": "A adds the \"裁成 1:1 后杯子和脸仍然都在画面里\" crop rule, the 20% copy-space on every image and a Chinese-language brief that keeps the user's own context. B is solid (reference photos, platform notes) but its cover leaves less room for the dual-use cropping."
+      },
+      "V02": {
+        "result": "rival",
+        "pass1": "rival",
+        "pass2": "rival",
+        "reason1": "B returns a printable single-file HTML so every item name and price is exact and the 3 colors are enforced as CSS variables, and it stops to ask if the menu is empty; A's image-model brief leaves the text-garbling risk it admits to in 'no gibberish' as a finish condition.",
+        "reason2": "A delivers a single self-contained HTML menu with the exact 3 hex colours, 11x17 @page and a \"stop and ask\" rule if name or items are empty, so exact text and prices survive. B's generic image-tool brief admits garbled text risk and only leaves a fallback in the checks."
+      },
+      "V03": {
+        "result": "tie",
+        "pass1": "tie",
+        "pass2": "ours",
+        "reason1": "Both split duplicates into front-end double request vs overlapping backend data, require evidence and reproduction, and forbid code changes; A's A-D list with 'D 接口自己返回重叠' matches B's A/B/C plus six checklist items and its explicit '解释为什么只是偶尔发生' requirement.",
+        "reason2": "A makes the conclusion explain \"为什么只是偶尔发生\" and splits A/B/C duplicate types with six yes/no causes. B's A-D split and unit-test repro are also good but a close match."
+      },
+      "V04": {
+        "result": "tie",
+        "pass1": "tie",
+        "pass2": "ours",
+        "reason1": "Both deliver a no-dependency single HTML file with flip, mark buttons, retry of wrong cards, localStorage and beginner steps; A adds shuffle and a results screen, B adds Windows/Mac steps, keyboard keys and the '.txt' warning.",
+        "reason2": "A gives separate Windows/Mac instructions with the .txt pitfall, a five-step self-check, keyboard shortcuts and a fixed 10-word sample list. B is good (shuffle, 5 words, checklist results) but less handholding for a non-programmer."
+      },
+      "V05": {
+        "result": "tie",
+        "pass1": "tie",
+        "pass2": "tie",
+        "reason1": "Both use kWh, same-month year-over-year, a 3-line-per-year chart and no invented benchmarks; A adds a slope test and 'Questions for me', while B adds a finding-stating title and Excel/Sheets build steps for the user.",
+        "reason2": "Both pick kWh over dollars, same-month year-over-year and a three-line chart. A adds Excel/Sheets steps and a finding-as-title, while B adds rolling-12 totals, a trend test and a \"Questions for me\" list; they offset."
+      },
+      "V06": {
+        "result": "tie",
+        "pass1": "tie",
+        "pass2": "tie",
+        "reason1": "Both fix 'Marketing Executive', British spelling, claim-strength preservation and ask for questions; B's explicit verb mapping (参与 -> not 'led') is sharp, A's '10% length' plus 'Adapted phrases' and recheck of numbers balances it.",
+        "reason2": "Both fix British spelling, Marketing Executive, claim-strength preservation and ban stock phrases. A maps 负责/参与/协助 to verbs of equal level; B adds length ±10% and a greeting rule."
+      },
+      "V07": {
+        "result": "tie",
+        "pass1": "tie",
+        "pass2": "rival",
+        "reason1": "Near-identical structure: three one-change variants, placeholders for facts, no invented reviews or superlatives; B adds 长三角 audience and ground/fence details, A adds a ban on unprovided facilities like 宠物餐.",
+        "reason2": "B bans unsupplied facilities (\"围栏、狗狗用品、宠物餐、免费、可放养\") and \"不是…而是…\", and its B-variant angle (\"人和狗各自舒服\") is a more distinct test. A is similar but slightly looser."
+      },
+      "V08": {
+        "result": "tie",
+        "pass1": "tie",
+        "pass2": "rival",
+        "reason1": "Both set a 1934 虚构 studio, third-person limited, want/need and a no-reveal hook; A plants two required clues (photo and 师傅's reaction), B gives a concrete 'same face in an older negative' ending and conflict cost.",
+        "reason2": "A specifies the first sentence as a concrete darkroom action, lays out want/need/conflict and gives a precise hook example (\"同一个窗口里也有同一张脸\"). B has two planted clues and a fictional shop, but A's brief is more directive."
+      },
+      "V09": {
+        "result": "tie",
+        "pass1": "tie",
+        "pass2": "rival",
+        "reason1": "Both exclude marketing sources, demand dates and 'not found', and handle the default-fuel guess; A has deeper per-theme source counting and recheck of three numbers, B gives verdict first, strongest case against, 25% sensitivity and closing questions.",
+        "reason2": "B stops if it cannot search (\"Do not fill in costs ... from memory\"), splits verdicts by heating fuel and demands a worked COP calculation with low and high cases. It also gives disappointed owners equal space. A is strong but defaults to a gas home."
+      },
+      "V10": {
+        "result": "tie",
+        "pass1": "rival",
+        "pass2": "tie",
+        "reason1": "A's format stays faithful to the request with an '待你确认' section and merging of duplicates, whereas B assumes the user wraps pastes in <notes> tags and adds unrequested '回看自测' questions and a separate 批注 section.",
+        "reason2": "Both are well-formed Projects instructions with verbatim excerpts, 未提供 handling, injection defence and test inputs. A has a non-notes example and [?] marks; B adds 待你确认 and duplicate merging."
+      }
+    }
+  }
+}
