@@ -1,0 +1,22 @@
+[
+{"id":"U01","domain":"storyboard","lang":"zh","prompt":"我们社区要做一个垃圾分类宣传短片，两分钟左右，给小区居民看的，帮我设计一下整个片子怎么拍"},
+{"id":"U02","domain":"storyboard","lang":"zh","prompt":"帮我给一首原创民谣做MV的镜头脚本，歌名叫《旧车站》，讲异地恋的，4分钟"},
+{"id":"U03","domain":"storyboard","lang":"zh","prompt":"公司新出了一款智能门锁，要拍个60秒的发布片，先给我出个镜头表，要有家庭场景"},
+{"id":"U04","domain":"storyboard","lang":"en","prompt":"need a 90 second trailer for my indie horror game set in an abandoned lighthouse, can you lay out the shots"},
+{"id":"U05","domain":"image-edit","lang":"zh","prompt":"我拍的婚纱照里新娘脖子上有颗痘，帮我修掉，皮肤别磨得太假"},
+{"id":"U06","domain":"image-edit","lang":"zh","prompt":"手里有一张小时候的全家福，是扫描的，发黄还有折痕，帮我修复一下"},
+{"id":"U07","domain":"image-edit","lang":"zh","prompt":"我有三张我家小白兔的照片，想让它分别出现在太空站、海底、火锅店里，要看得出是同一只兔子"},
+{"id":"U08","domain":"image-edit","lang":"en","prompt":"this photo of my living room is kinda narrow, can you extend the left side so the whole sofa fits? keep the same style"},
+{"id":"U09","domain":"ui-ux","lang":"zh","prompt":"想给我的摄影作品集网站出个设计，极简风，要能按拍摄主题筛选，用 Figma Make 出稿"},
+{"id":"U10","domain":"ui-ux","lang":"zh","prompt":"我们公司内部的报销系统太难用了，字段一大堆，帮我重新设计一下提交报销的流程"},
+{"id":"U11","domain":"ui-ux","lang":"zh","prompt":"帮我做一套外卖商家后台的订单管理界面，店员在平板上用，要一眼看到新订单"},
+{"id":"U12","domain":"ui-ux","lang":"en","prompt":"Can you make a pricing page in v0 for my SaaS? three tiers, monthly/yearly toggle, should feel clean and trustworthy"},
+{"id":"U13","domain":"learning","lang":"zh","prompt":"我大一，线性代数的特征值和特征向量怎么都搞不懂，能不能用生活里的例子给我讲讲"},
+{"id":"U14","domain":"learning","lang":"zh","prompt":"六级还有两个月，我听力特别差，帮我排个每天的练习安排"},
+{"id":"U15","domain":"learning","lang":"zh","prompt":"讲一下牛顿第三定律，我家孩子初二，作业里有道拉力和反作用力的题我们俩都看懵了"},
+{"id":"U16","domain":"learning","lang":"en","prompt":"can you quiz me on the causes of World War 1? i have a history test tomorrow, start easy"},
+{"id":"U17","domain":"slides","lang":"zh","prompt":"我们社团想申请学校的活动经费，要做个立项答辩的PPT，活动是校园旧物交换市集"},
+{"id":"U18","domain":"slides","lang":"zh","prompt":"帮我做个月度运营复盘的PPT，我是做淘宝店的，这个月退货率涨了，要分析原因和下月打算"},
+{"id":"U19","domain":"slides","lang":"zh","prompt":"新产品要给客户做方案演示，是一套智慧农业大棚监控系统，客户是农场主，不懂技术"},
+{"id":"U20","domain":"slides","lang":"en","prompt":"I have to pitch a 4-day work week trial to our leadership next Tuesday, can you help me outline the deck"}
+]

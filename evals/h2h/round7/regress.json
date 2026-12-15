@@ -1,0 +1,12 @@
+[
+{"id":"V01","domain":"product-ad","lang":"zh","prompt":"我做的是便携榨汁杯，想要一套小红书和淘宝都能用的图，最好有模特在健身房里拿着杯子的那种"},
+{"id":"V02","domain":"graphic-design","lang":"en","prompt":"need a menu design for my small taco truck, 3 colors max, fun not corporate"},
+{"id":"V03","domain":"coding","lang":"zh","prompt":"我们 Vue 项目里的列表页滚动到底部会加载下一页，但偶尔会重复加载同一页的数据，帮我查一下原因"},
+{"id":"V04","domain":"app-build","lang":"zh","prompt":"想做个背单词的小网页，点一下卡片翻面，答对答错自己标记，我没学过编程"},
+{"id":"V05","domain":"data","lang":"en","prompt":"I've got a spreadsheet of our monthly electricity bills for three years. how do I tell if usage is going up and make a chart to show my landlord?"},
+{"id":"V06","domain":"writing","lang":"zh","prompt":"我写了封中文求职信，想翻译成英文，申请新加坡的市场专员，语气要自信但别夸张"},
+{"id":"V07","domain":"marketing","lang":"zh","prompt":"给我们新开的民宿写个小红书文案，在莫干山，带院子，适合带狗来"},
+{"id":"V08","domain":"story","lang":"zh","prompt":"写一个民国背景的悬疑小说开头，主角是上海一家照相馆的学徒"},
+{"id":"V09","domain":"research","lang":"en","prompt":"is it actually worth getting a heat pump in a cold place like Minnesota? i want real cost numbers and what owners say, not marketing"},
+{"id":"V10","domain":"agent-prompt","lang":"zh","prompt":"帮我写个 Claude Projects 的说明，用来整理每周读书笔记，我会把书摘粘贴进去，要按固定格式输出"}
+]
