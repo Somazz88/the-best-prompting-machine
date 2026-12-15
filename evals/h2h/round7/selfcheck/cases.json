@@ -1,0 +1,50 @@
+[
+ {
+  "id": "S06",
+  "domain": "image-edit",
+  "lang": "zh",
+  "prompt": "这张我家狗的照片太暗了，眼睛都看不清，帮我调亮一点，别太假"
+ },
+ {
+  "id": "S19",
+  "domain": "slides",
+  "lang": "zh",
+  "prompt": "毕业答辩要用的PPT，论文题目是《短视频对大学生睡眠的影响》，讲15分钟，帮我搭个框架"
+ },
+ {
+  "id": "T04",
+  "domain": "storyboard",
+  "lang": "zh",
+  "prompt": "帮我给一个独居女生的治愈系vlog做分镜，3分钟左右"
+ },
+ {
+  "id": "S18",
+  "domain": "learning",
+  "lang": "zh",
+  "prompt": "我下个月考驾照科目一，帮我整理一下重点，再出点模拟题"
+ },
+ {
+  "id": "T07",
+  "domain": "ui-ux",
+  "lang": "zh",
+  "prompt": "帮我设计一个社区团购小程序的下单页，给买菜的阿姨们用的"
+ },
+ {
+  "id": "T08",
+  "domain": "ui-ux",
+  "lang": "en",
+  "prompt": "design a mobile onboarding flow for a meditation app, 3 screens, calm and minimal"
+ },
+ {
+  "id": "S16",
+  "domain": "story",
+  "lang": "zh",
+  "prompt": "写个鬼故事，发生在大学宿舍，主角是刚搬进来的新生，不要太血腥，三千字左右"
+ },
+ {
+  "id": "S10",
+  "domain": "coding",
+  "lang": "en",
+  "prompt": "the date picker in our checkout form shows yesterday's date for some users in other timezones, using Claude Code, how do i get it to fix this"
+ }
+]

@@ -2,7 +2,7 @@
 id: learning
 name: 学习与讲解
 name_en: Learning and tutoring
-keywords: [学习, 学会, 讲解, 解释, 讲讲, 辅导, 作业, 家教, 老师, 出题, 刷题, 练习题, 测验, 习题, 错题, 复习, 备考, 考试, 期末, 考研, 雅思, 托福, 学习计划, 入门, 零基础, 小白, 概念, 类比, 费曼, 苏格拉底, 间隔复习, 记忆, 闪卡, 背单词, learn, explain, tutor, homework, quiz, flashcards, study plan, exam prep, ELI5, Socratic, spaced repetition, study mode, guided learning, 教我, 什么是, 是什么意思, 怎么理解, teach me]
+keywords: [学习, 学会, 讲解, 解释, 讲讲, 辅导, 作业, 家教, 老师, 出题, 刷题, 练习题, 测验, 习题, 错题, 复习, 备考, 考试, 期末, 考研, 雅思, 托福, 学习计划, 入门, 零基础, 小白, 概念, 类比, 费曼, 苏格拉底, 间隔复习, 记忆, 闪卡, 背单词, learn, explain, tutor, homework, quiz, flashcards, study plan, exam prep, ELI5, Socratic, spaced repetition, study mode, guided learning, 教我, 什么是, 是什么意思, 怎么理解, teach me, 应用题]
 ---
 
 # 学习与讲解
@@ -105,7 +105,7 @@ keywords: [学习, 学会, 讲解, 解释, 讲讲, 辅导, 作业, 家教, 老�
 ```
 目标：<考什么 / 学到什么程度>。 截止：<日期>。 每天可用：<时间>。 当前水平：<…>。
 考试范围：【我会贴大纲；没贴之前不要假设范围】
-请给：全程按周的计划表，每一周都写出主题和每天做什么，不只第 1 周；第 1 周细到每天；每周末一次自测；第 N 周和最后一周留出复习；用到的教材、App 或网站点名写出（各 1 个，可换）。
+请给：全程按周的计划表，每一周都写出主题和每天做什么，不只第 1 周；第 1 周细到每天；每周末一次自测；第 N 周和最后一周留出复习；用到的教材、App 或网站点名写出（各 1 个，可换），不写网址，不编链接和视频标题。
 复习安排：学过的内容在次日、几天后、一周后各回看一次，每次附 3–5 个自测问题。
 计划做成后问我：哪里太紧、哪里太松。
 ```

@@ -120,7 +120,7 @@ export function route(prompt, domains) {
 }
 
 const MODE_LINES = {
-  upgrade_only: '模式：只升级。按第 9 步的格式交付，不要执行任务本身。',
+  upgrade_only: '模式：只升级。按第 9 步的格式交付；不生成图片、视频、代码，第 9 步的【顺手写好的】照给。',
   upgrade_and_do: '模式：升级后直接做。先给不超过 15 行的「我理解的任务」，只问会挡住你的问题（最多 3 个），然后照升级版去做；花钱、删东西、对外发布的操作照样先问。',
 };
 

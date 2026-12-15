@@ -2,7 +2,7 @@
 id: ui-ux
 name: 界面与体验设计
 name_en: UI / UX design
-keywords: [界面, 页面, UI, UX, 交互, 组件, 设计系统, design system, 落地页, landing page, 登录页, 注册页, 表单, 导航, 改版, 重新设计, redesign, 原型, wireframe, 线框, mockup, 响应式, 暗色模式, dark mode, 无障碍, accessibility, 配色, 字体, 排版, 间距, token, Figma, Figma Make, Stitch, Google Stitch, v0, 不像模板, 设计稿, 主页, 个人主页, 设计, 好看, 手机端]
+keywords: [界面, 页面, UI, UX, 交互, 组件, 设计系统, design system, 落地页, landing page, 登录页, 注册页, 表单, 导航, 改版, 重新设计, redesign, 原型, wireframe, 线框, mockup, 响应式, 暗色模式, dark mode, 无障碍, accessibility, 配色, 字体, 排版, 间距, token, Figma, Figma Make, Stitch, Google Stitch, v0, 不像模板, 设计稿, 主页, 个人主页, 设计, 好看, 手机端, 首页, 详情页, 列表页, 下单页, 结算页, 支付页, 订单页, 设置页, 个人中心, 引导页, 弹窗, screen, onboarding, homepage, home page, user flow]
 ---
 
 # 界面与体验设计
