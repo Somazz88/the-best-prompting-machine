@@ -1,0 +1,22 @@
+[
+{"id":"Q01","domain":"video","lang":"zh","prompt":"想让一个小女孩在海边放风筝，风筝突然被风吹走了，用即梦做个5秒的视频"},
+{"id":"Q02","domain":"animation","lang":"zh","prompt":"做个logo动画，我的店叫「山野小馆」，字一个一个蹦出来那种"},
+{"id":"Q03","domain":"storyboard","lang":"zh","prompt":"帮我出一个毕业季宣传片的分镜，学校是第三中学，一分钟左右，要感人一点"},
+{"id":"Q04","domain":"image","lang":"en","prompt":"a tiny dragon sleeping on a pile of books, soft pastel colors, for my daughter's bedroom"},
+{"id":"Q05","domain":"product-ad","lang":"zh","prompt":"我做手冲咖啡壶的，想要一张放在木桌上、旁边有咖啡豆和杯子的场景图，发小红书用"},
+{"id":"Q06","domain":"image-edit","lang":"zh","prompt":"帮我把这张全家福里爸爸眼镜上的反光去掉，其他别动"},
+{"id":"Q07","domain":"graphic-design","lang":"zh","prompt":"帮我做个B站视频封面，标题是「一个月瘦十斤是真的吗」，要抓眼球"},
+{"id":"Q08","domain":"audio","lang":"en","prompt":"i need a spooky sound effect of a creaky door opening slowly for my halloween video"},
+{"id":"Q09","domain":"3d-game","lang":"zh","prompt":"做个卡通风的小木屋3D模型，给我的Roblox游戏用"},
+{"id":"Q10","domain":"coding","lang":"en","prompt":"my Flask app throws KeyError: 'user_id' when someone opens the profile page without logging in, using Cursor, can you fix it"},
+{"id":"Q11","domain":"app-build","lang":"zh","prompt":"想做个网页，输入今天吃了啥就能估算热量，我完全不会写代码，用 ChatGPT 能做出来吗"},
+{"id":"Q12","domain":"ui-ux","lang":"zh","prompt":"帮我设计一个学生用的课程表App，主页要一眼看到今天的课"},
+{"id":"Q13","domain":"data","lang":"zh","prompt":"我有一张全班期末成绩表，想看看哪科平均分最低，再画个柱状图"},
+{"id":"Q14","domain":"writing","lang":"en","prompt":"write a thank-you note to my daughter's teacher, she's leaving at the end of the school year. keep it short and warm"},
+{"id":"Q15","domain":"marketing","lang":"en","prompt":"need a short Instagram bio and 3 post ideas for my new dog-walking business in Austin"},
+{"id":"Q16","domain":"story","lang":"zh","prompt":"帮我写个短剧剧本，一个社畜在电梯里遇到十年后的自己，5分钟左右"},
+{"id":"Q17","domain":"research","lang":"en","prompt":"compare the best mirrorless cameras under $800 for a beginner who mostly takes travel photos"},
+{"id":"Q18","domain":"learning","lang":"zh","prompt":"给我讲讲什么是通货膨胀，我是文科生，别太多公式"},
+{"id":"Q19","domain":"slides","lang":"zh","prompt":"公司要开年度表彰大会，帮我做个颁奖流程的PPT，一共6个奖项"},
+{"id":"Q20","domain":"agent-prompt","lang":"zh","prompt":"帮我给我的烘焙工作室写个微信客服机器人的提示词，要用 {{customer_name}} 称呼客人，价格表在 {{price_list}} 里，查不到的就说让老板亲自回复"}
+]
