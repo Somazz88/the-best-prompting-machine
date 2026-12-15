@@ -1,0 +1,17 @@
+[
+ {"id": "T01", "kind": "pos", "set": "tone", "arm": "hook3", "prompt": "yo can u make me a lil widget that shows how many days till my bday lol"},
+ {"id": "T02", "kind": "pos", "set": "tone", "arm": "hook3", "prompt": "啊啊啊我想要一个网页 就是那种 可以记我每天喝了几杯水的 你懂吧 越简单越好 急急急"},
+ {"id": "T03", "kind": "pos", "set": "tone", "arm": "hook3", "prompt": "嗯 那个 我想做个视频啊 就是 呃 我家猫 它每天早上都会 跳到我床上 踩我脸 然后 我想把这个弄成那种 搞笑的 短视频 发抖音 呃 对 大概十几秒吧 哦不对 二十秒"},
+ {"id": "T04", "kind": "pos", "set": "tone", "arm": "hook3", "prompt": "帮我搞個app 記數用嘅 要靚 我唔識寫code"},
+ {"id": "T05", "kind": "pos", "set": "tone", "arm": "hook3", "prompt": "make me a logo for my bakery its called Sunny Crumbs idk anything about design pls 🙏🙏"},
+ {"id": "T06", "kind": "pos", "set": "tone", "arm": "hook3", "prompt": "这破PPT老板明天就要 讲Q3销售的 帮我弄一下 快"},
+ {"id": "T07", "kind": "pos", "set": "tone", "arm": "hook3", "prompt": "i wanna learn guitar but i only got like 20 min a day, can u make me a plan"},
+ {"id": "T08", "kind": "pos", "set": "tone", "arm": "hook3", "prompt": "写个小红书文案卖我自己做的手工皂 薰衣草味 要那种种草感 别太假 别用一堆emoji"},
+ {"id": "T09", "kind": "pos", "set": "tone", "arm": "hook3", "prompt": "my dog grooming biz needs a website asap, i cant code, make it look legit not like 2005"},
+ {"id": "T10", "kind": "pos", "set": "tone", "arm": "hook3", "prompt": "给我整一个chrome插件 一键把网页里的英文单词翻成中文 悬停显示那种"},
+ {"id": "U01", "kind": "neg", "set": "tone", "arm": "hook3", "prompt": "lol thx bro thats perfect"},
+ {"id": "U02", "kind": "neg", "set": "tone", "arm": "hook3", "prompt": "这个报错啥意思啊 TypeError: Cannot read properties of undefined (reading 'map')"},
+ {"id": "U03", "kind": "neg", "set": "tone", "arm": "hook3", "prompt": "牛逼 就这样"},
+ {"id": "U04", "kind": "neg", "set": "tone", "arm": "hook3", "prompt": "wait whats the difference between a widget and an app"},
+ {"id": "U05", "kind": "neg", "set": "tone", "arm": "hook3", "prompt": "把那个按钮改成红色 快点"}
+]
