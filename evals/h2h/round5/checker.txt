@@ -1,0 +1,4 @@
+linshenkx  answers 20  errors 2  notes median 0  ✗ branch 2 [Q02,Q13]
+lyra       answers 20  errors 0  notes median 384  ! long_notes 9 [Q01,Q02,Q03,Q05,Q06,Q07,Q09,Q11,Q20]; ! too_many_placeholders 2 [Q03,Q12]; ! quote_changed 1 [Q07]
+ours       answers 20  errors 1  notes median 431  ! long_notes 5 [Q07,Q09,Q11,Q19,Q20]; ✗ branch 1 [Q14]
+sharpen    answers 20  errors 0  notes median 0  
