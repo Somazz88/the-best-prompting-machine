@@ -1,0 +1,4 @@
+M1-draft typical 1.48 (max 7.78)  seam max 25.47 at frame 241
+M1-fix typical 1.49 (max 7.80)  seam max 23.94 at frame 241
+N1-draft typical 0.83 (max 2.09)  seam max 7.50 at frame 241
+N1-fix typical 0.82 (max 2.20)  seam max 1.98 at frame 235
