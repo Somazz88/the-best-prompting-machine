@@ -1,0 +1,15 @@
+{
+  "name": "somazz88",
+  "description": "Prompt Upgrader: turn a rough request into an expert prompt, automatically.",
+  "owner": {
+    "name": "Somazz88",
+    "url": "https://github.com/Somazz88"
+  },
+  "plugins": [
+    {
+      "name": "prompt-upgrader",
+      "source": "./",
+      "description": "Upgrades rough requests into expert prompts across 20 domains, automatically."
+    }
+  ]
+}

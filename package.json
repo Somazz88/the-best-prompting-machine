@@ -1,7 +1,7 @@
 {
   "name": "prompt-upgrader",
-  "version": "0.1.0",
-  "description": "Turn a plain-language request into an expert-level prompt. 20 domains (video, animation, storyboard, image, UI, coding, app building, writing, data, research, slides, agent prompts and more). Ships as an Agent Skill, an MCP server, a web page and a single-file system prompt.",
+  "version": "0.2.0",
+  "description": "Turn a plain-language request into an expert-level prompt. 20 domains (video, animation, storyboard, image, UI, coding, app building, writing, data, research, slides, agent prompts and more). Ships as a Claude Code plugin that upgrades automatically, an Agent Skill, an MCP server, a web page and a single-file system prompt.",
   "type": "module",
   "license": "MIT",
   "bin": {
@@ -11,6 +11,8 @@
   "files": [
     "skills",
     "mcp",
+    "hooks",
+    ".claude-plugin",
     "dist",
     "README.md",
     "README.en.md",
@@ -33,7 +35,8 @@
     "model-context-protocol",
     "claude",
     "chatgpt",
-    "vibe-coding"
+    "vibe-coding",
+    "claude-code-plugin"
   ],
   "dependencies": {
     "@modelcontextprotocol/server": "^2.5.0",

@@ -79,7 +79,38 @@ Why these 20: [docs/sources.md](docs/sources.md) (in Chinese). Requests outside 
 
 ## Install
 
-### 1. Agent Skill (Claude Code, Codex, Cursor and others)
+| You use | Install | Does it upgrade on its own? |
+|---|---|---|
+| Claude Code (terminal, desktop, VS Code, JetBrains) | **the plugin** (option 1) | Yes, as soon as it is installed; no need to say "upgrade". Measured below |
+| Codex, Cursor, GitHub Copilot, Gemini CLI and other agents with Agent Skills | the skill (option 2) | When you ask; to make it automatic, paste a paragraph into AGENTS.md (not tested) |
+| Claude Desktop, Windsurf and other MCP clients | the MCP server (option 3) | Depends on the client; not tested |
+| ChatGPT, Gemini or Claude chat on the web | the system prompt (option 4) or the web page (option 5) | Every time, if you give it its own GPT, Gem or Project |
+
+### 1. Claude Code plugin (recommended, upgrades automatically)
+
+In Claude Code, type:
+
+```
+/plugin install prompt-upgrader --marketplace Somazz88/prompt-upgrader
+```
+
+The one-step install needs Claude Code 2.1.275 or later. On older versions, run `/plugin marketplace add Somazz88/prompt-upgrader`, then `/plugin install prompt-upgrader@somazz88`. Node.js is not needed.
+
+Then just talk as usual. The plugin holds two things: the upgrader skill, and a hook that runs each time you send a message. The hook adds a reminder of about 180 words for Claude ([hooks/auto-upgrade.txt](hooks/auto-upgrade.txt)):
+- If the message asks you to make or work something out (a page, copy, an image, a data analysis, a comparison that ends in a recommendation, research, a study plan, instructions for another AI...), use the upgrader first, even if it looks simple.
+- If you can do the work here, show a "what I understood" of at most 15 lines, then do it.
+- If it needs photo editing, an image, video, music or 3D model you do not have here, deliver the upgraded prompt, even if a file is missing.
+- Answer as usual for one-line factual questions, explaining code or errors, small edits, exact values, chat, follow-ups and requests that are already detailed.
+
+Claude makes the call, not a keyword list. To turn it off: `/plugin disable prompt-upgrader`.
+
+**Measured** (Claude Code 2.1.329, Sonnet, one run per request, personal settings not loaded; scripts and every run in [evals/auto-trigger/](evals/auto-trigger/)):
+- The reminder went through three versions. The shipped one loaded the upgrader on its own for 5 of 6 new requests that were never used while writing it. The miss was "fix my Python script": Claude looked for the script, found none, and stopped to ask for it. Six is a small sample, so read it as direction only.
+- 8 messages that should not be upgraded (a concept question, an error question, explain this code, a small edit, a one-word fix, thanks, write this exact line): 0 false triggers.
+- Skill only, no hook: 0 of 4 picked up the upgrader on their own. The hook is what makes it automatic.
+- Cost: a reminder of about 250 tokens on each message.
+
+### 2. Agent Skill (Codex, Cursor, GitHub Copilot, Gemini CLI and others)
 
 ```
 npx skills add Somazz88/prompt-upgrader
@@ -87,9 +118,9 @@ npx skills add Somazz88/prompt-upgrader
 
 Needs Node.js 22.20 or later (a requirement of the [skills CLI](https://github.com/vercel-labs/skills)). Or copy the `skills/upgrader` folder into `~/.claude/skills/` (Claude Code) or wherever your agent reads skills.
 
-Then say "upgrade this prompt: ...", or just give a rough task. To make your agent upgrade every rough request before acting, see [integrations/auto-upgrade.md](integrations/auto-upgrade.md).
+Then say "upgrade this prompt: ...". To make your agent upgrade every rough request before acting, see [integrations/auto-upgrade.md](integrations/auto-upgrade.md).
 
-### 2. MCP server (Claude Desktop, Cursor, Windsurf and others)
+### 3. MCP server (Claude Desktop, Cursor, Windsurf and others)
 
 Claude Code:
 
@@ -121,14 +152,14 @@ Needs Node.js 20 or later. The server calls no model, so there is no API key: it
 | Prompt `upgrade` | for clients that support MCP prompts |
 | Resources `upgrader://method`, `upgrader://domains/{id}` | the method and guides as text |
 
-### 3. Custom GPTs, Gemini Gems, Claude Projects
+### 4. Custom GPTs, Gemini Gems, Claude Projects
 
 - Paste [dist/system-prompt.md](dist/system-prompt.md) into the instructions (about 7,500 characters, under the 8,000 limit for GPTs).
 - Upload [dist/upgrader-full.md](dist/upgrader-full.md) as a knowledge file.
 
 Only have a plain chat window? Paste `dist/system-prompt.md`, then the one guide for your domain from [skills/upgrader/domains/](skills/upgrader/domains/) (8,000–16,000 characters), then your request. `dist/upgrader-full.md` is close to 200,000 characters: too long to paste into most chat windows, so upload it as a knowledge file instead. Or use the web page below, which picks the guide for you.
 
-### 4. Web page
+### 5. Web page
 
 `web/index.html` is a single-file page with nothing to install: type a request, copy the full instruction, paste it into any AI chat. Opened inside Claude, it can upgrade directly.
 
@@ -140,6 +171,7 @@ Everything is in [evals/](evals/): the requests, every arm's inputs and outputs,
 - **Handing the prompt to an agent:** on a bug fix and a sales-data question, the raw request and the upgraded one both got it right, a tie. Both tasks were too easy for a strong agent to separate them.
 - **Code checker:** on the round-3 requests, our answers had 0 hard errors; Lyra's had 2, each leaving an either-or for the user. The checker encodes our own rules, so this only shows we kept them.
 - **Domain detection:** on unseen phrasings, 25 of 32 (78%) in the first batch, 17 of 20 (85%) in round 3 and only 12 of 20 (60%) in round 4. Keyword routing is not reliable. So the MCP server lets the host AI choose the domain and uses keywords only as a fallback; the web page lets you override it.
+- **Does the plugin upgrade on its own (Claude Code)?** On 6 new requests never used to write the reminder, 5 loaded the upgrader without being asked; 8 messages that should not be upgraded gave 0 false triggers; with the skill alone and no hook, 0 of 4. Details in [evals/auto-trigger/](evals/auto-trigger/).
 - **Not tested:** whether the upgraded prompts produce better images, video or music. All answering and judging used one model family.
 
 ## Notes
@@ -152,7 +184,7 @@ Everything is in [evals/](evals/): the requests, every arm's inputs and outputs,
 
 ```
 npm install
-npm test          # 100 routing cases + an end-to-end MCP test
+npm test          # routing, the checker, the plugin files and an end-to-end MCP test
 npm run build     # regenerates dist/ and web/index.html from skills/
 ```
 

@@ -1,0 +1,142 @@
+[
+ {
+  "id": "R03",
+  "kind": "pos",
+  "set": "tuned",
+  "arm": "hook2",
+  "prompt": "我们公司是卖净水器的，年会要放一个45秒的开场视频，帮我出个分镜，要热闹一点"
+ },
+ {
+  "id": "R05",
+  "kind": "pos",
+  "set": "tuned",
+  "arm": "hook2",
+  "prompt": "我开了家小花店，母亲节想发朋友圈，帮我做张康乃馨花束的宣传图，99元一束"
+ },
+ {
+  "id": "R06",
+  "kind": "pos",
+  "set": "tuned",
+  "arm": "hook2",
+  "prompt": "这是我爷爷年轻时的黑白照，脸上有好多划痕，帮我修复一下，顺便上点色"
+ },
+ {
+  "id": "R12",
+  "kind": "pos",
+  "set": "tuned",
+  "arm": "hook2",
+  "prompt": "帮我设计一个给老人用的手机挂号小程序首页，字要大，按钮少一点"
+ },
+ {
+  "id": "R13",
+  "kind": "pos",
+  "set": "tuned",
+  "arm": "hook2",
+  "prompt": "I have a Google Sheet of my freelance invoices with client, amount and date columns. how do I make a chart of income per month?"
+ },
+ {
+  "id": "R17",
+  "kind": "pos",
+  "set": "tuned",
+  "arm": "hook2",
+  "prompt": "find out if electric toothbrushes actually clean better than manual ones, i want real studies not ads"
+ },
+ {
+  "id": "R18",
+  "kind": "pos",
+  "set": "tuned",
+  "arm": "hook2",
+  "prompt": "我初三，帮我复习一下勾股定理，再出几道应用题，最好带答案"
+ },
+ {
+  "id": "R20",
+  "kind": "pos",
+  "set": "tuned",
+  "arm": "hook2",
+  "prompt": "Help me write instructions for a custom GPT that answers new hires' HR questions. It should use {{company_name}} and {{hr_email}}, and say it doesn't know when the answer isn't in the handbook."
+ },
+ {
+  "id": "N02",
+  "kind": "pos",
+  "set": "heldout",
+  "arm": "hook2",
+  "prompt": "做个动画讲解红绿灯怎么控制路口车流，给小学生看的"
+ },
+ {
+  "id": "N06",
+  "kind": "pos",
+  "set": "heldout",
+  "arm": "hook2",
+  "prompt": "这张自拍背景太乱了，帮我弄干净点，人别动"
+ },
+ {
+  "id": "N13",
+  "kind": "pos",
+  "set": "heldout",
+  "arm": "hook2",
+  "prompt": "i have sales data in Excel with dates and regions, how do i see which region is growing fastest"
+ },
+ {
+  "id": "N16",
+  "kind": "pos",
+  "set": "heldout",
+  "arm": "hook2",
+  "prompt": "write a short story about a robot who learns to be a lighthouse keeper"
+ },
+ {
+  "id": "N17",
+  "kind": "pos",
+  "set": "heldout",
+  "arm": "hook2",
+  "prompt": "compare notion vs obsidian for a college student, which one should i pick"
+ },
+ {
+  "id": "N19",
+  "kind": "pos",
+  "set": "heldout",
+  "arm": "hook2",
+  "prompt": "下周要给老板汇报新员工培训方案，大概10页，帮我弄个PPT"
+ },
+ {
+  "id": "X1",
+  "kind": "neg",
+  "arm": "hook2",
+  "prompt": "git rebase 和 merge 有什么区别？",
+  "set": "neg"
+ },
+ {
+  "id": "X2",
+  "kind": "neg",
+  "arm": "hook2",
+  "prompt": "把 index.html 里的标题改成蓝色",
+  "set": "neg"
+ },
+ {
+  "id": "X3",
+  "kind": "neg",
+  "arm": "hook2",
+  "prompt": "谢谢，先这样吧",
+  "set": "neg"
+ },
+ {
+  "id": "X4",
+  "kind": "neg",
+  "arm": "hook2",
+  "prompt": "Write exactly this line to hello.txt and nothing else: Hello world",
+  "set": "neg"
+ },
+ {
+  "id": "X5",
+  "kind": "neg",
+  "set": "neg",
+  "arm": "hook2",
+  "prompt": "这个报错是什么意思：TypeError: Cannot read properties of undefined (reading 'map')"
+ },
+ {
+  "id": "X6",
+  "kind": "neg",
+  "set": "neg",
+  "arm": "hook2",
+  "prompt": "README.md 第 3 行的 teh 改成 the"
+ }
+]

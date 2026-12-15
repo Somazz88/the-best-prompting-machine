@@ -1,0 +1,14 @@
+{
+  "name": "prompt-upgrader",
+  "displayName": "Prompt Upgrader",
+  "version": "0.2.0",
+  "description": "Turns a rough, plain-language request into an expert prompt across 20 domains (video, image, storyboard, UI, coding, apps, writing, data, research, slides, agent prompts and more). A prompt hook reminds Claude to run the upgrader skill whenever you type a new rough request, so you never have to ask.",
+  "author": {
+    "name": "Somazz88",
+    "url": "https://github.com/Somazz88"
+  },
+  "homepage": "https://github.com/Somazz88/prompt-upgrader",
+  "repository": "https://github.com/Somazz88/prompt-upgrader",
+  "license": "MIT",
+  "keywords": ["prompt", "prompt-engineering", "prompt-upgrader", "agent-skills", "vibe-coding"]
+}

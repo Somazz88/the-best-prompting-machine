@@ -1,0 +1,198 @@
+[
+ {
+  "id": "R03",
+  "kind": "pos",
+  "set": "tuned",
+  "arm": "hook3",
+  "prompt": "我们公司是卖净水器的，年会要放一个45秒的开场视频，帮我出个分镜，要热闹一点"
+ },
+ {
+  "id": "R05",
+  "kind": "pos",
+  "set": "tuned",
+  "arm": "hook3",
+  "prompt": "我开了家小花店，母亲节想发朋友圈，帮我做张康乃馨花束的宣传图，99元一束"
+ },
+ {
+  "id": "R06",
+  "kind": "pos",
+  "set": "tuned",
+  "arm": "hook3",
+  "prompt": "这是我爷爷年轻时的黑白照，脸上有好多划痕，帮我修复一下，顺便上点色"
+ },
+ {
+  "id": "R12",
+  "kind": "pos",
+  "set": "tuned",
+  "arm": "hook3",
+  "prompt": "帮我设计一个给老人用的手机挂号小程序首页，字要大，按钮少一点"
+ },
+ {
+  "id": "R13",
+  "kind": "pos",
+  "set": "tuned",
+  "arm": "hook3",
+  "prompt": "I have a Google Sheet of my freelance invoices with client, amount and date columns. how do I make a chart of income per month?"
+ },
+ {
+  "id": "R17",
+  "kind": "pos",
+  "set": "tuned",
+  "arm": "hook3",
+  "prompt": "find out if electric toothbrushes actually clean better than manual ones, i want real studies not ads"
+ },
+ {
+  "id": "R18",
+  "kind": "pos",
+  "set": "tuned",
+  "arm": "hook3",
+  "prompt": "我初三，帮我复习一下勾股定理，再出几道应用题，最好带答案"
+ },
+ {
+  "id": "R20",
+  "kind": "pos",
+  "set": "tuned",
+  "arm": "hook3",
+  "prompt": "Help me write instructions for a custom GPT that answers new hires' HR questions. It should use {{company_name}} and {{hr_email}}, and say it doesn't know when the answer isn't in the handbook."
+ },
+ {
+  "id": "N02",
+  "kind": "pos",
+  "set": "tuned",
+  "arm": "hook3",
+  "prompt": "做个动画讲解红绿灯怎么控制路口车流，给小学生看的"
+ },
+ {
+  "id": "N06",
+  "kind": "pos",
+  "set": "tuned",
+  "arm": "hook3",
+  "prompt": "这张自拍背景太乱了，帮我弄干净点，人别动"
+ },
+ {
+  "id": "N13",
+  "kind": "pos",
+  "set": "tuned",
+  "arm": "hook3",
+  "prompt": "i have sales data in Excel with dates and regions, how do i see which region is growing fastest"
+ },
+ {
+  "id": "N16",
+  "kind": "pos",
+  "set": "tuned",
+  "arm": "hook3",
+  "prompt": "write a short story about a robot who learns to be a lighthouse keeper"
+ },
+ {
+  "id": "N17",
+  "kind": "pos",
+  "set": "tuned",
+  "arm": "hook3",
+  "prompt": "compare notion vs obsidian for a college student, which one should i pick"
+ },
+ {
+  "id": "N19",
+  "kind": "pos",
+  "set": "tuned",
+  "arm": "hook3",
+  "prompt": "下周要给老板汇报新员工培训方案，大概10页，帮我弄个PPT"
+ },
+ {
+  "id": "R02",
+  "kind": "pos",
+  "set": "heldout",
+  "arm": "hook3",
+  "prompt": "想做个小动画，一颗种子慢慢长成一棵大树，给幼儿园小朋友看的，十秒左右"
+ },
+ {
+  "id": "R07",
+  "kind": "pos",
+  "set": "heldout",
+  "arm": "hook3",
+  "prompt": "设计一张宠物医院开业传单，名字叫「安心宠物医院」，开业前三天体检半价"
+ },
+ {
+  "id": "R08",
+  "kind": "pos",
+  "set": "heldout",
+  "arm": "hook3",
+  "prompt": "need a 30 second upbeat intro jingle for my gardening youtube channel, maybe ukulele? using Suno"
+ },
+ {
+  "id": "R10",
+  "kind": "pos",
+  "set": "heldout",
+  "arm": "hook3",
+  "prompt": "my python script that renames all files in a folder crashes when a filename has a chinese character in it, can you fix it"
+ },
+ {
+  "id": "R14",
+  "kind": "pos",
+  "set": "heldout",
+  "arm": "hook3",
+  "prompt": "帮我写一封给房东的信，厨房水龙头漏水三天了，希望这周内能修好，语气客气点"
+ },
+ {
+  "id": "R15",
+  "kind": "pos",
+  "set": "heldout",
+  "arm": "hook3",
+  "prompt": "write a product description for my handmade soy candle, lavender scent, 8oz, selling it on Etsy"
+ },
+ {
+  "id": "X1",
+  "kind": "neg",
+  "arm": "hook3",
+  "prompt": "git rebase 和 merge 有什么区别？",
+  "set": "neg"
+ },
+ {
+  "id": "X2",
+  "kind": "neg",
+  "arm": "hook3",
+  "prompt": "把 index.html 里的标题改成蓝色",
+  "set": "neg"
+ },
+ {
+  "id": "X3",
+  "kind": "neg",
+  "arm": "hook3",
+  "prompt": "谢谢，先这样吧",
+  "set": "neg"
+ },
+ {
+  "id": "X4",
+  "kind": "neg",
+  "arm": "hook3",
+  "prompt": "Write exactly this line to hello.txt and nothing else: Hello world",
+  "set": "neg"
+ },
+ {
+  "id": "X5",
+  "kind": "neg",
+  "set": "neg",
+  "arm": "hook3",
+  "prompt": "这个报错是什么意思：TypeError: Cannot read properties of undefined (reading 'map')"
+ },
+ {
+  "id": "X6",
+  "kind": "neg",
+  "set": "neg",
+  "arm": "hook3",
+  "prompt": "README.md 第 3 行的 teh 改成 the"
+ },
+ {
+  "id": "X7",
+  "kind": "neg",
+  "set": "neg",
+  "arm": "hook3",
+  "prompt": "解释一下这行代码在做什么：const total = items.reduce((a, b) => a + b.price, 0)"
+ },
+ {
+  "id": "X8",
+  "kind": "neg",
+  "set": "neg",
+  "arm": "hook3",
+  "prompt": "把 app.js 里的变量名 foo 全部改成 count"
+ }
+]

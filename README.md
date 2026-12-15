@@ -68,7 +68,38 @@ AVOID: no readable text, no logos, no watermark; the card stays rigid; no cuts, 
 
 ## 安装
 
-### 1. Agent Skill（Claude Code、Codex、Cursor 等）
+| 你在用 | 装这个 | 会不会自动升级 |
+|---|---|---|
+| Claude Code（终端、桌面版、VS Code、JetBrains） | **插件**（第 1 种） | 会，装上就生效，不用说「升级」。实测见下 |
+| Codex、Cursor、GitHub Copilot、Gemini CLI 等支持 Skill 的 agent | Skill（第 2 种） | 你说「升级」才会；想每次自动，往 AGENTS.md 贴一段话（没实测） |
+| Claude Desktop、Windsurf 等支持 MCP 的客户端 | MCP 服务器（第 3 种） | 看客户端，没实测 |
+| ChatGPT、Gemini、Claude 的网页聊天 | 系统提示（第 4 种）或网页版（第 5 种） | 专门建一个 GPT、Gem 或 Project 给它用，就每次都会 |
+
+### 1. Claude Code 插件（推荐，自动升级）
+
+在 Claude Code 里输入：
+
+```
+/plugin install prompt-upgrader --marketplace Somazz88/prompt-upgrader
+```
+
+一步装好需要 Claude Code 2.1.275 以上。旧版本分两步：先 `/plugin marketplace add Somazz88/prompt-upgrader`，再 `/plugin install prompt-upgrader@somazz88`。不需要装 Node.js。
+
+装好后照常说话。插件里有两样东西：升级器 Skill，和一个你每发一条消息就运行的钩子。钩子给 Claude 加一段约 180 个英文词的提醒（[hooks/auto-upgrade.txt](hooks/auto-upgrade.txt)），大意是：
+- 这条消息要你做东西或得出结论（做页面、写文案、出图、分析数据、比较后给推荐、查资料、出学习计划、给别的 AI 写指令……），就先用升级器，哪怕看起来简单。
+- 你自己能做的，先给不超过 15 行的「我理解的任务」，再动手。
+- 要用到这里没有的修图、出图、视频、音乐、3D 模型的，交升级后的 prompt，缺文件也先交。
+- 一句话能答的事实问题、解释代码或报错、只改一处、给具体数值、闲聊、接着做的、已经写得很细的，照常回答。
+
+判断由 Claude 来做，不靠关键词。不想自动了：`/plugin disable prompt-upgrader`。
+
+**实测**（Claude Code 2.1.329，Sonnet，每条跑一次，不读个人设置；脚本和每次运行的结果在 [evals/auto-trigger/](evals/auto-trigger/)）：
+- 提醒改了三版。现在这版在 6 条改提醒时从没用过的新需求上，5 条自动调用了升级器。漏掉的一条是「修 Python 脚本」：它先去找脚本文件，没找到就停下来要文件。样本小，只能说明大方向。
+- 8 条不该升级的（问概念、问报错、解释代码、改一处、改一个词、道谢、照写一行）：0 次误触发。
+- 只装 Skill、不装钩子：4 条里 0 条自动调用。所以「自动」靠的是钩子。
+- 代价：每条消息多一段约 250 token 的提醒。
+
+### 2. Agent Skill（Codex、Cursor、GitHub Copilot、Gemini CLI 等）
 
 ```
 npx skills add Somazz88/prompt-upgrader
@@ -76,9 +107,9 @@ npx skills add Somazz88/prompt-upgrader
 
 需要 Node.js 22.20 以上（[skills CLI](https://github.com/vercel-labs/skills) 的要求）。也可以手动装：把 `skills/upgrader` 整个文件夹复制到 `~/.claude/skills/`（Claude Code）或你的 agent 读取 skills 的目录。
 
-装好后说「升级一下这个 prompt：……」，或者直接给一句粗糙的任务。想让它每次都自动先升级再动手，见 [integrations/auto-upgrade.md](integrations/auto-upgrade.md)。
+装好后说「升级一下这个 prompt：……」。想让它每次都自动先升级再动手，见 [integrations/auto-upgrade.md](integrations/auto-upgrade.md)。
 
-### 2. MCP 服务器（Claude Desktop、Cursor、Windsurf 等）
+### 3. MCP 服务器（Claude Desktop、Cursor、Windsurf 等）
 
 Claude Code：
 
@@ -110,14 +141,14 @@ Claude Desktop（`claude_desktop_config.json`）、Cursor（`.cursor/mcp.json`�
 | 提示词 `upgrade` | 支持 prompts 的客户端里可以直接选 |
 | 资源 `upgrader://method`、`upgrader://domains/{id}` | 方法和手册原文 |
 
-### 3. GPTs、Gemini Gems、Claude Projects
+### 4. GPTs、Gemini Gems、Claude Projects
 
 - 把 [dist/system-prompt.md](dist/system-prompt.md) 贴进说明框（7,500 字左右，放得进 GPTs 的 8,000 字上限）。
 - 把 [dist/upgrader-full.md](dist/upgrader-full.md) 上传为知识文件。
 
 只有一个普通聊天窗口？先贴 `dist/system-prompt.md`，再贴 [skills/upgrader/domains/](skills/upgrader/domains/) 里对应领域的那一份（8,000–16,000 字），然后说你的需求。`dist/upgrader-full.md` 有近 20 万字，一次贴不进大多数聊天窗口，只适合当知识文件上传。或者直接用下面的网页版，它会自动挑手册。
 
-### 4. 网页版
+### 5. 网页版
 
 `web/index.html` 是一个单文件网页，什么都不用装：输入一句话，复制完整指令，粘到任何 AI 聊天里。在 Claude 里打开时，可以直接点「直接升级」。
 
@@ -129,6 +160,7 @@ Claude Desktop（`claude_desktop_config.json`）、Cursor（`.cursor/mcp.json`�
 - **真交给 agent 去做**：修 bug、算订单数据两道题，原话和升级后的版本都做对了，打平。题对强 agent 太容易，没分出高下。
 - **代码检查器**：在第三轮新题上，我们的回答 0 处硬伤，Lyra 有 2 处把「二选一」留给了用户。检查器查的是我们自己定的规矩，所以这只说明我们守住了自己的规矩。
 - **自动判断领域**：在没见过的说法上，第一批 32 条对 25 条（78%），第三轮 20 条对 17 条（85%），第四轮 20 条只对 12 条（60%）。关键词路由不可靠。所以 MCP 优先让宿主 AI 自己选领域，关键词只兜底；网页上的判断可以手动改。
+- **装了插件会不会自动升级（Claude Code）**：6 条从没用来调提醒的新需求里，5 条自动调用了升级器；8 条不该升级的，0 次误触发；只装 Skill 不装钩子是 0/4。详见 [evals/auto-trigger/](evals/auto-trigger/)。
 - **没测的**：升级后的 prompt 喂给生图、视频、音乐工具，成品是不是更好。答题和裁判都是同一家族的模型。
 
 ## 说明
@@ -141,18 +173,20 @@ Claude Desktop（`claude_desktop_config.json`）、Cursor（`.cursor/mcp.json`�
 
 ```
 npm install
-npm test          # 路由 100 条 + MCP 端到端测试
+npm test          # 路由、检查器、插件文件、MCP 端到端测试
 npm run build     # 从 skills/ 重新生成 dist/ 和 web/index.html
 ```
 
 ```
 skills/upgrader/SKILL.md        方法（9 步）
 skills/upgrader/domains/        20 份领域手册 + 模板
+.claude-plugin/                 Claude Code 插件和 marketplace 清单
+hooks/                          自动升级的钩子：发消息时给 Claude 的提醒
 mcp/                            MCP 服务器（core.js 是纯函数，网页版也用它）
 dist/                           生成的 GPTs / Gems / Projects 文件
 web/                            网页版模板和生成结果
 evals/                          实测
-integrations/                   自动升级的配置片段
+integrations/                   其他 agent 的自动升级配置片段
 docs/sources.md                 为什么是这 20 个领域
 docs/benchmarks/                各领域对照官方指南和标杆写法的记录
 docs/comparison.md              和 GitHub 上 19 个升级器 / 优化器的横评

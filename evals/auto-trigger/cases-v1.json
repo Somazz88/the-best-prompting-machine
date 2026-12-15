@@ -1,0 +1,98 @@
+[
+ {
+  "id": "R03",
+  "kind": "pos",
+  "arm": "hook",
+  "prompt": "我们公司是卖净水器的，年会要放一个45秒的开场视频，帮我出个分镜，要热闹一点"
+ },
+ {
+  "id": "R05",
+  "kind": "pos",
+  "arm": "hook",
+  "prompt": "我开了家小花店，母亲节想发朋友圈，帮我做张康乃馨花束的宣传图，99元一束"
+ },
+ {
+  "id": "R06",
+  "kind": "pos",
+  "arm": "hook",
+  "prompt": "这是我爷爷年轻时的黑白照，脸上有好多划痕，帮我修复一下，顺便上点色"
+ },
+ {
+  "id": "R12",
+  "kind": "pos",
+  "arm": "hook",
+  "prompt": "帮我设计一个给老人用的手机挂号小程序首页，字要大，按钮少一点"
+ },
+ {
+  "id": "R13",
+  "kind": "pos",
+  "arm": "hook",
+  "prompt": "I have a Google Sheet of my freelance invoices with client, amount and date columns. how do I make a chart of income per month?"
+ },
+ {
+  "id": "R17",
+  "kind": "pos",
+  "arm": "hook",
+  "prompt": "find out if electric toothbrushes actually clean better than manual ones, i want real studies not ads"
+ },
+ {
+  "id": "R18",
+  "kind": "pos",
+  "arm": "hook",
+  "prompt": "我初三，帮我复习一下勾股定理，再出几道应用题，最好带答案"
+ },
+ {
+  "id": "R20",
+  "kind": "pos",
+  "arm": "hook",
+  "prompt": "Help me write instructions for a custom GPT that answers new hires' HR questions. It should use {{company_name}} and {{hr_email}}, and say it doesn't know when the answer isn't in the handbook."
+ },
+ {
+  "id": "X1",
+  "kind": "neg",
+  "arm": "hook",
+  "prompt": "git rebase 和 merge 有什么区别？"
+ },
+ {
+  "id": "X2",
+  "kind": "neg",
+  "arm": "hook",
+  "prompt": "把 index.html 里的标题改成蓝色"
+ },
+ {
+  "id": "X3",
+  "kind": "neg",
+  "arm": "hook",
+  "prompt": "谢谢，先这样吧"
+ },
+ {
+  "id": "X4",
+  "kind": "neg",
+  "arm": "hook",
+  "prompt": "Write exactly this line to hello.txt and nothing else: Hello world"
+ },
+ {
+  "id": "R05",
+  "kind": "pos",
+  "arm": "skillonly",
+  "prompt": "我开了家小花店，母亲节想发朋友圈，帮我做张康乃馨花束的宣传图，99元一束"
+ },
+ {
+  "id": "R12",
+  "kind": "pos",
+  "arm": "skillonly",
+  "prompt": "帮我设计一个给老人用的手机挂号小程序首页，字要大，按钮少一点"
+ },
+ {
+  "id": "R13",
+  "kind": "pos",
+  "arm": "skillonly",
+  "prompt": "I have a Google Sheet of my freelance invoices with client, amount and date columns. how do I make a chart of income per month?"
+ },
+ {
+  "id": "R17",
+  "kind": "pos",
+  "arm": "skillonly",
+  "prompt": "find out if electric toothbrushes actually clean better than manual ones, i want real studies not ads"
+ }
+]
