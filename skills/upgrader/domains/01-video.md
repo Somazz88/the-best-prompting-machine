@@ -16,7 +16,7 @@ keywords: [视频, 镜头, 运镜, 文生视频, 图生视频, 首尾帧, 短片
 > **没说工具时的默认**：
 > - 写英文 prompt，按「主流长 prompt 视频模型」写。
 > - 时长取工具实际能选的、最接近 6 秒的值（见 §6），一镜到底，不写对白音轨。
-> - 默认：竖屏 9:16，给短视频平台；用户提到 YouTube、广告或横屏就改成 16:9。
+> - 画幅看片子在哪放：抖音、小红书、Reels、TikTok 这类竖屏平台 → 9:16；YouTube、B 站、官网、横版广告、活动大屏 → 16:9。没说平台，按这类片子最常放的地方定（宠物、搞笑、生活随拍多发竖屏；风景、产品展示、电影感短片多用横屏），写进「我替你定了」。
 
 ## 1. 行家会写清的槽位
 
@@ -108,6 +108,7 @@ From the reference frame: <要发生的变化，2 拍以内>. <哪些东西保�
 
 | 坑 | 怎么写 |
 |---|---|
+| 排除项拆到一个工具没有的「负向提示词」栏里，或者列一长串排除词 | 先看工具有没有这一栏。可灵 3.0、4.0 的 API 只有一个 prompt 字段，正向和负向都写在里面；排除项只写和这一镜有关的几条。可灵 4.0 指南提醒：默认可能自带字幕和背景音乐，不要就明写 no subtitles、no background music |
 | 写了五步变化，模型只做了头尾，中间跳掉 | 几秒的镜头最多 2–3 拍。要更多步，拆成几段分别生成，剪辑时接起来 |
 | 写 sad、angry，出来是夸张表情 | 写成肌肉和动作：lips press into a thin line, a visible swallow, eyes stay on the screen without blinking |
 | 只写 cinematic，画面很普通 | 先叫出画法名：desert noir、90s Hong Kong action film、tilt-shift miniature |
@@ -125,7 +126,7 @@ From the reference frame: <要发生的变化，2 拍以内>. <哪些东西保�
 
 > 能力会变，以官方文档为准。下面是写法上的差异，不是参数表。
 
-- **时长（截至 2026-12，以官方为准）**：Veo 3.1 一段 4、6 或 8 秒；可灵 VIDEO 3.0 一段 3–15 秒，可在一次里排最多 6 镜；Sora 的时长和画幅由 API 参数 seconds、size 设，写在 prompt 里不生效，它的指南还说两段 4 秒拼起来常比一段 8 秒稳；Runway 建议每条 10 秒内。prompt 里的秒数要等于这次实际生成的秒数，动作拍数跟着砍。
+- **时长（截至 2026-12，以官方为准）**：Veo 3.1 一段 4、6 或 8 秒；可灵 VIDEO 3.0 一段 3–15 秒，可在一次里排最多 6 镜；可灵 4.0 一段 3–30 秒，不写时长默认 10 秒；Sora 的时长和画幅由 API 参数 seconds、size 设，写在 prompt 里不生效，它的指南还说两段 4 秒拼起来常比一段 8 秒稳；Runway 建议每条 10 秒内。prompt 里的秒数要等于这次实际生成的秒数，动作拍数跟着砍。
 - **一条 prompt 一个运镜、一件事**：Runway、Sora、Seedance 的官方指南都这样要求，每条要能独立成立，不写「然后」。简单镜头写短（Sora 指南：短 prompt 给模型发挥空间），长而细的只用在要严格连贯的镜头。
 - **会出声的模型**：能写对白、环境声、音效。对白写原文加说话方式（whispers、shouts）。各家写法不同：Veo 用引号包对白，加 SFX:、Ambient noise: 标签；Sora 把对白放在画面描述下单独一块，4 秒的镜头只放一两句；可灵每句台词标说话人；Seedance 指南用不同括号区分台词、音效、配乐、字幕，符号以官方为准。不出声的模型别写声音。
 - **自动扩写开关**（prompt enhance / optimizer）：开着的时候，写短而准的四件事就够了：谁在做什么、镜头固定还是在动、说什么话、在哪里。
@@ -156,6 +157,7 @@ CONSTRAINTS: the cat keeps four legs and one tail; exactly one glass is on the t
 - 加了结尾小反转（舔爪装没事）：搞笑片在梗之后多一拍反应。只加一拍，没加新人物。
 - 镜头固定在桌子高度：喜剧靠演员动作，固定机位也最不容易出错。
 - 杯子掉出画面只留声音：避开最难生成的水花和碎片。
+- 竖屏 9:16：用户没说发在哪；猫的搞笑片最常发在竖屏短视频平台，所以这样定，并写进「我替你定了」。
 - 限制写成肯定句（桌上始终只有一个杯子、猫保持四条腿）。
 
 ### 示例 2
@@ -176,6 +178,7 @@ CONSTRAINTS: the cat keeps four legs and one tail; exactly one glass is on the t
 - 光有了来源：站牌灯箱和车灯。车灯扫过脸是光的一拍变化，暖光过去又回到冷光，比写「孤独的氛围」有力。
 - 一个运镜贯穿两镜：极缓慢推近，终点写成「胸口以上的近景」，模型知道停在哪。
 - 用中文分镜脚本、不卡精确秒数：可灵、Seedance 这类中文原生模型吃这种格式；总长写「约 6 秒」。
+- 竖屏 9:16：用户没说发在哪；这种一个人的氛围短片最常发在抖音、小红书，所以这样定，并写进「我替你定了」。
 
 ## 8. 怎么验
 
@@ -191,5 +194,7 @@ CONSTRAINTS: the cat keeps four legs and one tail; exactly one glass is on the t
 - Google Cloud Blog · Ultimate prompting guide for Veo 3.1：https://cloud.google.com/blog/products/ai-machine-learning/ultimate-prompting-guide-for-veo-3-1 —— 五段公式：镜头 + 主体 + 动作 + 场景 + 风格与氛围；时间戳分段；对白和音效标签；一段 4、6 或 8 秒。
 - OpenAI · Sora 2 Prompting Guide：https://developers.openai.com/cookbook/examples/sora/sora2_prompting_guide —— 时长和画幅用 API 参数设；一镜一个运镜一个动作；对白单独一块。
 - Runway · AI video prompting guide：https://runway.com/resources/ai-video-prompting-guide —— 一条一个动作，正向描述想要的效果。
+- 可灵 4.0 API · 文生视频：https://kling.ai/document-api/api/video/4-0/text-to-video —— 只有一个 prompt 字段，「可包含正向和负向描述」；时长 3–30 秒，不写默认 10 秒；画幅默认 16:9。
+- 可灵 4.0 使用手册：https://kling.ai/document-api/api/usage-guide/kling-4-0 —— 先写想要的；模型可能默认加字幕和背景音乐，不要就明写；排除项别写成一长串。
 - 可灵 · Kling AI prompt guide：https://kling.ai/blog/kling-ai-prompt-guide —— 主体、动作、场景、镜头、光、情绪；台词标说话人。
 - 火山方舟 · Doubao-Seedance-2.0 提示词指南：https://docs.volcengine.com/docs/82379/1587797 —— 按「镜头 N」写、不强卡秒数、每镜一种运镜、约束词避免字幕水印。

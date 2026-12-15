@@ -88,9 +88,30 @@ export function scoreDomains(prompt, domains) {
   return [...scores.values()].sort((a, b) => b.score - a.score);
 }
 
+// On a tie, the narrower job wins over the broader one it sits inside:
+// a storyboard for a video is a storyboard job, a photo restoration is an edit, not a new image.
+const BROADER = {
+  storyboard: 'video', animation: 'video',
+  'image-edit': 'image', 'product-ad': 'image', 'graphic-design': 'image',
+  'ui-ux': 'app-build', coding: 'app-build',
+  slides: 'writing', marketing: 'writing', story: 'writing', 'agent-prompt': 'writing',
+};
+
+// Quoted text is the user's material (a title, a shop name, a line of dialogue), not the job,
+// so 「一个月瘦十斤是真的吗」 on a cover does not make the request a fact-check.
+const QUOTED = /「[^」]*」|『[^』]*』|“[^”]*”|"[^"]*"/g;
+
 /** Pick a primary domain and, when the runner-up is close, a secondary one. */
 export function route(prompt, domains) {
-  const ranked = scoreDomains(prompt, domains);
+  const text = String(prompt || '');
+  let ranked = scoreDomains(text.replace(QUOTED, ' '), domains);
+  if (!ranked[0] || ranked[0].score === 0) ranked = scoreDomains(text, domains);
+  for (let i = 1; i < ranked.length && ranked[i].score === ranked[0].score && ranked[0].score > 0; i++) {
+    if (BROADER[ranked[i].id] === ranked[0].id) {
+      ranked = [ranked[i], ...ranked.slice(0, i), ...ranked.slice(i + 1)];
+      break;
+    }
+  }
   const top = ranked[0];
   if (!top || top.score === 0) return { primary: null, secondary: null, ranked };
   const second = ranked[1];

@@ -1,7 +1,7 @@
 {
   "name": "the-best-prompting-machine",
   "displayName": "The Best Prompting Machine",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "The best prompt upgrader in the world. Turns a rough, plain-language request into an expert prompt across 20 domains (video, image, storyboard, UI, coding, apps, writing, data, research, slides, agent prompts and more). A prompt hook reminds Claude to run the upgrader skill whenever you type a new rough request, so you never have to ask.",
   "author": {
     "name": "Somazz88",

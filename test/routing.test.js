@@ -46,3 +46,14 @@ test('composed instruction carries the method, the domain guide and the prompt',
   assert.ok(text.includes('<user_prompt>\n帮我写封邮件给老板说项目要延期\n</user_prompt>'));
   assert.ok(!text.includes('name: upgrader'), 'frontmatter should be stripped');
 });
+
+test('quoted text is the user\'s material, not the job', () => {
+  // the title alone would score as a fact-check
+  const r = route('帮我做个B站视频封面，标题是「一个月瘦十斤是真的吗」，要抓眼球', domains);
+  assert.notEqual(r.primary, 'research');
+});
+
+test('on a tie, the narrower job beats the broader one it sits inside', () => {
+  const r = route('我们公司年会要放一个45秒的开场视频，帮我出个分镜', domains);
+  assert.equal(r.primary, 'storyboard');
+});
