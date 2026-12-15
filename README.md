@@ -117,7 +117,7 @@ AVOID: no readable text, no logos, no watermark; the card stays rigid; no cuts, 
 
 一步装好需要 Claude Code 2.1.275 以上。旧版本分两步：先 `/plugin marketplace add Somazz88/the-best-prompting-machine`，再 `/plugin install the-best-prompting-machine@somazz88`。不需要装 Node.js。0.3.0 之前用旧名 `prompt-upgrader` 装过的：先 `/plugin uninstall prompt-upgrader`，再按上面重新装，以后才收得到更新。
 
-装好后，想升级时说「升级一下这个 prompt：……」，或者输入 `/the-best-prompting-machine:upgrader` 再跟上你的原话。默认只交升级后的 prompt；想让它升级完接着做，就说「升级完直接做」。
+装好后，想升级时说「升级一下这个 prompt：……」，它交回升级后的 prompt，拿去别的工具用。也可以输入 `/the-best-prompting-machine:upgrader` 再跟上一句要它做的事（比如「做一个海边日落的动画」）：这时它会先升级，再接着动手做（实测一次是这样）。只要 prompt，就用前一种说法。
 
 #### 为什么关掉自动升级
 
@@ -128,6 +128,8 @@ AVOID: no readable text, no logos, no watermark; the card stays rigid; no cuts, 
 - 更早两次用 Higgsfield 出视频和图、做网页（没做盲评），也没看出升级版更好。
 
 所以在找到稳定赢过原话的写法之前，0.4.0 拿掉了钩子：插件不会在你没开口时改写你的话。两次动画比较的升级稿、做动画用的输入、成品 HTML 和裁判原话都在 [evals/rendered/](evals/rendered/)。
+
+0.4.0 发版前在 Claude Code 里实测（Sonnet，每条跑一次）：4 条以前会被自动升级的随口需求，0 条加载升级器；2 条明说要升级 prompt 的，2 条都加载了；用斜杠命令的那条也加载了，然后接着去规划怎么做动画。
 
 **0.3.2 及更早的自动触发实测**（只作记录。Claude Code 2.1.329，Sonnet，每条跑一次，不读个人设置；脚本和每次运行的结果在 [evals/auto-trigger/](evals/auto-trigger/)）：
 - 6 条改提醒时从没用过的新需求，5 条自动调用了升级器。

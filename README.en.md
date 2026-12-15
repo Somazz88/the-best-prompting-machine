@@ -128,7 +128,7 @@ In Claude Code, type:
 
 The one-step install needs Claude Code 2.1.275 or later. On older versions, run `/plugin marketplace add Somazz88/the-best-prompting-machine`, then `/plugin install the-best-prompting-machine@somazz88`. Node.js is not needed. If you installed it before 0.3.0 under the old name `prompt-upgrader`, run `/plugin uninstall prompt-upgrader` and install it again as above to keep getting updates.
 
-Then, when you want an upgrade, say "upgrade this prompt: ...", or type `/the-best-prompting-machine:upgrader` followed by your words. By default it hands back the upgraded prompt; to have it carry the work out too, say "upgrade it and then do it".
+Then, when you want an upgrade, say "upgrade this prompt: ..." and it hands back the upgraded prompt for another tool. You can also type `/the-best-prompting-machine:upgrader` followed by something you want done (say, "make a beach sunset animation"): then it upgrades the request and goes on to do the work (that is what it did in one test run). For the prompt alone, use the first form.
 
 #### Why automatic upgrading is off
 
@@ -139,6 +139,8 @@ The plugin in 0.3.2 and earlier carried a hook that reminded Claude, on every me
 - Two earlier comparisons with Higgsfield video and images and a web page (not judged blind) did not show the upgrade doing better either.
 
 So until we find a way of writing that reliably beats the raw words, 0.4.0 removes the hook: the plugin never rewrites your messages on its own. The upgrades, the builders' inputs, the finished HTML and the judges' words from both animation comparisons are in [evals/rendered/](evals/rendered/).
+
+Checked in Claude Code before the 0.4.0 release (Sonnet, one run each): of 4 casual requests the old version upgraded on its own, 0 loaded the upgrader; both explicit requests to upgrade a prompt did; the slash-command run loaded it too, then went on to plan the animation build.
 
 **Automatic triggering in 0.3.2 and earlier** (kept as a record. Claude Code 2.1.329, Sonnet, one run per request, personal settings not loaded; scripts and every run in [evals/auto-trigger/](evals/auto-trigger/)):
 - 5 of 6 new requests never used while writing the reminder loaded the upgrader on their own.
