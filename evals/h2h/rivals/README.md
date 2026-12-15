@@ -6,6 +6,7 @@
 |---|---|---|---|
 | linshenkx | `user-prompt-professional.ts` | `https://raw.githubusercontent.com/linshenkx/prompt-optimizer/878f6fda44dc09fa094f89329fa2d55e5c818248/packages/core/src/services/template/default-templates/user-optimize/user-prompt-professional.ts`（「专业优化」模板，中文版） | AGPL-3.0 |
 | lyra | `lyra.md` | `https://unpkg.com/@jasondark/proompt@0.1.0-alpha.7/dist/commands/lyra/proompt.md`（网上流传的 Lyra 元 prompt，一份打包好的版本） | 不明 |
+| sharpen | `sharpen-SKILL.md` | `https://raw.githubusercontent.com/cursor/plugins/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack/skills/sharpen/SKILL.md`（Lauren Tan 的 pstack 里的 `/sharpen`） | MIT |
 | bolt | 不用下载 | `https://raw.githubusercontent.com/stackblitz/bolt.new/eda10b121221b30825a4c16eec5da1fd3eb1eb99/app/routes/api.enhancer.ts`：它的增强指令只有两句，`build-arms.mjs` 里照原文写了 | MIT |
 | plain | 不用下载 | 对照组，只说「Improve this prompt so that it gets better results from an AI. Return the improved prompt.」 | — |
 

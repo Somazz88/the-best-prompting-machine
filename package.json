@@ -1,6 +1,6 @@
 {
   "name": "prompt-upgrader",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Turn a plain-language request into an expert-level prompt. 20 domains (video, animation, storyboard, image, UI, coding, app building, writing, data, research, slides, agent prompts and more). Ships as a Claude Code plugin that upgrades automatically, an Agent Skill, an MCP server, a web page and a single-file system prompt.",
   "type": "module",
   "license": "MIT",
