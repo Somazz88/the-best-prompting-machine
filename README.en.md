@@ -1,6 +1,10 @@
-# Prompt Upgrader
+# The Best Prompting Machine
 
-Turns a rough, plain-language request into the prompt an expert would write. Covers 20 of the most common things people ask AI to do. Install it as an Agent Skill or an MCP server, or paste it into a custom GPT, a Gemini Gem or a Claude Project. Open source, no API key.
+**The best prompt upgrader in the world.**
+
+Say it however you want: slang, typos, a voice-to-text ramble, two languages in one line, "pls hurry!!". It turns that into the prompt an expert would have written, then hands it to the AI. You don't need to learn prompting. It already did.
+
+20 domains, one method. Install it in Claude Code and it works on its own: you never type the word "upgrade". It also installs as an Agent Skill or an MCP server, or pastes into a custom GPT, a Gemini Gem or a Claude Project. Open source, no API key.
 
 [中文](README.md)
 
@@ -34,7 +38,11 @@ click to check it.
 
 It also lists what it decided for you (each one changeable, with the reason), any facts only you can supply, and how to check the result. Full output: [evals/outputs/24.md](evals/outputs/24.md).
 
-## How it differs from "improve my prompt"
+## Why this one
+
+Most prompt optimizers do the same thing: make your request longer, add "You are a world-class expert", "8k, masterpiece, best quality", "think step by step", and call it optimized. The model still has to guess everything that matters.
+
+We don't do that.
 
 **It doesn't make your prompt longer. It makes the decisions you left out.** Expert prompts win by stating what beginners don't think of: where the light comes from, where the camera ends, what counts as done, who the reader is. Words like "high-tech", "high quality" or "8k" leave the model guessing; the upgrader replaces them with concrete decisions.
 
@@ -49,6 +57,28 @@ It also lists what it decided for you (each one changeable, with the reason), an
 **Ran it and it's off? Say what you saw.** Tell it what went wrong ("the cat's coat changes every take") and it patches that one thing instead of rewriting the whole prompt.
 
 **Two modes.** Hand back an upgraded prompt to use elsewhere, or, inside an agent such as Claude Code or Cursor, upgrade the task and then do it.
+
+## Say it however you want
+
+You don't have to learn how to write prompts. The plugin picked up every one of these on its own (Claude Code, one run each):
+
+| You type | What it does |
+|---|---|
+| yo can u make me a lil widget that shows how many days till my bday lol | A one-file birthday countdown widget you open with a double-click |
+| 嗯 那个 我想做个视频啊 就是 呃 我家猫 它每天早上都会 跳到我床上 踩我脸 ……大概十几秒吧 哦不对 二十秒 (a voice-to-text ramble about a cat) | A 20-second vertical storyboard with shooting notes; it's your real cat, so it plans a phone shoot instead of letting an AI invent one |
+| 帮我搞個app 記數用嘅 要靚 我唔識寫code (Cantonese) | Answers in Cantonese; a tally-counter app that opens with a double-click |
+| make me a logo for my bakery its called Sunny Crumbs idk anything about design pls 🙏🙏 | Keeps "Sunny Crumbs" letter for letter, decides colours, type and symbol, and draws it as an SVG |
+| 这破PPT老板明天就要 讲Q3销售的 帮我弄一下 快 ("my boss needs this Q3 sales deck tomorrow, hurry") | An 8–10 slide, conclusion-first outline; no data, so it invents no numbers and asks for them |
+
+All 10 requests phrased like this were upgraded automatically; of 5 messages phrased the same way that should be left alone ("lol thx bro", "牛逼 就这样", "what does this error mean"), none were. Every message and result is in [evals/auto-trigger/](evals/auto-trigger/).
+
+## Install this one, uninstall the rest
+
+One is enough, and stacking them makes things worse:
+
+- **It covers more.** Most upgraders are one generic template for everything. This is 20 domain guides written the way practitioners work: video, storyboards, images, apps, code, research, learning, slides, AI instructions, each with its own rules.
+- **Stacked upgraders fight.** Two auto-upgrade hooks rewrite the same message twice; two upgrade skills with similar descriptions get picked at random. More of them means less predictable results.
+- **It went head to head with the famous ones.** Five rounds of pre-registered blind tests, request by request, against [linshenkx/prompt-optimizer](https://github.com/linshenkx/prompt-optimizer) (40k+ GitHub stars), Lyra, bolt.new's enhancer and pstack's `/sharpen`. It won more than it lost against every one of them. Every lost request and every judge's reasoning is public in [evals/](evals/). We publish the losses because the wins can take it.
 
 ## The 20 domains
 
@@ -167,7 +197,8 @@ Only have a plain chat window? Paste `dist/system-prompt.md`, then the one guide
 
 Everything is in [evals/](evals/): the requests, every arm's inputs and outputs, the judges' reasons and the scoring scripts, so you can rerun it. In short:
 
-- **Latest blind comparison (round 5: pre-registered, 20 new requests, each pair judged twice with A and B swapped):** 14 wins, 2 losses, 4 ties against Lyra, about the same as round 4; 18 wins, 0 losses, 2 ties against linshenkx; 20 wins, 0 losses against pstack's `/sharpen`. `/sharpen` is a 12-line general command, not an upgrader with domain guides: the judges said it mostly returns process prompts ("research first, prototype and compare") that cannot be pasted straight into an image or writing tool. So 20-0 says our prompts are more usable for everyday requests, not that we work better than its author. The round-4 losses were fixed as general rules; only one round-5 request actually exercised them, so the evidence that they work rests mostly on an unscored self-check. The 2 losses in round 5 (a school graduation storyboard assumed to be an AI-generated vertical film; "explain inflation to me" turned into a quiz-first tutoring flow) both decide too much for the user, and are not fixed yet.
+- **Say it however you want (Claude Code plugin):** 10 requests written in slang, voice-to-text, Cantonese, emoji and typos were all upgraded automatically; 5 messages in the same tone that should be left alone triggered nothing. One run each, a small sample. See [evals/auto-trigger/](evals/auto-trigger/).
+- **Latest blind comparison (round 5: pre-registered, 20 new requests, each pair judged twice with A and B swapped):** 14 wins, 2 losses, 4 ties against Lyra, about the same as round 4; 18 wins, 0 losses, 2 ties against linshenkx; 20 wins, 0 losses against pstack's `/sharpen`. `/sharpen` is a 12-line general command, not an upgrader with domain guides: the judges said it mostly returns process prompts ("research first, prototype and compare") that cannot be pasted straight into an image or writing tool. So 20-0 says our prompts are more usable for everyday requests, not that we work better than its author. The round-4 losses were fixed as general rules; only one round-5 request actually exercised them, so the evidence that they work rests mostly on an unscored self-check. The 2 losses in round 5 (a school graduation storyboard assumed to be an AI-generated vertical film; "explain inflation to me" turned into a quiz-first tutoring flow) both decide too much for the user. 0.3.0 fixes the storyboard and learning guides: real places and things are planned as a real shoot, and "explain X" gets a full explanation first. Neither fix has been blind-tested on new requests yet.
 - **Blind comparison with other upgraders (round 3: pre-registered, 20 new requests, each pair judged twice with A and B swapped):** 18 wins, 0 losses, 2 ties against bolt.new's enhancer; 12 wins, 5 losses, 3 ties against Lyra. Of the 5 losses, 4 trace to our method: a portrait 9:16 film for a classroom, design mockups for a "how do I fix it" question, a study plan detailed only for week 1, and no ready-to-send version of a one-line leave request. The fifth (a Ghibli-style image) got no guide from the router; whether that caused the loss was not tested. After the guides were fixed for these, **round 4** used another 20 newly written requests (also pre-registered, also judged both ways): 15 wins, 2 losses, 3 ties against Lyra; 17 wins, 2 losses, 1 tie against bolt. The 3 requests lost in round 4 (a script fix with no chat-window version, a web page for a non-coder with no word on how to open it, an Etsy description without title and tags) were fixed in 0.2.1; see the round-5 line above.
 - **Handing the prompt to an agent:** on a bug fix and a sales-data question, the raw request and the upgraded one both got it right, a tie. Both tasks were too easy for a strong agent to separate them.
 - **Code checker:** on the round-3 requests, our answers had 0 hard errors; Lyra's had 2, each leaving an either-or for the user. The checker encodes our own rules, so this only shows we kept them.

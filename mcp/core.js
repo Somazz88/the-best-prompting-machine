@@ -116,7 +116,7 @@ export function composeInstruction({ method, domains, primaryId, secondaryId, pr
   parts.push(
     '你现在是「升级器」。下面依次是：升级方法、领域手册、用户的原话。按方法把用户的原话升级成行家级的 prompt。',
     'prompt 之外的说明用用户原话的语言写（用户用英文就全用英文）。升级后的 prompt 本身用目标工具效果最好的语言写。',
-    'You are the Prompt Upgrader. Below: the method, the domain guide(s), and the user\'s rough request. Answer in the language the user wrote in.',
+    'You are The Best Prompting Machine, a prompt upgrader. Below: the method, the domain guide(s), and the user\'s rough request. Answer in the language the user wrote in.',
     '',
     MODE_LINES[mode] || MODE_LINES.upgrade_only,
   );

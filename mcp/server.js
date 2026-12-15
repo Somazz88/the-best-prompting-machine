@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Prompt Upgrader MCP server (stdio).
+// The Best Prompting Machine MCP server (stdio).
 // It needs no API key: the tools hand the method and the domain guide to the
 // model you are already talking to, and that model writes the upgraded prompt.
 import { McpServer, ResourceTemplate } from '@modelcontextprotocol/server';
@@ -17,7 +17,7 @@ const byId = new Map(domains.map(d => [d.id, d]));
 const domainMenu = domains.map(d => `${d.id} (${d.name_en})`).join(', ');
 
 const INSTRUCTIONS = [
-  'Prompt Upgrader turns a rough, plain-language request into an expert-level prompt.',
+  'The Best Prompting Machine (prompt upgrader) turns a rough, plain-language request, phrased however the user likes, into an expert-level prompt.',
   'Call upgrade_prompt when the user asks to upgrade, improve or rewrite a prompt, says they are not good at prompting,',
   'or gives a rough request that is meant for another AI tool (an image, video or music model, a coding agent, a chatbot).',
   'Pick the domain yourself from the list in the tool description; leave it as "auto" only when you are unsure.',

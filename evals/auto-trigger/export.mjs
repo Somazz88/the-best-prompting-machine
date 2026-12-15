@@ -8,6 +8,7 @@ const MARKER = /我理解的任务|我的理解|what I understood|here's what I 
 const scrub = s => s
   .replace(/[A-Za-z]:[\\/][^\s`'"，。）)\]]+/g, '<path>')
   .replace(/\/(?:c|Users|home|tmp)\/[^\s`'"，。）)\]]+/g, '<path>')
+  .replace(/(?:\.\.\.|…)?[\\/]?[^\s`'"，。（）()]*scratchpad[^\s`'"，。（）()]*/gi, '<path>')
   .replace(/\s+/g, ' ').trim();
 for (const c of cases) {
   const f = `${out}/${c.id}-${c.arm}.jsonl`;

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Prompt Upgrader</title>
+<title>The Best Prompting Machine</title>
 <meta name="claude:search" content="An open-source prompt upgrader: type a rough, plain-language request and get an expert-level prompt for video, image, design, coding, app building, writing, data, research, slides and 11 more domains. The page routes the request to a domain guide, then either upgrades it with Claude or gives you the full instruction to paste into any AI chat. Also lists the 20 domain guides and how to install it as an Agent Skill or MCP server. 提示词优化器、prompt 升级器。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -103,7 +103,7 @@ footer p{margin:4px 0}
   <div class="wrap">
     <div class="top">
       <div>
-        <h1 data-t="title">升级器</h1>
+        <h1 data-t="title">The Best Prompting Machine</h1>
         <p data-t="tagline">把一句大白话，改写成行家会写的 prompt。20 个最常用的领域，开源，不需要 API key。</p>
       </div>
       <div class="lang" role="group" aria-label="Language">
@@ -212,7 +212,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 
 const T = {
   zh: {
-    title: '升级器', tagline: '把一句大白话，改写成行家会写的 prompt。20 个最常用的领域，开源，不需要 API key。',
+    title: 'The Best Prompting Machine', tagline: '世界上最好的 prompt 升级器。你怎么说都行，它写成行家的 prompt。20 个领域，开源，不需要 API key。',
     srcLabel: '你的一句话', tryLabel: '试试这些：', domainLabel: '领域', toolLabel: '要给哪个 AI 用（选填）',
     toolPh: '例如 Midjourney、可灵、Claude Code、Lovable', modeUp: '只升级', modeDo: '升级后直接做',
     run: '直接升级', stop: '停止', copy: '复制完整指令', copied: '已复制',
@@ -252,7 +252,7 @@ const T = {
     sample: '做一个咖啡倒进杯子的慢动作视频',
   },
   en: {
-    title: 'Prompt Upgrader', tagline: 'Turns a rough, plain-language request into the prompt an expert would write. 20 of the most common domains. Open source, no API key.',
+    title: 'The Best Prompting Machine', tagline: 'The best prompt upgrader in the world. Say it however you want; it writes the prompt an expert would. 20 domains. Open source, no API key.',
     srcLabel: 'Your rough request', tryLabel: 'Try one:', domainLabel: 'Domain', toolLabel: 'Which AI is it for (optional)',
     toolPh: 'e.g. Midjourney, Veo, Claude Code, Lovable', modeUp: 'Upgrade only', modeDo: 'Upgrade, then do it',
     run: 'Upgrade now', stop: 'Stop', copy: 'Copy full instruction', copied: 'Copied',
@@ -375,7 +375,7 @@ function refresh() {
 function applyLang() {
   const t = T[lang];
   document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
-  document.title = lang === 'zh' ? '升级器 · Prompt Upgrader' : 'Prompt Upgrader';
+  document.title = 'The Best Prompting Machine';
   for (const el of document.querySelectorAll('[data-t]')) { const v = t[el.dataset.t]; if (typeof v === 'string') el.textContent = v; }
   $('lang-zh').setAttribute('aria-pressed', String(lang === 'zh'));
   $('lang-en').setAttribute('aria-pressed', String(lang === 'en'));

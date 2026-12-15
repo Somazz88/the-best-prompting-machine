@@ -33,7 +33,7 @@ writeFileSync(out('dist/system-prompt.md'), systemPrompt + '\n');
 
 // 2. one-file knowledge base
 const full = [
-  '# 升级器 · Prompt Upgrader（完整版）',
+  '# The Best Prompting Machine · 升级器（完整版）',
   '',
   '这个文件 = 升级方法 + 20 份领域手册。可以作为 GPTs / Gemini Gems / Claude Projects 的知识文件，也可以整份贴给任何 AI。',
   '',

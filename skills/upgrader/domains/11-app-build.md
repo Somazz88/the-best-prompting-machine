@@ -2,7 +2,7 @@
 id: app-build
 name: 从零做 App / 网站 / 小工具
 name_en: Building an app, site or tool from scratch (vibe coding)
-keywords: [做个App, 做个网站, 做个小工具, 小程序, 网页, 网站, 应用, 原型, prototype, MVP, 记账, 待办, 预约, 后台, 管理系统, 小游戏, 游戏原型, vibe coding, 氛围编程, Lovable, Bolt, v0, Replit, Replit Agent, Claude Code, Cursor, Windsurf, Base44, Firebase Studio, 全栈, 登录, 注册, 数据库, 部署, 上线, web app, SaaS, PWA, build an app, build a, an app, app, 做一个网页, 从零做]
+keywords: [做个App, 做个网站, 做个小工具, 小程序, 网页, 网站, 应用, 原型, prototype, MVP, 记账, 待办, 预约, 后台, 管理系统, 小游戏, 游戏原型, vibe coding, 氛围编程, Lovable, Bolt, v0, Replit, Replit Agent, Claude Code, Cursor, Windsurf, Base44, Firebase Studio, 全栈, 登录, 注册, 数据库, 部署, 上线, web app, SaaS, PWA, build an app, build a, an app, app, 做一个网页, 从零做, widget, 小组件, 桌面小组件, 浏览器插件, chrome插件, chrome 插件, 浏览器扩展, browser extension, chrome extension, 油猴脚本, userscript]
 ---
 
 # 从零做 App / 网站 / 小工具
