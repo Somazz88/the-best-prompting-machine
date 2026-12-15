@@ -60,25 +60,25 @@ We don't do that.
 
 ## Say it however you want
 
-You don't have to learn how to write prompts. The plugin picked up every one of these on its own (Claude Code, one run each):
+You don't have to learn how to write prompts. The plugin picked up every one of these on its own (Claude Code, one run each, in plan mode, so the right column is the plan it settled on, not a finished build):
 
 | You type | What it does |
 |---|---|
-| yo can u make me a lil widget that shows how many days till my bday lol | A one-file birthday countdown widget you open with a double-click |
-| 嗯 那个 我想做个视频啊 就是 呃 我家猫 它每天早上都会 跳到我床上 踩我脸 ……大概十几秒吧 哦不对 二十秒 (a voice-to-text ramble about a cat) | A 20-second vertical storyboard with shooting notes; it's your real cat, so it plans a phone shoot instead of letting an AI invent one |
-| 帮我搞個app 記數用嘅 要靚 我唔識寫code (Cantonese) | Answers in Cantonese; a tally-counter app that opens with a double-click |
-| make me a logo for my bakery its called Sunny Crumbs idk anything about design pls 🙏🙏 | Keeps "Sunny Crumbs" letter for letter, decides colours, type and symbol, and draws it as an SVG |
-| 这破PPT老板明天就要 讲Q3销售的 帮我弄一下 快 ("my boss needs this Q3 sales deck tomorrow, hurry") | An 8–10 slide, conclusion-first outline; no data, so it invents no numbers and asks for them |
+| yo can u make me a lil widget that shows how many days till my bday lol | Plans a one-file birthday countdown widget you open with a double-click |
+| 嗯 那个 我想做个视频啊 就是 呃 我家猫 它每天早上都会 跳到我床上 踩我脸 ……大概十几秒吧 哦不对 二十秒 (a voice-to-text ramble about a cat) | Hands over a 20-second vertical storyboard with shooting notes; it's your real cat, so it plans a phone shoot instead of letting an AI invent one |
+| 帮我搞個app 記數用嘅 要靚 我唔識寫code (Cantonese) | Answers in Cantonese throughout; plans a mobile-first tally counter that opens with a double-click and keeps its count after you close it |
+| make me a logo for my bakery its called Sunny Crumbs idk anything about design pls 🙏🙏 | Keeps "Sunny Crumbs" letter for letter, decides colours, type and symbol, and plans to draw it as an SVG |
+| 这破PPT老板明天就要 讲Q3销售的 帮我弄一下 快 ("my boss needs this Q3 sales deck tomorrow, hurry") | Settles an 8–10 slide, conclusion-first outline; no data, so it invents no numbers and asks for them |
 
-All 10 requests phrased like this were upgraded automatically; of 5 messages phrased the same way that should be left alone ("lol thx bro", "牛逼 就这样", "what does this error mean"), none were. Every message and result is in [evals/auto-trigger/](evals/auto-trigger/).
+All 10 requests phrased like this were upgraded automatically; of 5 messages phrased the same way that should be left alone ("lol thx bro", "牛逼 就这样", "what does this error mean"), none were. (That set ran before the 0.3.0 rename. The rename changed the skill name inside the note; on the re-test, 6 of 7 runs that should upgrade did, and neither of 2 that should not triggered.) Every message and result is in [evals/auto-trigger/](evals/auto-trigger/).
 
 ## Install this one, uninstall the rest
 
 One is enough, and stacking them makes things worse:
 
 - **It covers more.** Most upgraders are one generic template for everything. This is 20 domain guides written the way practitioners work: video, storyboards, images, apps, code, research, learning, slides, AI instructions, each with its own rules.
-- **Stacked upgraders fight.** Two auto-upgrade hooks rewrite the same message twice; two upgrade skills with similar descriptions get picked at random. More of them means less predictable results.
-- **It went head to head with the famous ones.** Five rounds of pre-registered blind tests, request by request, against [linshenkx/prompt-optimizer](https://github.com/linshenkx/prompt-optimizer) (40k+ GitHub stars), Lyra, bolt.new's enhancer and pstack's `/sharpen`. It won more than it lost against every one of them. Every lost request and every judge's reasoning is public in [evals/](evals/). We publish the losses because the wins can take it.
+- **Stacked upgraders fight.** Two auto-upgrade hooks each pile their own instructions onto the same message; with two upgrade skills that describe themselves alike, which one the model reaches for is anyone's guess. More of them means less predictable results. (That follows from how hooks and skills work; we have not measured it.)
+- **It went head to head with the famous ones.** Five rounds of blind tests (the last three pre-registered: rules and request fingerprints committed before any answer), request by request, against [linshenkx/prompt-optimizer](https://github.com/linshenkx/prompt-optimizer) (40k+ GitHub stars), Lyra, bolt.new's enhancer and pstack's `/sharpen`. It won more than it lost against every one of them. Not every rival sat every round: Lyra was in all five, linshenkx in rounds 1, 2 and 5, bolt in rounds 1 to 4, `/sharpen` in round 5 only. Every lost request and every judge's reasoning is public in [evals/](evals/). We publish the losses because the wins can take it.
 
 ## The 20 domains
 
@@ -197,7 +197,7 @@ Only have a plain chat window? Paste `dist/system-prompt.md`, then the one guide
 
 Everything is in [evals/](evals/): the requests, every arm's inputs and outputs, the judges' reasons and the scoring scripts, so you can rerun it. In short:
 
-- **Say it however you want (Claude Code plugin):** 10 requests written in slang, voice-to-text, Cantonese, emoji and typos were all upgraded automatically; 5 messages in the same tone that should be left alone triggered nothing. One run each, a small sample. See [evals/auto-trigger/](evals/auto-trigger/).
+- **Say it however you want (Claude Code plugin):** 10 requests written in slang, voice-to-text, Cantonese, emoji and typos were all upgraded automatically; 5 messages in the same tone that should be left alone triggered nothing. One run each, a small sample. That set ran before the rename; after it, 6 of 7 runs that should upgrade did and 0 of 2 false triggers. See [evals/auto-trigger/](evals/auto-trigger/).
 - **Latest blind comparison (round 5: pre-registered, 20 new requests, each pair judged twice with A and B swapped):** 14 wins, 2 losses, 4 ties against Lyra, about the same as round 4; 18 wins, 0 losses, 2 ties against linshenkx; 20 wins, 0 losses against pstack's `/sharpen`. `/sharpen` is a 12-line general command, not an upgrader with domain guides: the judges said it mostly returns process prompts ("research first, prototype and compare") that cannot be pasted straight into an image or writing tool. So 20-0 says our prompts are more usable for everyday requests, not that we work better than its author. The round-4 losses were fixed as general rules; only one round-5 request actually exercised them, so the evidence that they work rests mostly on an unscored self-check. The 2 losses in round 5 (a school graduation storyboard assumed to be an AI-generated vertical film; "explain inflation to me" turned into a quiz-first tutoring flow) both decide too much for the user. 0.3.0 fixes the storyboard and learning guides: real places and things are planned as a real shoot, and "explain X" gets a full explanation first. Neither fix has been blind-tested on new requests yet.
 - **Blind comparison with other upgraders (round 3: pre-registered, 20 new requests, each pair judged twice with A and B swapped):** 18 wins, 0 losses, 2 ties against bolt.new's enhancer; 12 wins, 5 losses, 3 ties against Lyra. Of the 5 losses, 4 trace to our method: a portrait 9:16 film for a classroom, design mockups for a "how do I fix it" question, a study plan detailed only for week 1, and no ready-to-send version of a one-line leave request. The fifth (a Ghibli-style image) got no guide from the router; whether that caused the loss was not tested. After the guides were fixed for these, **round 4** used another 20 newly written requests (also pre-registered, also judged both ways): 15 wins, 2 losses, 3 ties against Lyra; 17 wins, 2 losses, 1 tie against bolt. The 3 requests lost in round 4 (a script fix with no chat-window version, a web page for a non-coder with no word on how to open it, an Etsy description without title and tags) were fixed in 0.2.1; see the round-5 line above.
 - **Handing the prompt to an agent:** on a bug fix and a sales-data question, the raw request and the upgraded one both got it right, a tie. Both tasks were too easy for a strong agent to separate them.
