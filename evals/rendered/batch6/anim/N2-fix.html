@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小火车绕山跑</title>
+<style>
+  html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#000;}
+  canvas{display:block;width:100vw;height:100vh;}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+const W = 540, H = 960, LOOP = 8000;
+let dpr = 1;
+
+function resize(){
+  dpr = window.devicePixelRatio || 1;
+  cv.width = Math.floor(window.innerWidth * dpr);
+  cv.height = Math.floor(window.innerHeight * dpr);
+}
+window.addEventListener('resize', resize);
+resize();
+
+// 轨道（椭圆）
+const CX = 270, CY = 640, RX = 225, RY = 78;
+const TAU = Math.PI * 2;
+
+function trackPos(a){
+  return { x: CX + RX * Math.cos(a), y: CY + RY * Math.sin(a) };
+}
+function depthScale(a){ return 0.68 + 0.32 * (Math.sin(a) + 1) / 2; }
+
+// 弧长表：按轨道实际长度定位，保证车厢间距均匀
+const NSEG = 720;
+const CUM = [0];
+for (let i = 1; i <= NSEG; i++){
+  const p0 = trackPos((i - 1) / NSEG * TAU), p1 = trackPos(i / NSEG * TAU);
+  CUM[i] = CUM[i - 1] + Math.hypot(p1.x - p0.x, p1.y - p0.y);
+}
+const PERIM = CUM[NSEG];
+const START_LEN = CUM[NSEG / 4]; // 角度 π/2 处
+function angleAtLen(L){
+  L = ((L % PERIM) + PERIM) % PERIM;
+  let lo = 0, hi = NSEG;
+  while (hi - lo > 1){
+    const m = (lo + hi) >> 1;
+    if (CUM[m] <= L) lo = m; else hi = m;
+  }
+  const f = (L - CUM[lo]) / (CUM[lo + 1] - CUM[lo] || 1);
+  return ((lo + f) / NSEG * TAU) % TAU;
+}
+
+// 伪随机
+function rnd(i){ const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); }
+
+// 树（前景 & 山坡）
+const trees = [];
+for (let i = 0; i < 26; i++){
+  const x = rnd(i) * 560 - 10;
+  const y = 760 + rnd(i + 50) * 190;
+  trees.push({x, y, s: 0.6 + (y - 740) / 190 * 0.9});
+}
+trees.sort((a,b)=>a.y-b.y);
+const hillTrees = [];
+for (let i = 0; i < 14; i++){
+  const x = 40 + rnd(i + 200) * 460;
+  const y = 520 + rnd(i + 300) * 40;
+  if (Math.abs(x - 270) > 150) hillTrees.push({x, y, s: 0.45});
+}
+
+function drawTree(x, y, s){
+  ctx.fillStyle = '#6b4226';
+  ctx.fillRect(x - 3*s, y - 14*s, 6*s, 14*s);
+  ctx.fillStyle = '#2f7d3a';
+  for (let k = 0; k < 3; k++){
+    ctx.beginPath();
+    ctx.moveTo(x, y - (60 - k*14) * s);
+    ctx.lineTo(x - (22 - k*2) * s, y - (14 + k*10) * s + 0);
+    ctx.lineTo(x + (22 - k*2) * s, y - (14 + k*10) * s);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.fillStyle = 'rgba(255,255,255,0.12)';
+  ctx.beginPath();
+  ctx.moveTo(x, y - 60*s); ctx.lineTo(x - 8*s, y - 40*s); ctx.lineTo(x, y - 42*s);
+  ctx.fill();
+}
+
+function drawSky(t){
+  const g = ctx.createLinearGradient(0, 0, 0, 600);
+  g.addColorStop(0, '#4fa3e0');
+  g.addColorStop(1, '#bfe6ff');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, 620);
+  // 太阳
+  ctx.fillStyle = 'rgba(255,240,170,0.35)';
+  ctx.beginPath(); ctx.arc(430, 140, 62, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#ffe680';
+  ctx.beginPath(); ctx.arc(430, 140, 42, 0, TAU); ctx.fill();
+  // 云（8秒正好飘一圈宽度的整数倍，保证循环无缝）
+  const clouds = [[60,120,1],[300,220,0.8],[180,320,0.6]];
+  clouds.forEach((c, i) => {
+    const span = W + 240;
+    const x = ((c[0] + t * span * (i % 2 ? 1 : 1)) % span) - 120;
+    drawCloud(x, c[1], c[2]);
+  });
+  // 远山
+  ctx.fillStyle = '#8fb8d6';
+  ctx.beginPath();
+  ctx.moveTo(0, 600);
+  ctx.lineTo(0, 470); ctx.lineTo(80, 410); ctx.lineTo(150, 470);
+  ctx.lineTo(380, 450); ctx.lineTo(470, 390); ctx.lineTo(540, 450);
+  ctx.lineTo(540, 600);
+  ctx.fill();
+}
+function drawCloud(x, y, s){
+  ctx.fillStyle = 'rgba(255,255,255,0.92)';
+  ctx.beginPath();
+  ctx.arc(x, y, 26*s, 0, TAU);
+  ctx.arc(x + 30*s, y - 12*s, 32*s, 0, TAU);
+  ctx.arc(x + 62*s, y, 24*s, 0, TAU);
+  ctx.arc(x + 30*s, y + 8*s, 26*s, 0, TAU);
+  ctx.fill();
+}
+
+function drawGround(){
+  const g = ctx.createLinearGradient(0, 520, 0, H);
+  g.addColorStop(0, '#7cc36a');
+  g.addColorStop(1, '#3f9a4a');
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.moveTo(0, 560);
+  ctx.quadraticCurveTo(270, 500, 540, 560);
+  ctx.lineTo(540, H); ctx.lineTo(0, H);
+  ctx.fill();
+  // 轨道下的道砟
+  ctx.strokeStyle = '#b59a74';
+  ctx.lineWidth = 22;
+  ctx.beginPath(); ctx.ellipse(CX, CY, RX, RY, 0, 0, TAU); ctx.stroke();
+}
+
+function drawTrackArc(a0, a1){
+  // 枕木
+  ctx.strokeStyle = '#6e4a2c';
+  for (let i = 0; i < 90; i++){
+    const a = i / 90 * TAU;
+    let inRange = (a0 < a1) ? (a >= a0 && a <= a1) : (a >= a0 || a <= a1);
+    if (!inRange) continue;
+    const s = depthScale(a);
+    const p1 = { x: CX + (RX - 10*s) * Math.cos(a), y: CY + (RY - 6*s) * Math.sin(a) };
+    const p2 = { x: CX + (RX + 10*s) * Math.cos(a), y: CY + (RY + 6*s) * Math.sin(a) };
+    ctx.lineWidth = 4 * s;
+    ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+  }
+  // 两条钢轨
+  ctx.strokeStyle = '#5a5f66';
+  ctx.lineWidth = 2.5;
+  [[-6,-3.5],[6,3.5]].forEach(o => {
+    ctx.beginPath();
+    ctx.ellipse(CX, CY, RX + o[0], RY + o[1], 0, a0, a1);
+    ctx.stroke();
+  });
+}
+
+function drawMountain(){
+  // 主山体
+  ctx.fillStyle = '#7a6a58';
+  ctx.beginPath();
+  ctx.moveTo(40, 650);
+  ctx.lineTo(150, 470);
+  ctx.lineTo(205, 400);
+  ctx.lineTo(270, 255);
+  ctx.lineTo(320, 350);
+  ctx.lineTo(370, 410);
+  ctx.lineTo(500, 650);
+  ctx.closePath();
+  ctx.fill();
+  // 阴影面
+  ctx.fillStyle = '#5e5044';
+  ctx.beginPath();
+  ctx.moveTo(270, 255);
+  ctx.lineTo(320, 350);
+  ctx.lineTo(370, 410);
+  ctx.lineTo(500, 650);
+  ctx.lineTo(300, 650);
+  ctx.lineTo(285, 420);
+  ctx.closePath();
+  ctx.fill();
+  // 山脚绿坡
+  ctx.fillStyle = '#5aa857';
+  ctx.beginPath();
+  ctx.moveTo(30, 660);
+  ctx.quadraticCurveTo(120, 540, 200, 560);
+  ctx.quadraticCurveTo(270, 520, 350, 565);
+  ctx.quadraticCurveTo(440, 540, 510, 660);
+  ctx.closePath();
+  ctx.fill();
+  // 雪顶
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.moveTo(270, 255);
+  ctx.lineTo(304, 320);
+  ctx.lineTo(288, 312);
+  ctx.lineTo(276, 330);
+  ctx.lineTo(262, 310);
+  ctx.lineTo(246, 326);
+  ctx.lineTo(236, 320);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#dde8f0';
+  ctx.beginPath();
+  ctx.moveTo(270, 255); ctx.lineTo(304, 320); ctx.lineTo(288, 312); ctx.lineTo(278, 300);
+  ctx.closePath(); ctx.fill();
+  hillTrees.forEach(tr => drawTree(tr.x, tr.y, tr.s));
+}
+
+// 车厢
+const CARS = [
+  { type: 'loco', color: '#d63a3a' },
+  { type: 'car',  color: '#f2b632' },
+  { type: 'car',  color: '#3a8fd6' },
+  { type: 'car',  color: '#5cbf5a' },
+];
+const GAP = 54; // 沿轨道的车厢间距（像素）
+const MAX_TILT = 0.55;
+
+function drawCarLocal(car, wheelRot){
+  // 局部坐标：车头朝 +x，原点在轨面
+  ctx.fillStyle = '#2b2b2b';
+  ctx.fillRect(-24, -10, 48, 4);
+  if (car.type === 'loco'){
+    // 锅炉
+    ctx.fillStyle = car.color;
+    ctx.fillRect(-6, -28, 30, 18);
+    ctx.fillStyle = '#222';
+    ctx.fillRect(22, -26, 4, 14);
+    // 驾驶室
+    ctx.fillStyle = '#a92a2a';
+    ctx.fillRect(-24, -42, 20, 32);
+    ctx.fillStyle = '#ffe9a8';
+    ctx.fillRect(-20, -38, 12, 10);
+    ctx.fillStyle = '#333';
+    ctx.fillRect(-27, -45, 26, 4);
+    // 烟囱
+    ctx.fillStyle = '#333';
+    ctx.fillRect(12, -40, 7, 12);
+    ctx.fillRect(10, -43, 11, 4);
+    // 车灯
+    ctx.fillStyle = '#fff6a0';
+    ctx.beginPath(); ctx.arc(24, -20, 3, 0, TAU); ctx.fill();
+    // 排障器
+    ctx.fillStyle = '#444';
+    ctx.beginPath(); ctx.moveTo(24, -10); ctx.lineTo(31, -3); ctx.lineTo(24, -3); ctx.fill();
+  } else {
+    ctx.fillStyle = car.color;
+    ctx.fillRect(-22, -34, 44, 24);
+    ctx.fillStyle = 'rgba(0,0,0,0.18)';
+    ctx.fillRect(-22, -16, 44, 6);
+    ctx.fillStyle = '#e8f6ff';
+    ctx.fillRect(-17, -30, 10, 9);
+    ctx.fillRect(-4, -30, 10, 9);
+    ctx.fillRect(9, -30, 9, 9);
+    ctx.fillStyle = '#333';
+    ctx.fillRect(-24, -37, 48, 4);
+    // 连接钩
+    ctx.fillStyle = '#333';
+    ctx.fillRect(22, -12, 6, 3);
+  }
+  // 车轮
+  const wx = car.type === 'loco' ? [-16, 2, 16] : [-13, 13];
+  wx.forEach(x => {
+    ctx.fillStyle = '#222';
+    ctx.beginPath(); ctx.arc(x, -5, 6, 0, TAU); ctx.fill();
+    ctx.strokeStyle = '#bbb'; ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(x + Math.cos(wheelRot) * 5, -5 + Math.sin(wheelRot) * 5);
+    ctx.lineTo(x - Math.cos(wheelRot) * 5, -5 - Math.sin(wheelRot) * 5);
+    ctx.stroke();
+  });
+}
+
+function carTransform(a){
+  const p = trackPos(a);
+  const dx = -RX * Math.sin(a), dy = RY * Math.cos(a);
+  const s = depthScale(a);
+  const ang = Math.atan2(dy, dx);
+  const flip = Math.cos(ang) < 0;
+  let r = flip ? ang + Math.PI : ang;
+  r = Math.atan2(Math.sin(r), Math.cos(r));
+  r = Math.max(-MAX_TILT, Math.min(MAX_TILT, r));
+  return { p, s, r, flip };
+}
+
+function drawCar(car, a, wheelRot){
+  const { p, s, r, flip } = carTransform(a);
+  ctx.save();
+  ctx.translate(p.x, p.y);
+  // 影子
+  ctx.fillStyle = 'rgba(0,0,0,0.18)';
+  ctx.beginPath(); ctx.ellipse(0, 2*s, 26*s, 5*s, 0, 0, TAU); ctx.fill();
+  ctx.rotate(r);
+  if (flip) ctx.scale(-1, 1);
+  // 竖直方向保持直立：只轻微倾斜
+  ctx.scale(s, s);
+  drawCarLocal(car, wheelRot);
+  ctx.restore();
+}
+
+function chimneyPos(a){
+  const { p, s, r, flip } = carTransform(a);
+  // 局部点 (15, -44)
+  let lx = 15, ly = -44;
+  if (flip){ lx = -lx; }
+  return {
+    x: p.x + (lx * Math.cos(r) - ly * Math.sin(r)) * s,
+    y: p.y + (lx * Math.sin(r) + ly * Math.cos(r)) * s,
+    s
+  };
+}
+
+function headAngle(tt){ return angleAtLen(START_LEN + tt * PERIM); }
+
+function drawSmoke(t, back){
+  const step = 0.035; // 每圈约 28 个烟团
+  const life = 0.16;
+  const cur = Math.floor(t / step);
+  for (let j = 0; j < Math.ceil(life / step) + 1; j++){
+    const k = cur - j;
+    let te = k * step;
+    const age = t - te;
+    if (age < 0 || age > life) continue;
+    const a = headAngle(((te % 1) + 1) % 1);
+    const isBack = Math.sin(a) < 0;
+    if (isBack !== back) continue;
+    const cp = chimneyPos(a);
+    const f = age / life;
+    const x = cp.x + Math.sin(k * 1.7) * 8 * f - 10 * f;
+    const y = cp.y - f * 70 * cp.s;
+    const r = (5 + f * 18) * cp.s;
+    ctx.fillStyle = `rgba(245,245,245,${0.85 * (1 - f)})`;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+  }
+}
+
+function frame(now){
+  const t = (now % LOOP) / LOOP;
+  const sc = Math.max(cv.width / W, cv.height / H);
+  ctx.setTransform(sc, 0, 0, sc, (cv.width - W * sc) / 2, (cv.height - H * sc) / 2);
+
+  drawSky(t);
+  drawGround();
+
+  // 后半圈轨道（上方，被山挡住）
+  drawTrackArc(Math.PI, TAU);
+
+  const headLen = START_LEN + t * PERIM;
+  const wheelRot = t * TAU * 12;
+  const list = CARS.map((car, i) => {
+    const a = angleAtLen(headLen - i * GAP);
+    return { car, a, y: trackPos(a).y };
+  });
+
+  // 后方车厢
+  list.filter(o => Math.sin(o.a) < 0).sort((u, v) => u.y - v.y)
+      .forEach(o => drawCar(o.car, o.a, wheelRot));
+  drawSmoke(t, true);
+
+  drawMountain();
+
+  // 前半圈轨道
+  drawTrackArc(0, Math.PI);
+  list.filter(o => Math.sin(o.a) >= 0).sort((u, v) => u.y - v.y)
+      .forEach(o => drawCar(o.car, o.a, wheelRot));
+  drawSmoke(t, false);
+
+  // 前景树
+  trees.forEach(tr => drawTree(tr.x, tr.y, tr.s));
+
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

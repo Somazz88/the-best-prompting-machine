@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>太阳系行星转动</title>
+<style>
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #05070F; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+// ===================== CONFIG（颜色、尺寸、周期都在这里改）=====================
+const CONFIG = {
+  secondsPerEarthYear: 6,            // 1 地球年 = 几秒
+  speeds: [0.5, 1, 2, 4, 8],         // ↑ / ↓ 切换的时间倍率
+  defaultSpeedIndex: 1,              // 默认 ×1
+  maxDt: 0.05,                       // 单帧 dt 上限（秒）
+  orbitAspect: 0.42,                 // 轨道椭圆纵横比（纵/横）
+  maxRxFrac: 0.46,                   // 最外圈横向半径 ≤ 窗口宽度的比例
+  maxRyFrac: 0.46,                   // 最外圈纵向半径 ≤ 窗口高度的比例
+  depthScale: 0.08,                  // 近大远小幅度 ±8%
+  bgCenter: '#0B1030',
+  bgEdge: '#05070F',
+  orbitColor: 'rgba(255,255,255,0.18)',
+  orbitWidthFrac: 0.0015,            // 轨道线宽 / 窗口短边
+  sunRadiusFrac: 0.045,              // 太阳半径 / 窗口短边
+  sunInner: '#FFF3B0',
+  sunOuter: '#FFB02E',
+  sunGlowFrac: 3.2,                  // 光晕半径 = 太阳半径 × 该值
+  ringOuter: 1.8,                    // 土星环外半径 / 土星半径
+  ringInner: 1.3,                    // 土星环内半径 / 土星半径
+  ringAspect: 0.32,                  // 土星环椭圆纵横比
+  ringTilt: -0.38,                   // 土星环倾斜角（弧度）
+  ringColor: 'rgba(214,190,140,0.85)',
+  labelColor: 'rgba(255,255,255,0.62)',
+  labelFontFrac: 0.018,              // 行星名字号 / 窗口高度
+  noteColor: 'rgba(255,255,255,0.62)',
+  noteFontFrac: 0.016,               // 左上角说明字号 / 窗口高度
+  fontFamily: 'system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif',
+  note1: '示意：轨道间距与行星大小非实际比例',
+  // name, 轨道横向半径(占最外圈), 半径(占短边), 颜色, 公转周期(地球年), 起始角(度)
+  planets: [
+    { name: '水星',   orbit: 0.13, size: 0.005, color: '#A8A29B', period: 0.241, start: 25 },
+    { name: '金星',   orbit: 0.20, size: 0.009, color: '#E8C27A', period: 0.615, start: 160 },
+    { name: '地球',   orbit: 0.29, size: 0.010, color: '#3E7BE0', period: 1.000, start: 275 },
+    { name: '火星',   orbit: 0.38, size: 0.007, color: '#D2603A', period: 1.881, start: 80 },
+    { name: '木星',   orbit: 0.54, size: 0.024, color: '#D9A872', period: 11.86, start: 205 },
+    { name: '土星',   orbit: 0.69, size: 0.020, color: '#E4CF9A', period: 29.46, start: 330 },
+    { name: '天王星', orbit: 0.84, size: 0.015, color: '#8FDCE0', period: 84.0,  start: 120 },
+    { name: '海王星', orbit: 1.00, size: 0.014, color: '#3F57D8', period: 164.8, start: 235 }
+  ]
+};
+// ==============================================================================
+
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+const TAU = Math.PI * 2;
+
+let W = 0, H = 0, dpr = 1;
+function resize() {
+  dpr = window.devicePixelRatio || 1;
+  W = window.innerWidth;
+  H = window.innerHeight;
+  canvas.width = Math.max(1, Math.round(W * dpr));
+  canvas.height = Math.max(1, Math.round(H * dpr));
+}
+window.addEventListener('resize', resize);
+resize();
+
+const state = {
+  speedIndex: CONFIG.defaultSpeedIndex,
+  theta: CONFIG.planets.map(p => p.start * Math.PI / 180)
+};
+
+window.addEventListener('keydown', e => {
+  if (e.key === 'ArrowUp') {
+    state.speedIndex = Math.min(CONFIG.speeds.length - 1, state.speedIndex + 1);
+    e.preventDefault();
+  } else if (e.key === 'ArrowDown') {
+    state.speedIndex = Math.max(0, state.speedIndex - 1);
+    e.preventDefault();
+  }
+});
+
+function lighten(hex, k) {
+  const n = parseInt(hex.slice(1), 16);
+  const r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  const f = v => Math.round(v + (255 - v) * k);
+  return 'rgb(' + f(r) + ',' + f(g) + ',' + f(b) + ')';
+}
+function darken(hex, k) {
+  const n = parseInt(hex.slice(1), 16);
+  const r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  const f = v => Math.round(v * (1 - k));
+  return 'rgb(' + f(r) + ',' + f(g) + ',' + f(b) + ')';
+}
+
+function layout() {
+  const m = Math.min(W, H);
+  const cx = W / 2, cy = H / 2;
+  const A = CONFIG.orbitAspect;
+  const rMax = Math.min(CONFIG.maxRxFrac * W, CONFIG.maxRyFrac * H / A);
+  return { m, cx, cy, A, rMax };
+}
+
+function drawBackground() {
+  const R = Math.hypot(W, H) / 2;
+  const g = ctx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, R);
+  g.addColorStop(0, CONFIG.bgCenter);
+  g.addColorStop(1, CONFIG.bgEdge);
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, H);
+}
+
+// half: 'back' = 上半椭圆（太阳后面），'front' = 下半椭圆
+function drawOrbitHalf(L, rx, half) {
+  ctx.beginPath();
+  if (half === 'back') ctx.ellipse(L.cx, L.cy, rx, rx * L.A, 0, Math.PI, TAU);
+  else ctx.ellipse(L.cx, L.cy, rx, rx * L.A, 0, 0, Math.PI);
+  ctx.stroke();
+}
+
+function drawSun(L) {
+  const r = CONFIG.sunRadiusFrac * L.m;
+  const gr = r * CONFIG.sunGlowFrac;
+  const glow = ctx.createRadialGradient(L.cx, L.cy, r * 0.6, L.cx, L.cy, gr);
+  glow.addColorStop(0, 'rgba(255,176,46,0.55)');
+  glow.addColorStop(0.45, 'rgba(255,176,46,0.16)');
+  glow.addColorStop(1, 'rgba(255,176,46,0)');
+  ctx.fillStyle = glow;
+  ctx.beginPath(); ctx.arc(L.cx, L.cy, gr, 0, TAU); ctx.fill();
+  const g = ctx.createRadialGradient(L.cx, L.cy, 0, L.cx, L.cy, r);
+  g.addColorStop(0, CONFIG.sunInner);
+  g.addColorStop(1, CONFIG.sunOuter);
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(L.cx, L.cy, r, 0, TAU); ctx.fill();
+}
+
+function ringHalf(x, y, r, scale, front) {
+  const ro = r * CONFIG.ringOuter, ri = r * CONFIG.ringInner;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(CONFIG.ringTilt);
+  ctx.scale(1, CONFIG.ringAspect);
+  ctx.beginPath();
+  if (front) {
+    ctx.arc(0, 0, ro, 0, Math.PI, false);
+    ctx.arc(0, 0, ri, Math.PI, 0, true);
+  } else {
+    ctx.arc(0, 0, ro, Math.PI, TAU, false);
+    ctx.arc(0, 0, ri, TAU, Math.PI, true);
+  }
+  ctx.closePath();
+  ctx.fillStyle = CONFIG.ringColor;
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawPlanet(L, p, th) {
+  const rx = p.orbit * L.rMax;
+  const s = Math.sin(th);
+  const x = L.cx + rx * Math.cos(th);
+  const y = L.cy - rx * L.A * s;
+  const scale = 1 + CONFIG.depthScale * (-s);       // 前面(s<0)略大，后面略小
+  const r = p.size * L.m * scale;
+  const isSaturn = p.name === '土星';
+
+  if (isSaturn) ringHalf(x, y, r, scale, false);    // 环后半段，先画，会被球体挡住
+
+  const g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.35, r * 0.1, x, y, r);
+  g.addColorStop(0, lighten(p.color, 0.35));
+  g.addColorStop(0.6, p.color);
+  g.addColorStop(1, darken(p.color, 0.35));
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+
+  if (isSaturn) ringHalf(x, y, r, scale, true);     // 环前半段，盖在球体上
+
+  const fs = CONFIG.labelFontFrac * H;
+  ctx.font = fs + 'px ' + CONFIG.fontFamily;
+  ctx.fillStyle = CONFIG.labelColor;
+  ctx.textBaseline = 'middle';
+  const off = r * (isSaturn ? CONFIG.ringOuter : 1) + fs * 0.35;
+  // 靠近右缘时标在左侧，避免被窗口截断
+  const tw = ctx.measureText(p.name).width;
+  if (x + off + tw > W - 2) { ctx.textAlign = 'right'; ctx.fillText(p.name, x - off, y); }
+  else { ctx.textAlign = 'left'; ctx.fillText(p.name, x + off, y); }
+}
+
+function drawNotes() {
+  const fs = CONFIG.noteFontFrac * H;
+  ctx.font = fs + 'px ' + CONFIG.fontFamily;
+  ctx.fillStyle = CONFIG.noteColor;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'top';
+  const pad = fs * 0.8;
+  ctx.fillText(CONFIG.note1, pad, pad);
+  const sp = CONFIG.speeds[state.speedIndex];
+  ctx.fillText('公转周期按真实比例 · 1 地球年 = ' + CONFIG.secondsPerEarthYear + ' 秒 · 当前 ×' + sp, pad, pad + fs * 1.5);
+}
+
+function render() {
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  drawBackground();
+  const L = layout();
+
+  ctx.strokeStyle = CONFIG.orbitColor;
+  ctx.lineWidth = CONFIG.orbitWidthFrac * L.m;
+
+  // 1) 后半轨道 + 在太阳后面的行星
+  for (const p of CONFIG.planets) drawOrbitHalf(L, p.orbit * L.rMax, 'back');
+  const back = [], front = [];
+  CONFIG.planets.forEach((p, i) => {
+    (Math.sin(state.theta[i]) > 0 ? back : front).push(i);
+  });
+  for (const i of back) drawPlanet(L, CONFIG.planets[i], state.theta[i]);
+
+  // 2) 太阳
+  drawSun(L);
+
+  // 3) 前半轨道 + 在太阳前面的行星
+  ctx.strokeStyle = CONFIG.orbitColor;
+  ctx.lineWidth = CONFIG.orbitWidthFrac * L.m;
+  for (const p of CONFIG.planets) drawOrbitHalf(L, p.orbit * L.rMax, 'front');
+  for (const i of front) drawPlanet(L, CONFIG.planets[i], state.theta[i]);
+
+  drawNotes();
+}
+
+let last = null;
+function frame(now) {
+  if (last === null) last = now;
+  let dt = (now - last) / 1000;
+  last = now;
+  if (dt < 0) dt = 0;
+  if (dt > CONFIG.maxDt) dt = CONFIG.maxDt;
+  const mult = CONFIG.speeds[state.speedIndex];
+  CONFIG.planets.forEach((p, i) => {
+    // 角度累加：逆时针（从上往下看），各自匀速
+    state.theta[i] += TAU * dt * mult / (p.period * CONFIG.secondsPerEarthYear);
+    if (state.theta[i] > TAU) state.theta[i] -= TAU;
+  });
+  render();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

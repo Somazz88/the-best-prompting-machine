@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>田野里的风车</title>
+<style>
+  html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#000;}
+  canvas{display:block;width:100vw;height:100vh;}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+(() => {
+  const W = 540, H = 960, LOOP = 8000;
+  const cv = document.getElementById('c');
+  const ctx = cv.getContext('2d');
+  let scale = 1, ox = 0, oy = 0, dpr = 1;
+
+  function resize() {
+    dpr = window.devicePixelRatio || 1;
+    const w = window.innerWidth, h = window.innerHeight;
+    cv.width = Math.round(w * dpr);
+    cv.height = Math.round(h * dpr);
+    scale = Math.max(w / W, h / H);
+    ox = (w - W * scale) / 2;
+    oy = (h - H * scale) / 2;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  // 固定种子随机数，保证每轮画面一致
+  let seed = 12345;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+
+  const TAU = Math.PI * 2;
+
+  // 预生成麦穗
+  const wheat = [];
+  for (let i = 0; i < 170; i++) {
+    const y = 760 + Math.pow(rnd(), 0.7) * 220;
+    const depth = (y - 760) / 220; // 0远 1近
+    wheat.push({
+      x: rnd() * (W + 40) - 20,
+      y,
+      h: 40 + depth * 90 + rnd() * 20,
+      w: 1 + depth * 2,
+      ph: rnd() * TAU,
+      c: rnd()
+    });
+  }
+  wheat.sort((a, b) => a.y - b.y);
+
+  // 预生成小花
+  const flowers = [];
+  for (let i = 0; i < 60; i++) {
+    flowers.push({
+      x: rnd() * W,
+      y: 650 + rnd() * 110,
+      r: 2 + rnd() * 2.5,
+      col: ['#ff6b8a', '#ffffff', '#ffd84a', '#c88bff'][Math.floor(rnd() * 4)],
+      ph: rnd() * TAU
+    });
+  }
+
+  const clouds = [
+    { x: 0,   y: 130, s: 1.1, k: 1 },
+    { x: 260, y: 230, s: 0.8, k: 1 },
+    { x: 480, y: 90,  s: 0.65, k: 2 },
+  ];
+
+  function cloud(x, y, s) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(s, s);
+    ctx.fillStyle = 'rgba(255,255,255,0.95)';
+    ctx.beginPath();
+    ctx.arc(0, 0, 32, 0, TAU);
+    ctx.arc(35, -14, 40, 0, TAU);
+    ctx.arc(75, 0, 30, 0, TAU);
+    ctx.arc(38, 12, 32, 0, TAU);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(200,220,240,0.5)';
+    ctx.beginPath();
+    ctx.ellipse(38, 24, 60, 10, 0, 0, TAU);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function hill(baseY, amp, freq, off, color) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    for (let x = 0; x <= W; x += 6) {
+      const y = baseY + Math.sin(x * freq + off) * amp + Math.sin(x * freq * 2.3 + off * 1.7) * amp * 0.35;
+      ctx.lineTo(x, y);
+    }
+    ctx.lineTo(W, H);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function sail(len) {
+    // 风车叶片：杆 + 格栅帆面
+    ctx.strokeStyle = '#5a3a22';
+    ctx.lineWidth = 6;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(0, -len);
+    ctx.stroke();
+
+    const x0 = 4, x1 = 34, y0 = -28, y1 = -len + 4;
+    ctx.fillStyle = 'rgba(250,240,220,0.92)';
+    ctx.fillRect(x0, y1, x1 - x0, y0 - y1);
+    ctx.strokeStyle = '#7a5434';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(x0, y1, x1 - x0, y0 - y1);
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    for (let y = y1; y < y0; y += 14) {
+      ctx.moveTo(x0, y); ctx.lineTo(x1, y);
+    }
+    ctx.moveTo((x0 + x1) / 2, y1); ctx.lineTo((x0 + x1) / 2, y0);
+    ctx.stroke();
+  }
+
+  function windmill(p) {
+    const cx = 300, by = 640, ty = 390;
+    // 阴影
+    ctx.fillStyle = 'rgba(40,80,30,0.3)';
+    ctx.beginPath();
+    ctx.ellipse(cx + 20, by + 4, 75, 12, 0, 0, TAU);
+    ctx.fill();
+
+    // 塔身
+    const g = ctx.createLinearGradient(cx - 50, 0, cx + 50, 0);
+    g.addColorStop(0, '#f4ead8');
+    g.addColorStop(0.6, '#e6d6b8');
+    g.addColorStop(1, '#bfa984');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(cx - 52, by);
+    ctx.lineTo(cx - 30, ty);
+    ctx.lineTo(cx + 30, ty);
+    ctx.lineTo(cx + 52, by);
+    ctx.closePath();
+    ctx.fill();
+
+    // 砖纹
+    ctx.strokeStyle = 'rgba(150,120,90,0.25)';
+    ctx.lineWidth = 1;
+    for (let y = ty + 20; y < by; y += 22) {
+      const k = (y - ty) / (by - ty);
+      const hw = 30 + 22 * k;
+      ctx.beginPath();
+      ctx.moveTo(cx - hw, y);
+      ctx.lineTo(cx + hw, y);
+      ctx.stroke();
+    }
+
+    // 门
+    ctx.fillStyle = '#6b4226';
+    ctx.beginPath();
+    ctx.moveTo(cx - 16, by);
+    ctx.lineTo(cx - 16, by - 40);
+    ctx.arc(cx, by - 40, 16, Math.PI, 0);
+    ctx.lineTo(cx + 16, by);
+    ctx.fill();
+    ctx.fillStyle = '#d9a441';
+    ctx.beginPath(); ctx.arc(cx + 9, by - 22, 2, 0, TAU); ctx.fill();
+
+    // 窗
+    ctx.fillStyle = '#4a6b8a';
+    ctx.fillRect(cx - 10, by - 140, 20, 26);
+    ctx.strokeStyle = '#6b4226';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(cx - 10, by - 140, 20, 26);
+    ctx.beginPath();
+    ctx.moveTo(cx, by - 140); ctx.lineTo(cx, by - 114);
+    ctx.moveTo(cx - 10, by - 127); ctx.lineTo(cx + 10, by - 127);
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // 顶盖
+    ctx.fillStyle = '#b5482f';
+    ctx.beginPath();
+    ctx.moveTo(cx - 42, ty + 4);
+    ctx.quadraticCurveTo(cx - 40, ty - 60, cx, ty - 64);
+    ctx.quadraticCurveTo(cx + 40, ty - 60, cx + 42, ty + 4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = 'rgba(0,0,0,0.15)';
+    ctx.beginPath();
+    ctx.moveTo(cx + 10, ty - 62);
+    ctx.quadraticCurveTo(cx + 40, ty - 60, cx + 42, ty + 4);
+    ctx.lineTo(cx + 14, ty + 4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#8c3522';
+    ctx.fillRect(cx - 46, ty, 92, 8);
+
+    // 叶片：8 秒转 2 圈，无缝循环
+    const hx = cx, hy = ty - 22;
+    const ang = p * TAU * 2;
+    ctx.save();
+    ctx.translate(hx, hy);
+    ctx.rotate(ang);
+    for (let i = 0; i < 4; i++) {
+      ctx.save();
+      ctx.rotate(i * Math.PI / 2);
+      sail(175);
+      ctx.restore();
+    }
+    ctx.restore();
+
+    // 轮毂
+    ctx.fillStyle = '#4a2e1a';
+    ctx.beginPath(); ctx.arc(hx, hy, 11, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#9c6b3f';
+    ctx.beginPath(); ctx.arc(hx - 2, hy - 2, 5, 0, TAU); ctx.fill();
+  }
+
+  function bird(x, y, s, flap) {
+    ctx.strokeStyle = '#2f3a4a';
+    ctx.lineWidth = 2;
+    ctx.lineCap = 'round';
+    const wy = flap * 7 * s;
+    ctx.beginPath();
+    ctx.moveTo(x - 12 * s, y - wy);
+    ctx.quadraticCurveTo(x - 5 * s, y - 2 * s, x, y);
+    ctx.quadraticCurveTo(x + 5 * s, y - 2 * s, x + 12 * s, y - wy);
+    ctx.stroke();
+  }
+
+  function draw(p) {
+    // 天空
+    const sky = ctx.createLinearGradient(0, 0, 0, 600);
+    sky.addColorStop(0, '#5aa8f0');
+    sky.addColorStop(0.65, '#a9d6f5');
+    sky.addColorStop(1, '#ffe8bf');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, H);
+
+    // 太阳
+    const pulse = 1 + Math.sin(p * TAU) * 0.05;
+    const sg = ctx.createRadialGradient(430, 190, 10, 430, 190, 130 * pulse);
+    sg.addColorStop(0, 'rgba(255,250,210,1)');
+    sg.addColorStop(0.35, 'rgba(255,230,140,0.6)');
+    sg.addColorStop(1, 'rgba(255,230,140,0)');
+    ctx.fillStyle = sg;
+    ctx.beginPath(); ctx.arc(430, 190, 130 * pulse, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#fff6c8';
+    ctx.beginPath(); ctx.arc(430, 190, 42, 0, TAU); ctx.fill();
+
+    // 云：每轮整数圈循环
+    const span = W + 320;
+    for (const c of clouds) {
+      const x = ((c.x + p * span * c.k) % span) - 180;
+      cloud(x, c.y, c.s);
+    }
+
+    // 鸟
+    const bx = p * (W + 200) - 100;
+    const flap = Math.sin(p * TAU * 16);
+    bird(bx, 300 + Math.sin(p * TAU) * 15, 1, flap);
+    bird(bx - 40, 320 + Math.sin(p * TAU + 1) * 15, 0.8, Math.sin(p * TAU * 16 + 1.3));
+    bird(bx - 75, 295 + Math.sin(p * TAU + 2) * 12, 0.7, Math.sin(p * TAU * 16 + 2.4));
+
+    // 远山
+    hill(590, 22, 0.012, 1.0, '#9ccf7a');
+    hill(625, 18, 0.009, 3.2, '#7fbe5c');
+
+    // 风车
+    windmill(p);
+
+    // 中景草地
+    hill(660, 10, 0.008, 0.5, '#67a845');
+
+    // 田垄条纹
+    for (let i = 0; i < 6; i++) {
+      const y0 = 690 + i * 45;
+      ctx.fillStyle = i % 2 ? '#e0b54a' : '#cf9d35';
+      ctx.beginPath();
+      ctx.moveTo(0, y0 + Math.sin(i) * 6);
+      for (let x = 0; x <= W; x += 10) {
+        ctx.lineTo(x, y0 + Math.sin(x * 0.006 + i * 0.8) * 8);
+      }
+      ctx.lineTo(W, H); ctx.lineTo(0, H);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // 小花
+    for (const f of flowers) {
+      if (f.y > 700) continue;
+      const sw = Math.sin(p * TAU * 2 + f.ph) * 1.5;
+      ctx.fillStyle = f.col;
+      ctx.beginPath(); ctx.arc(f.x + sw, f.y, f.r, 0, TAU); ctx.fill();
+    }
+
+    // 麦穗随风摆动
+    for (const s of wheat) {
+      const sway = Math.sin(p * TAU * 2 - s.x * 0.015 + s.ph * 0.3) * (6 + s.h * 0.12);
+      const tx = s.x + sway, tyy = s.y - s.h;
+      ctx.strokeStyle = s.c > 0.5 ? '#b8862a' : '#a37624';
+      ctx.lineWidth = s.w;
+      ctx.beginPath();
+      ctx.moveTo(s.x, s.y);
+      ctx.quadraticCurveTo(s.x + sway * 0.2, s.y - s.h * 0.5, tx, tyy);
+      ctx.stroke();
+      ctx.fillStyle = s.c > 0.5 ? '#f2c85a' : '#e6b443';
+      ctx.save();
+      ctx.translate(tx, tyy);
+      ctx.rotate(sway * 0.025);
+      ctx.beginPath();
+      ctx.ellipse(0, -s.h * 0.09, s.w * 2, s.h * 0.12, 0, 0, TAU);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // 暖色光晕
+    const v = ctx.createRadialGradient(W / 2, H / 2, 300, W / 2, H / 2, 650);
+    v.addColorStop(0, 'rgba(0,0,0,0)');
+    v.addColorStop(1, 'rgba(60,30,0,0.25)');
+    ctx.fillStyle = v;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  const start = performance.now();
+  function frame(now) {
+    const p = ((now - start) % LOOP) / LOOP;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = '#5aa8f0';
+    ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.setTransform(scale * dpr, 0, 0, scale * dpr, ox * dpr, oy * dpr);
+    draw(p);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

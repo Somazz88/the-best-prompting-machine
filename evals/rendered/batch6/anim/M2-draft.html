@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>五只小鸭子过马路</title>
+<style>
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #7cc576; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+const W = 540, H = 960, LOOP = 8;
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+let scale = 1, ox = 0, oy = 0, dpr = 1;
+
+function resize() {
+  dpr = window.devicePixelRatio || 1;
+  const w = window.innerWidth, h = window.innerHeight;
+  cv.width = w * dpr; cv.height = h * dpr;
+  scale = Math.max(w / W, h / H);
+  ox = (w - W * scale) / 2; oy = (h - H * scale) / 2;
+}
+window.addEventListener('resize', resize);
+resize();
+
+// ---------- 鸭子参数 ----------
+const sizes = [1.0, 0.82, 0.68, 0.56, 0.46];
+const walkY = 585;
+const speed = 120;
+const offsets = [0];
+for (let i = 1; i < sizes.length; i++) {
+  offsets[i] = offsets[i - 1] + 40 * (sizes[i - 1] + sizes[i]) + 12;
+}
+const leadStart = -45;
+const roadL = 160, roadR = 380, roadMid = (roadL + roadR) / 2;
+
+// 最后一只鸭子的时间安排
+const lastStart = leadStart - offsets[4];
+const pauseStart = (roadMid - lastStart) / speed;
+const pauseLen = 1.4;
+const pauseEnd = pauseStart + pauseLen;
+const endX = 600;
+const fastSpeed = (endX - roadMid) / (LOOP - 0.1 - pauseEnd);
+
+function duckState(i, t) {
+  if (i < 4) {
+    const x = leadStart - offsets[i] + speed * t;
+    return { x, dist: speed * t, walking: true, look: 0 };
+  }
+  let x, dist, walking = true, look = 0;
+  if (t < pauseStart) {
+    x = lastStart + speed * t; dist = speed * t;
+  } else if (t < pauseEnd) {
+    x = roadMid; dist = speed * pauseStart; walking = false;
+    const k = (t - pauseStart) / pauseLen;
+    // 回头：转过去 → 停一下 → 转回来
+    if (k < 0.25) look = easeInOut(k / 0.25);
+    else if (k < 0.75) look = 1;
+    else look = 1 - easeInOut((k - 0.75) / 0.25);
+  } else {
+    x = roadMid + fastSpeed * (t - pauseEnd);
+    dist = speed * pauseStart + fastSpeed * (t - pauseEnd) * 1.1;
+  }
+  return { x, dist, walking, look };
+}
+
+function easeInOut(k) { return k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; }
+
+// ---------- 背景 ----------
+function drawScene(t) {
+  // 草地
+  ctx.fillStyle = '#7cc576';
+  ctx.fillRect(0, 0, W, H);
+  // 草地纹理
+  ctx.fillStyle = '#6db866';
+  for (let i = 0; i < 40; i++) {
+    const gx = (i * 137) % W, gy = (i * 251) % H;
+    if (gx > roadL - 40 && gx < roadR + 40) continue;
+    ctx.beginPath(); ctx.ellipse(gx, gy, 14, 6, 0, 0, Math.PI * 2); ctx.fill();
+  }
+  // 小花
+  const flowers = [[40, 200], [90, 760], [470, 150], [500, 820], [60, 430], [480, 420]];
+  flowers.forEach(([fx, fy], j) => {
+    ctx.fillStyle = j % 2 ? '#ffffff' : '#ffd1e0';
+    for (let k = 0; k < 5; k++) {
+      const a = k * Math.PI * 2 / 5;
+      ctx.beginPath(); ctx.arc(fx + Math.cos(a) * 5, fy + Math.sin(a) * 5, 4, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = '#ffcc33';
+    ctx.beginPath(); ctx.arc(fx, fy, 3, 0, Math.PI * 2); ctx.fill();
+  });
+  // 人行道
+  ctx.fillStyle = '#d9d2c3';
+  ctx.fillRect(roadL - 34, 0, 34, H);
+  ctx.fillRect(roadR, 0, 34, H);
+  ctx.strokeStyle = '#c4bcab'; ctx.lineWidth = 2;
+  for (let y = 0; y < H; y += 34) {
+    ctx.beginPath(); ctx.moveTo(roadL - 34, y); ctx.lineTo(roadL, y); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(roadR, y); ctx.lineTo(roadR + 34, y); ctx.stroke();
+  }
+  // 马路
+  ctx.fillStyle = '#4a4d55';
+  ctx.fillRect(roadL, 0, roadR - roadL, H);
+  ctx.fillStyle = '#5a5d66';
+  ctx.fillRect(roadL, 0, 5, H); ctx.fillRect(roadR - 5, 0, 5, H);
+  // 中线（黄色虚线，斑马线处断开）
+  ctx.fillStyle = '#f2c94c';
+  for (let y = -10; y < H; y += 60) {
+    if (y + 34 > 500 && y < 650) continue;
+    ctx.fillRect(roadMid - 3, y, 6, 34);
+  }
+  // 斑马线
+  ctx.fillStyle = '#f4f4f4';
+  for (let x = roadL + 12; x < roadR - 10; x += 30) {
+    ctx.fillRect(x, 520, 18, 110);
+  }
+  // 停止线
+  ctx.fillRect(roadL + 8, 498, roadR - roadL - 16, 6);
+  ctx.fillRect(roadL + 8, 646, roadR - roadL - 16, 6);
+
+  drawCar(roadL + 55, 410, Math.PI, '#e8574a');   // 上方车道（往下开，停着等）
+  drawCar(roadR - 55, 745, 0, '#4a90e2');          // 下方车道（往上开，停着等）
+}
+
+function drawCar(cx, cy, rot, color) {
+  ctx.save();
+  ctx.translate(cx, cy); ctx.rotate(rot);
+  ctx.fillStyle = 'rgba(0,0,0,0.2)';
+  roundRect(-34, -58, 72, 120, 16); ctx.fill();
+  ctx.fillStyle = color;
+  roundRect(-36, -62, 72, 120, 16); ctx.fill();
+  ctx.fillStyle = '#bfe3f7';
+  roundRect(-28, -44, 56, 24, 7); ctx.fill();
+  roundRect(-28, 26, 56, 18, 6); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.25)';
+  roundRect(-24, -14, 48, 34, 6); ctx.fill();
+  ctx.fillStyle = '#fff6b0';
+  ctx.beginPath(); ctx.arc(-24, -58, 6, 0, Math.PI * 2); ctx.arc(24, -58, 6, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+
+function roundRect(x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+// ---------- 鸭子 ----------
+function drawDuck(x, y, s, st, isLast, t) {
+  const phase = st.dist * 0.09 / s;
+  const step = st.walking ? Math.sin(phase) : 0;
+  const bob = st.walking ? Math.abs(Math.sin(phase)) * 3 : 0;
+  const tilt = st.walking ? Math.sin(phase) * 0.07 : 0;
+
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(s, s);
+
+  // 影子
+  ctx.fillStyle = 'rgba(0,0,0,0.18)';
+  ctx.beginPath(); ctx.ellipse(0, 2, 30, 7, 0, 0, Math.PI * 2); ctx.fill();
+
+  // 腿
+  ctx.strokeStyle = '#f28c28'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+  ctx.fillStyle = '#f28c28';
+  [[-6, step], [8, -step]].forEach(([lx, sw]) => {
+    const fx = lx + sw * 8, fy = -Math.max(0, sw) * 4;
+    ctx.beginPath(); ctx.moveTo(lx, -14 - bob); ctx.lineTo(fx, fy - 2); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(fx + 4, fy - 1, 7, 3, 0, 0, Math.PI * 2); ctx.fill();
+  });
+
+  ctx.translate(0, -bob);
+  ctx.rotate(tilt);
+
+  // 身体
+  ctx.fillStyle = '#ffd93b';
+  ctx.beginPath();
+  ctx.ellipse(0, -32, 32, 21, 0, 0, Math.PI * 2);
+  ctx.fill();
+  // 尾巴
+  ctx.beginPath();
+  ctx.moveTo(-26, -40); ctx.quadraticCurveTo(-42, -52, -40, -38); ctx.quadraticCurveTo(-36, -28, -24, -28);
+  ctx.fill();
+  // 肚子高光
+  ctx.fillStyle = '#ffe98a';
+  ctx.beginPath(); ctx.ellipse(4, -24, 20, 9, 0, 0, Math.PI * 2); ctx.fill();
+  // 翅膀
+  const flap = st.walking ? Math.sin(phase * 2) * 0.08 : 0;
+  ctx.save();
+  ctx.translate(-4, -36); ctx.rotate(-0.15 + flap);
+  ctx.fillStyle = '#f5c518';
+  ctx.beginPath(); ctx.ellipse(0, 0, 17, 10, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+
+  // 头（可以回头）
+  const look = st.look;
+  const dir = Math.cos(look * Math.PI);          // 1 = 朝前，-1 = 朝后
+  const headX = 18 - look * 10;
+  ctx.save();
+  ctx.translate(headX, -60 - look * 3);
+  ctx.rotate(-tilt * 0.6 + Math.sin(look * Math.PI) * 0.12);
+  // 脖子
+  ctx.fillStyle = '#ffd93b';
+  ctx.beginPath(); ctx.ellipse(0, 12, 10, 12, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.scale(dir === 0 ? 0.01 : dir, 1);
+  ctx.beginPath(); ctx.arc(0, 0, 16, 0, Math.PI * 2); ctx.fill();
+  // 头顶呆毛
+  ctx.strokeStyle = '#f5c518'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(-2, -15); ctx.quadraticCurveTo(2, -24, 8, -20); ctx.stroke();
+  // 嘴
+  ctx.fillStyle = '#f28c28';
+  ctx.beginPath();
+  ctx.moveTo(12, -3); ctx.quadraticCurveTo(28, -2, 28, 3); ctx.quadraticCurveTo(22, 8, 12, 6);
+  ctx.closePath(); ctx.fill();
+  // 眼睛
+  ctx.fillStyle = '#222';
+  ctx.beginPath(); ctx.arc(6, -4, 3.2, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#fff';
+  ctx.beginPath(); ctx.arc(7, -5, 1.1, 0, Math.PI * 2); ctx.fill();
+  // 腮红
+  ctx.fillStyle = 'rgba(255,140,120,0.45)';
+  ctx.beginPath(); ctx.ellipse(2, 5, 4, 2.5, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+
+  ctx.restore();
+
+  // 回头时的小问号
+  if (isLast && look > 0.6) {
+    const a = Math.min(1, (look - 0.6) / 0.3);
+    ctx.save();
+    ctx.globalAlpha = a;
+    ctx.translate(x - 8 * s, y - 100 * s - Math.sin(t * 6) * 2);
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(0, 0, 13, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(4, 10); ctx.lineTo(10, 18); ctx.lineTo(-2, 12); ctx.fill();
+    ctx.fillStyle = '#333';
+    ctx.font = 'bold 18px sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('?', 0, 1);
+    ctx.restore();
+  }
+}
+
+// ---------- 主循环 ----------
+let t0 = null;
+function frame(now) {
+  if (t0 === null) t0 = now;
+  const t = ((now - t0) / 1000) % LOOP;
+
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = '#7cc576';
+  ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.setTransform(scale * dpr, 0, 0, scale * dpr, ox * dpr, oy * dpr);
+
+  drawScene(t);
+
+  // 从后往前画，保证前面的鸭子在上层
+  for (let i = sizes.length - 1; i >= 0; i--) {
+    const st = duckState(i, t);
+    if (st.x < -80 || st.x > W + 80) continue;
+    drawDuck(st.x, walkY, sizes[i] * 1.15, st, i === 4, t);
+  }
+
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

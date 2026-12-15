@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>奶茶店开业</title>
+<style>
+  html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#ffe9d2;}
+  canvas{display:block;width:100vw;height:100vh;}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+(function(){
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+  const W = 540, H = 960, LOOP = 8000;
+  let scale = 1, ox = 0, oy = 0, dpr = 1;
+
+  function resize(){
+    dpr = window.devicePixelRatio || 1;
+    const cw = window.innerWidth, ch = window.innerHeight;
+    canvas.width = Math.round(cw * dpr);
+    canvas.height = Math.round(ch * dpr);
+    scale = Math.min(cw / W, ch / H);
+    ox = (cw - W * scale) / 2;
+    oy = (ch - H * scale) / 2;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  const FONT = '"PingFang SC","Microsoft YaHei","Hiragino Sans GB","Noto Sans CJK SC","Source Han Sans SC",sans-serif';
+
+  // Cup geometry
+  const CUP = { topY: 400, botY: 880, topHalf: 140, botHalf: 105, cx: 270 };
+  const TEA_TOP = 470;
+  function halfAt(y){
+    const t = (y - CUP.topY) / (CUP.botY - CUP.topY);
+    return CUP.topHalf + (CUP.botHalf - CUP.topHalf) * t;
+  }
+
+  // Seeded random so every loop looks the same
+  let seed = 7;
+  function rnd(){ seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+
+  // Pearls: stacked targets at the bottom
+  const R = 17;
+  const pearls = [];
+  const rows = [6, 6, 5, 4];
+  let rowY = CUP.botY - 14 - R;
+  for (let r = 0; r < rows.length; r++){
+    const n = rows[r];
+    const hw = halfAt(rowY) - R - 6;
+    for (let i = 0; i < n; i++){
+      const tx = CUP.cx - hw + (n === 1 ? hw : (2 * hw) * i / (n - 1)) + (rnd() - 0.5) * 6;
+      const ty = rowY + (rnd() - 0.5) * 5;
+      const sy = TEA_TOP + 25 + rnd() * 70;
+      const shw = halfAt(sy) - R - 10;
+      const sx = CUP.cx + (rnd() * 2 - 1) * shw;
+      pearls.push({
+        sx, sy, tx, ty,
+        delay: 0.3 + rnd() * 1.4 + r * 0.25,  // seconds
+        dur: 3.6 + rnd() * 1.2,               // slow sink
+        wob: rnd() * Math.PI * 2
+      });
+    }
+    rowY -= R * 1.75;
+  }
+
+  // Confetti
+  const confetti = [];
+  for (let i = 0; i < 40; i++){
+    confetti.push({
+      x: rnd() * W, y: rnd() * H, s: 5 + rnd() * 6,
+      v: 40 + rnd() * 60, rot: rnd() * 6, vr: (rnd() - 0.5) * 4,
+      c: ['#ff6b6b','#ffd166','#06d6a0','#4cc9f0','#f78c6b','#c77dff'][i % 6]
+    });
+  }
+
+  function easeInOut(t){ return t < 0.5 ? 2*t*t : 1 - Math.pow(-2*t + 2, 2) / 2; }
+  function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
+
+  function cupPath(){
+    ctx.beginPath();
+    ctx.moveTo(CUP.cx - CUP.topHalf, CUP.topY);
+    ctx.lineTo(CUP.cx + CUP.topHalf, CUP.topY);
+    ctx.lineTo(CUP.cx + CUP.botHalf, CUP.botY - 20);
+    ctx.quadraticCurveTo(CUP.cx + CUP.botHalf, CUP.botY, CUP.cx + CUP.botHalf - 20, CUP.botY);
+    ctx.lineTo(CUP.cx - CUP.botHalf + 20, CUP.botY);
+    ctx.quadraticCurveTo(CUP.cx - CUP.botHalf, CUP.botY, CUP.cx - CUP.botHalf, CUP.botY - 20);
+    ctx.closePath();
+  }
+
+  function drawBackground(t){
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#fff3e3');
+    g.addColorStop(1, '#ffd9b3');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+    // soft rays
+    ctx.save();
+    ctx.translate(CUP.cx, 620);
+    ctx.rotate(t * 0.15);
+    ctx.fillStyle = 'rgba(255,255,255,0.35)';
+    for (let i = 0; i < 12; i++){
+      ctx.rotate(Math.PI / 6);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(-40, -700);
+      ctx.lineTo(40, -700);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawConfetti(t){
+    for (const p of confetti){
+      const y = (p.y + p.v * t) % (H + 40) - 20;
+      const x = p.x + Math.sin(t * 1.5 + p.rot) * 12;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(p.rot + p.vr * t);
+      ctx.fillStyle = p.c;
+      ctx.globalAlpha = 0.8;
+      ctx.fillRect(-p.s/2, -p.s/4, p.s, p.s/2);
+      ctx.restore();
+    }
+  }
+
+  function roundRect(x, y, w, h, r){
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function drawText(t){
+    const pop = Math.min(1, t / 0.6);
+    const s = 0.6 + 0.4 * (1 - Math.pow(1 - pop, 3)) + Math.sin(t * 3) * 0.012;
+
+    // Panel behind text for readability
+    ctx.save();
+    ctx.translate(W/2, 175);
+    ctx.scale(s, s);
+    ctx.shadowColor = 'rgba(120,50,10,0.25)';
+    ctx.shadowBlur = 18;
+    ctx.shadowOffsetY = 6;
+    ctx.fillStyle = '#c0392b';
+    roundRect(-250, -125, 500, 250, 30);
+    ctx.fill();
+    ctx.shadowColor = 'transparent';
+    ctx.strokeStyle = '#ffd166';
+    ctx.lineWidth = 5;
+    roundRect(-238, -113, 476, 226, 22);
+    ctx.stroke();
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    // Line 1
+    ctx.font = '900 50px ' + FONT;
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 8;
+    ctx.strokeStyle = '#7a1f14';
+    ctx.strokeText('珍珠奶茶 买一送一', 0, -45);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText('珍珠奶茶 买一送一', 0, -45);
+
+    // Line 2
+    ctx.font = '900 54px ' + FONT;
+    ctx.strokeText('12月21日开业', 0, 48);
+    ctx.fillStyle = '#ffd166';
+    ctx.fillText('12月21日开业', 0, 48);
+    ctx.restore();
+  }
+
+  function drawCup(t){
+    // straw (behind lid top, inside cup)
+    ctx.save();
+    ctx.translate(CUP.cx + 40, 0);
+    ctx.rotate(0.12);
+    ctx.fillStyle = '#ff7aa2';
+    ctx.fillRect(-14, 300, 28, 520);
+    ctx.fillStyle = 'rgba(255,255,255,0.35)';
+    ctx.fillRect(-8, 300, 6, 520);
+    ctx.restore();
+
+    // tea
+    ctx.save();
+    cupPath();
+    ctx.clip();
+    ctx.fillStyle = 'rgba(255,255,255,0.55)';
+    ctx.fillRect(0, CUP.topY, W, CUP.botY - CUP.topY);
+    const tg = ctx.createLinearGradient(0, TEA_TOP, 0, CUP.botY);
+    tg.addColorStop(0, '#e8c39e');
+    tg.addColorStop(1, '#c99467');
+    ctx.fillStyle = tg;
+    ctx.beginPath();
+    ctx.moveTo(0, TEA_TOP);
+    for (let x = 0; x <= W; x += 10){
+      ctx.lineTo(x, TEA_TOP + Math.sin(x * 0.04 + t * 2.4) * 4);
+    }
+    ctx.lineTo(W, CUP.botY);
+    ctx.lineTo(0, CUP.botY);
+    ctx.closePath();
+    ctx.fill();
+
+    // straw seen through tea
+    ctx.save();
+    ctx.translate(CUP.cx + 40, 0);
+    ctx.rotate(0.12);
+    ctx.fillStyle = 'rgba(255,122,162,0.45)';
+    ctx.fillRect(-14, TEA_TOP, 28, 420);
+    ctx.restore();
+
+    // pearls
+    const fade = t > 7.3 ? 1 - (t - 7.3) / 0.7 : (t < 0.3 ? t / 0.3 : 1);
+    ctx.globalAlpha = clamp(fade, 0, 1);
+    for (const p of pearls){
+      const k = easeInOut(clamp((t - p.delay) / p.dur, 0, 1));
+      const x = p.sx + (p.tx - p.sx) * k + Math.sin(t * 2 + p.wob) * 4 * (1 - k);
+      const y = p.sy + (p.ty - p.sy) * k;
+      const pg = ctx.createRadialGradient(x - 5, y - 6, 2, x, y, R);
+      pg.addColorStop(0, '#6b4a3a');
+      pg.addColorStop(0.6, '#2a1710');
+      pg.addColorStop(1, '#140a06');
+      ctx.fillStyle = pg;
+      ctx.beginPath();
+      ctx.arc(x, y, R, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.55)';
+      ctx.beginPath();
+      ctx.arc(x - 6, y - 6, 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // glass highlight
+    ctx.fillStyle = 'rgba(255,255,255,0.28)';
+    ctx.beginPath();
+    ctx.moveTo(CUP.cx - CUP.topHalf + 22, CUP.topY + 10);
+    ctx.lineTo(CUP.cx - CUP.topHalf + 46, CUP.topY + 10);
+    ctx.lineTo(CUP.cx - CUP.botHalf + 40, CUP.botY - 30);
+    ctx.lineTo(CUP.cx - CUP.botHalf + 20, CUP.botY - 30);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // cup outline
+    cupPath();
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = 'rgba(120,70,40,0.55)';
+    ctx.stroke();
+
+    // label band
+    ctx.save();
+    cupPath();
+    ctx.clip();
+    ctx.fillStyle = 'rgba(192,57,43,0.88)';
+    ctx.fillRect(0, 560, W, 70);
+    ctx.fillStyle = '#fff';
+    ctx.font = '900 34px ' + FONT;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('BOBA TEA', CUP.cx, 596);
+    ctx.restore();
+
+    // lid
+    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    ctx.strokeStyle = 'rgba(120,70,40,0.55)';
+    ctx.lineWidth = 5;
+    roundRect(CUP.cx - CUP.topHalf - 14, CUP.topY - 22, (CUP.topHalf + 14) * 2, 28, 12);
+    ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(CUP.cx - CUP.topHalf + 4, CUP.topY - 22);
+    ctx.quadraticCurveTo(CUP.cx, CUP.topY - 110, CUP.cx + CUP.topHalf - 4, CUP.topY - 22);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(255,255,255,0.5)';
+    ctx.fill(); ctx.stroke();
+
+    // straw above lid
+    ctx.save();
+    ctx.translate(CUP.cx + 40, 0);
+    ctx.rotate(0.12);
+    ctx.fillStyle = '#ff7aa2';
+    ctx.fillRect(-14, 300, 28, 50);
+    ctx.restore();
+  }
+
+  function drawBadge(t){
+    const bx = 455, by = 380, r = 52;
+    const wob = Math.sin(t * 4) * 0.08;
+    ctx.save();
+    ctx.translate(bx, by);
+    ctx.rotate(-0.2 + wob);
+    ctx.fillStyle = '#ffd166';
+    ctx.beginPath();
+    for (let i = 0; i < 24; i++){
+      const a = i / 24 * Math.PI * 2;
+      const rr = i % 2 ? r * 0.82 : r;
+      ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#c0392b';
+    ctx.font = '900 30px ' + FONT;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('开业', 0, 1);
+    ctx.restore();
+  }
+
+  const start = performance.now();
+  function frame(now){
+    const t = ((now - start) % LOOP) / 1000;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = '#ffe2c4';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.setTransform(scale * dpr, 0, 0, scale * dpr, ox * dpr, oy * dpr);
+    drawBackground(t);
+    drawConfetti(t);
+    drawCup(t);
+    drawBadge(t);
+    drawText(t);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

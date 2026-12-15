@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>城市夜景 · 灯火渐明</title>
+<style>
+  html,body{margin:0;padding:0;width:100%;height:100%;background:#05060f;overflow:hidden;}
+  canvas{display:block;width:100%;height:100%;}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+(() => {
+  const W = 540, H = 960, LOOP = 8.0;
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+  let dpr = 1, scale = 1, ox = 0, oy = 0;
+
+  function resize() {
+    dpr = window.devicePixelRatio || 1;
+    const vw = window.innerWidth, vh = window.innerHeight;
+    canvas.width = Math.round(vw * dpr);
+    canvas.height = Math.round(vh * dpr);
+    scale = Math.max(vw / W, vh / H);
+    ox = (vw - W * scale) / 2;
+    oy = (vh - H * scale) / 2;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  // 固定种子随机数，城市结构每轮一致
+  function rng(seed) {
+    let s = seed >>> 0;
+    return () => {
+      s = (s + 0x6D2B79F5) >>> 0;
+      let t = s;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  const R = rng(20261216);
+  const rand = (a, b) => a + R() * (b - a);
+
+  const GROUND = 860;
+
+  // 星星
+  const stars = [];
+  for (let i = 0; i < 140; i++) {
+    stars.push({ x: rand(0, W), y: rand(0, 520), r: rand(0.4, 1.4), p: rand(0, 6.28), s: rand(1, 3) });
+  }
+
+  // 建楼
+  const windows = [];
+  function makeLayer(opts) {
+    const list = [];
+    let x = -20;
+    while (x < W + 20) {
+      const w = Math.round(rand(opts.wMin, opts.wMax));
+      const h = Math.round(rand(opts.hMin, opts.hMax));
+      const b = { x, w, h, y: GROUND - h, layer: opts.layer, color: opts.color,
+                  roof: R() < 0.35 ? Math.floor(rand(0, 3)) : -1 };
+      list.push(b);
+      // 窗户格
+      const cw = opts.cell[0], ch = opts.cell[1];
+      const pad = opts.pad;
+      const cols = Math.floor((w - pad * 2) / cw);
+      const rows = Math.floor((h - pad * 2 - 10) / ch);
+      const startX = x + (w - cols * cw) / 2;
+      const style = R();
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          if (R() > opts.density) continue;
+          const wx = startX + c * cw + (cw - opts.win[0]) / 2;
+          const wy = b.y + pad + 6 + r * ch;
+          const tint = R();
+          let col;
+          if (tint < 0.6) col = [255, 210, 120];
+          else if (tint < 0.82) col = [255, 170, 80];
+          else if (tint < 0.95) col = [220, 235, 255];
+          else col = [150, 210, 255];
+          windows.push({
+            x: wx, y: wy, w: opts.win[0], h: opts.win[1],
+            layer: opts.layer, col, bright: opts.layer === 0 ? rand(0.35, 0.6) : rand(0.75, 1),
+            t: 0, flick: R() < 0.25, style
+          });
+        }
+      }
+      x += w + Math.round(rand(opts.gapMin, opts.gapMax));
+    }
+    return list;
+  }
+  const far = makeLayer({ layer: 0, wMin: 40, wMax: 80, hMin: 260, hMax: 560, gapMin: -10, gapMax: 4,
+    color: '#151a36', cell: [9, 12], win: [5, 7], pad: 5, density: 0.55 });
+  const near = makeLayer({ layer: 1, wMin: 62, wMax: 120, hMin: 200, hMax: 520, gapMin: 2, gapMax: 14,
+    color: '#0b0d1c', cell: [14, 18], win: [8, 11], pad: 9, density: 0.8 });
+
+  // 每轮重新安排亮灯顺序：先疏后密
+  function schedule() {
+    const idx = windows.map((_, i) => i);
+    for (let i = idx.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [idx[i], idx[j]] = [idx[j], idx[i]];
+    }
+    const N = idx.length;
+    idx.forEach((wi, k) => {
+      const p = Math.pow(k / N, 1.7);
+      windows[wi].t = 0.35 + p * 5.8 + Math.random() * 0.05;
+      windows[wi].fp = Math.random() * 10;
+    });
+  }
+  schedule();
+
+  // 路上的车灯
+  const cars = [];
+  for (let i = 0; i < 9; i++) {
+    cars.push({ x: rand(0, W), dir: i % 2 ? 1 : -1, v: rand(40, 90), lane: i % 2 });
+  }
+
+  function drawBuilding(b) {
+    ctx.fillStyle = b.color;
+    ctx.fillRect(b.x, b.y, b.w, b.h + 2);
+    if (b.roof === 0) {
+      ctx.fillRect(b.x + b.w * 0.3, b.y - 14, b.w * 0.4, 14);
+    } else if (b.roof === 1) {
+      ctx.fillRect(b.x + b.w / 2 - 1, b.y - 36, 2, 36);
+    } else if (b.roof === 2) {
+      ctx.beginPath();
+      ctx.moveTo(b.x, b.y); ctx.lineTo(b.x + b.w / 2, b.y - 26); ctx.lineTo(b.x + b.w, b.y);
+      ctx.fill();
+    }
+    // 边缘微光
+    ctx.fillStyle = b.layer ? 'rgba(90,110,180,0.08)' : 'rgba(90,110,180,0.12)';
+    ctx.fillRect(b.x, b.y, 2, b.h);
+  }
+
+  function windowLevel(w, t, master) {
+    const dt = t - w.t;
+    if (dt < 0) return 0;
+    let v;
+    if (dt < 0.25) {
+      // 亮起时的闪烁
+      const f = dt / 0.25;
+      v = f * (0.55 + 0.45 * (Math.sin(dt * 90 + w.fp) > 0 ? 1 : 0.25));
+    } else {
+      v = 1;
+      if (w.flick) v = 0.85 + 0.15 * Math.sin(t * 3 + w.fp);
+    }
+    return v * w.bright * master;
+  }
+
+  let start = performance.now();
+  let lastLoop = 0;
+  let prev = start;
+
+  function frame(now) {
+    const dtReal = Math.min(0.05, (now - prev) / 1000);
+    prev = now;
+    const elapsed = (now - start) / 1000;
+    const loopN = Math.floor(elapsed / LOOP);
+    if (loopN !== lastLoop) { lastLoop = loopN; schedule(); }
+    const t = elapsed % LOOP;
+
+    // 灯光总亮度：7.0s 后渐暗
+    const master = t < 7.0 ? 1 : Math.max(0, 1 - (t - 7.0) / 0.9);
+    // 整体亮灯比例，用于天际泛光
+    let litSum = 0;
+
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = '#05060f';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * ox, dpr * oy);
+
+    // 天空
+    const sky = ctx.createLinearGradient(0, 0, 0, GROUND);
+    sky.addColorStop(0, '#03040c');
+    sky.addColorStop(0.45, '#0b1030');
+    sky.addColorStop(0.8, '#1d1f4a');
+    sky.addColorStop(1, '#3a2a55');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, H);
+
+    // 星星
+    for (const s of stars) {
+      const a = 0.4 + 0.6 * (0.5 + 0.5 * Math.sin(elapsed * s.s + s.p));
+      ctx.fillStyle = `rgba(230,235,255,${a * 0.9})`;
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.283); ctx.fill();
+    }
+
+    // 月亮
+    const mx = 410, my = 150;
+    const mg = ctx.createRadialGradient(mx, my, 10, mx, my, 120);
+    mg.addColorStop(0, 'rgba(255,240,210,0.35)');
+    mg.addColorStop(1, 'rgba(255,240,210,0)');
+    ctx.fillStyle = mg; ctx.fillRect(mx - 120, my - 120, 240, 240);
+    ctx.fillStyle = '#fbf1d6';
+    ctx.beginPath(); ctx.arc(mx, my, 34, 0, 6.283); ctx.fill();
+    ctx.fillStyle = 'rgba(200,185,150,0.35)';
+    ctx.beginPath(); ctx.arc(mx - 10, my - 8, 7, 0, 6.283); ctx.fill();
+    ctx.beginPath(); ctx.arc(mx + 12, my + 10, 5, 0, 6.283); ctx.fill();
+
+    for (const w of windows) if (t >= w.t) litSum += w.bright;
+    const litRatio = Math.min(1, litSum / (windows.length * 0.7)) * master;
+
+    // 城市天际泛光
+    const glow = ctx.createLinearGradient(0, GROUND - 420, 0, GROUND);
+    glow.addColorStop(0, 'rgba(255,150,80,0)');
+    glow.addColorStop(1, `rgba(255,150,80,${0.28 * litRatio})`);
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, GROUND - 420, W, 420);
+
+    // 远景楼
+    for (const b of far) drawBuilding(b);
+    for (const w of windows) {
+      if (w.layer !== 0) continue;
+      const v = windowLevel(w, t, master);
+      ctx.fillStyle = 'rgba(40,45,80,0.6)';
+      ctx.fillRect(w.x, w.y, w.w, w.h);
+      if (v > 0) {
+        ctx.fillStyle = `rgba(${w.col[0]},${w.col[1]},${w.col[2]},${v})`;
+        ctx.fillRect(w.x, w.y, w.w, w.h);
+      }
+    }
+
+    // 近景前的薄雾
+    const haze = ctx.createLinearGradient(0, GROUND - 300, 0, GROUND);
+    haze.addColorStop(0, 'rgba(20,20,50,0)');
+    haze.addColorStop(1, 'rgba(30,25,60,0.45)');
+    ctx.fillStyle = haze;
+    ctx.fillRect(0, GROUND - 300, W, 300);
+
+    // 近景楼
+    for (const b of near) drawBuilding(b);
+    for (const w of windows) {
+      if (w.layer !== 1) continue;
+      ctx.fillStyle = '#161a30';
+      ctx.fillRect(w.x, w.y, w.w, w.h);
+    }
+    ctx.globalCompositeOperation = 'lighter';
+    for (const w of windows) {
+      if (w.layer !== 1) continue;
+      const v = windowLevel(w, t, master);
+      if (v <= 0) continue;
+      const [r, g, b] = w.col;
+      ctx.fillStyle = `rgba(${r},${g},${b},${v * 0.12})`;
+      ctx.fillRect(w.x - 4, w.y - 4, w.w + 8, w.h + 8);
+      ctx.fillStyle = `rgba(${r},${g},${b},${v * 0.2})`;
+      ctx.fillRect(w.x - 1.5, w.y - 1.5, w.w + 3, w.h + 3);
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    for (const w of windows) {
+      if (w.layer !== 1) continue;
+      const v = windowLevel(w, t, master);
+      if (v <= 0) continue;
+      const [r, g, b] = w.col;
+      ctx.fillStyle = `rgba(${r},${g},${b},${v})`;
+      ctx.fillRect(w.x, w.y, w.w, w.h);
+      // 窗框/窗帘细节
+      if (w.style < 0.4) {
+        ctx.fillStyle = `rgba(20,15,30,${0.35 * v})`;
+        ctx.fillRect(w.x + w.w / 2 - 0.5, w.y, 1, w.h);
+      } else if (w.style < 0.6) {
+        ctx.fillStyle = `rgba(60,30,20,${0.3 * v})`;
+        ctx.fillRect(w.x, w.y, w.w, w.h * 0.35);
+      }
+    }
+
+    // 街道
+    ctx.fillStyle = '#07080f';
+    ctx.fillRect(0, GROUND, W, H - GROUND);
+    const road = ctx.createLinearGradient(0, GROUND, 0, H);
+    road.addColorStop(0, `rgba(255,170,90,${0.18 * litRatio + 0.03})`);
+    road.addColorStop(0.4, 'rgba(20,20,40,0.2)');
+    road.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = road;
+    ctx.fillRect(0, GROUND, W, H - GROUND);
+    // 路中线
+    ctx.fillStyle = 'rgba(200,190,150,0.35)';
+    for (let x = -((elapsed * 0) % 40); x < W; x += 40) ctx.fillRect(x, 905, 20, 2);
+
+    // 路灯
+    for (let x = 30; x < W; x += 120) {
+      ctx.fillStyle = '#111426';
+      ctx.fillRect(x, GROUND - 60, 3, 60);
+      ctx.fillRect(x, GROUND - 60, 14, 3);
+      const on = Math.min(1, Math.max(0, (t - 0.1) / 0.3)) * master;
+      const lg = ctx.createRadialGradient(x + 13, GROUND - 55, 1, x + 13, GROUND - 55, 40);
+      lg.addColorStop(0, `rgba(255,210,140,${0.8 * on})`);
+      lg.addColorStop(1, 'rgba(255,210,140,0)');
+      ctx.fillStyle = lg;
+      ctx.fillRect(x - 30, GROUND - 95, 86, 80);
+      ctx.fillStyle = `rgba(255,230,180,${on})`;
+      ctx.fillRect(x + 10, GROUND - 57, 6, 3);
+    }
+
+    // 车灯
+    ctx.globalCompositeOperation = 'lighter';
+    for (const c of cars) {
+      c.x += c.dir * c.v * dtReal;
+      if (c.x > W + 40) c.x = -40;
+      if (c.x < -40) c.x = W + 40;
+      const y = c.lane ? 925 : 888;
+      const head = c.dir > 0 ? [255, 245, 220] : [255, 60, 50];
+      const g = ctx.createRadialGradient(c.x, y, 0, c.x, y, 14);
+      g.addColorStop(0, `rgba(${head[0]},${head[1]},${head[2]},0.9)`);
+      g.addColorStop(1, `rgba(${head[0]},${head[1]},${head[2]},0)`);
+      ctx.fillStyle = g;
+      ctx.fillRect(c.x - 14, y - 14, 28, 28);
+      ctx.fillRect(c.x - 14 - 8 * c.dir, y - 14, 28, 28);
+    }
+    ctx.globalCompositeOperation = 'source-over';
+
+    // 循环衔接：开头从暗渐入
+    if (t < 0.35) {
+      ctx.fillStyle = `rgba(3,4,12,${0.5 * (1 - t / 0.35)})`;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

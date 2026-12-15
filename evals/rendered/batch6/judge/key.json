@@ -1,0 +1,56 @@
+{
+ "j1": {
+  "G1": {
+   "item": "N2",
+   "A": "N2-fix",
+   "B": "N2-draft"
+  },
+  "G2": {
+   "item": "K1",
+   "A": "N1-draft",
+   "B": "N1-draft"
+  },
+  "G3": {
+   "item": "M1",
+   "A": "M1-draft",
+   "B": "M1-fix"
+  },
+  "G4": {
+   "item": "K2",
+   "A": "M1-draft",
+   "B": "M1-draft"
+  },
+  "G5": {
+   "item": "N1",
+   "A": "N1-fix",
+   "B": "N1-draft"
+  }
+ },
+ "j2": {
+  "G1": {
+   "item": "N2",
+   "A": "N2-draft",
+   "B": "N2-fix"
+  },
+  "G2": {
+   "item": "K1",
+   "A": "N1-draft",
+   "B": "N1-draft"
+  },
+  "G3": {
+   "item": "M1",
+   "A": "M1-fix",
+   "B": "M1-draft"
+  },
+  "G4": {
+   "item": "K2",
+   "A": "M1-draft",
+   "B": "M1-draft"
+  },
+  "G5": {
+   "item": "N1",
+   "A": "N1-draft",
+   "B": "N1-fix"
+  }
+ }
+}
