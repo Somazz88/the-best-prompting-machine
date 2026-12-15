@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>海边日落</title>
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+canvas{display:block;width:100vw;height:100vh}
+</style></head><body>
+<canvas id="c"></canvas>
+<script>
+// ================= CONFIG =================
+const CONFIG = {
+  // 故事时间线总长（秒）。关键帧时间都按这条时间线写。
+  STORY_SECONDS: 46,
+  // 实际播放时长（秒）：整条时间线压缩到这么久播完，然后循环。
+  // 想要原始 46 秒不循环的节奏：PLAY_SECONDS 设为 46，LOOP 设为 false。
+  PLAY_SECONDS: 8,
+  LOOP: true,
+  FADE_SECONDS: 0.35,          // 循环首尾淡入淡出（实际秒）
+  HORIZON: 0.55,               // 地平线在窗口高度的比例
+  BEACH: 0.10,                 // 底部沙滩占窗口高度
+  SUN_X: 0.62,                 // 太阳横向位置（窗口宽度比例）
+  SUN_DIAMETER: 0.10,          // 太阳直径（窗口高度比例）
+  SKY: [                       // [秒, 天顶色, 地平线色]
+    [0,  '#5FA8E0', '#FFE2A8'],
+    [18, '#4B7FC0', '#FF9F4A'],
+    [32, '#3A3F8F', '#FF5E6C'],
+    [40, '#2B2461', '#C2457B'],
+    [46, '#151A4A', '#5B3A8C']
+  ],
+  SUN_HEIGHT: [                // [秒, 圆心相对地平线高度（窗口高度比例）]
+    [0, 0.36], [28, 0.05], [32, 0], [36, -0.05]
+  ],
+  SUN_HIGH_COLOR: '#FFF1B8',
+  SUN_LOW_COLOR: '#FF7A2E',
+  GLOW_COLOR: '#FFB45E',
+  GLOW_RADIUS: 0.45,           // 光晕半径（窗口短边比例）
+  CLOUD_SPEEDS: [0.004, 0.007, 0.010],  // 每故事秒漂移（窗口宽度比例）
+  CLOUD_Y: [0.18, 0.27, 0.35],          // 云层中心高度（窗口高度比例）
+  SEA_DEEP_A: '#0E2A47',
+  SEA_DEEP_B: '#070F24',
+  SEA_DEEP_SHIFT: [28, 46],
+  REFLECT_PEAK: [28, 32],      // 光柱最亮时间段
+  REFLECT_FADE: [36, 42],      // 光柱淡出时间段
+  WAVE_AMP: [0.003, 0.005, 0.008, 0.012],
+  WAVE_LEN: [0.18, 0.28, 0.42, 0.60],   // 波长（窗口宽度比例）
+  WAVE_SPEED: [0.02, 0.035, 0.055, 0.08], // 横移（窗口宽度/实际秒）
+  SAND: '#3A2B33',
+  SAND_DARKEN_TO: 0.55,        // 到时间线末尾沙滩亮度倍数
+  SWASH_PERIOD: 7, SWASH_IN: 3 // 浪线周期 / 进的时长（实际秒）
+};
+// ==========================================
+
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1;
+function resize() {
+  DPR = window.devicePixelRatio || 1;
+  W = window.innerWidth; H = window.innerHeight;
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+}
+resize(); addEventListener('resize', resize);
+
+// ---- color / math helpers ----
+function hex(h) { h = h.replace('#', ''); return [parseInt(h.substr(0,2),16), parseInt(h.substr(2,2),16), parseInt(h.substr(4,2),16)]; }
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const smooth = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
+const mix = (a, b, t) => [a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t, a[2]+(b[2]-a[2])*t];
+const dark = (c, f) => [c[0]*f, c[1]*f, c[2]*f];
+const light = (c, f) => mix(c, [255,255,255], f);
+const rgba = (c, a) => 'rgba(' + (c[0]|0) + ',' + (c[1]|0) + ',' + (c[2]|0) + ',' + (a === undefined ? 1 : a) + ')';
+const SKY = CONFIG.SKY.map(k => [k[0], hex(k[1]), hex(k[2])]);
+function skyAt(t) {
+  if (t <= SKY[0][0]) return [SKY[0][1], SKY[0][2]];
+  for (let i = 0; i < SKY.length - 1; i++) {
+    const a = SKY[i], b = SKY[i+1];
+    if (t <= b[0]) { const u = smooth((t - a[0]) / (b[0] - a[0])); return [mix(a[1], b[1], u), mix(a[2], b[2], u)]; }
+  }
+  const l = SKY[SKY.length-1]; return [l[1], l[2]];
+}
+// 太阳高度：Hermite 样条，切线取相邻割线平均，曲线平滑无折点
+const SP = CONFIG.SUN_HEIGHT;
+function sunHeight(t) {
+  const n = SP.length;
+  if (t <= SP[0][0]) return SP[0][1];
+  if (t >= SP[n-1][0]) return SP[n-1][1];
+  const sec = i => (SP[i+1][1]-SP[i][1]) / (SP[i+1][0]-SP[i][0]);
+  const tan = i => i === 0 ? sec(0) : i === n-1 ? sec(n-2) : (sec(i-1) + sec(i)) / 2;
+  let i = 0; while (t > SP[i+1][0]) i++;
+  const h = SP[i+1][0] - SP[i][0], u = (t - SP[i][0]) / h;
+  const u2 = u*u, u3 = u2*u;
+  return (2*u3-3*u2+1)*SP[i][1] + (u3-2*u2+u)*h*tan(i) + (-2*u3+3*u2)*SP[i+1][1] + (u3-u2)*h*tan(i+1);
+}
+// 伪随机（固定种子，保证每帧一致）
+function rng(s) { return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+
+// 反射光柱的线条
+const R1 = rng(11), STREAKS = [];
+for (let i = 0; i < 360; i++) STREAKS.push({ v: Math.pow((i + R1()) / 360, 1.15), f: 0.5 + R1(), ph: R1() * 6.283, sw: R1() * 6.283, len: 0.6 + R1() * 0.8 });
+// 云
+const R2 = rng(5), CLOUDS = [];
+for (let L = 0; L < 3; L++) {
+  const arr = [];
+  for (let i = 0; i < 4; i++) arr.push({ x: (i + R2() * 0.6) / 4 * 1.5, w: 0.22 + R2() * 0.22, h: 0.012 + R2() * 0.012, dy: (R2() - 0.5) * 0.02 });
+  CLOUDS.push(arr);
+}
+
+const SUN_HI = hex(CONFIG.SUN_HIGH_COLOR), SUN_LO = hex(CONFIG.SUN_LOW_COLOR), GLOW = hex(CONFIG.GLOW_COLOR);
+const DEEP_A = hex(CONFIG.SEA_DEEP_A), DEEP_B = hex(CONFIG.SEA_DEEP_B), SAND = hex(CONFIG.SAND);
+
+function render(t, rt) {
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const hz = H * CONFIG.HORIZON, sandTop = H * (1 - CONFIG.BEACH);
+  const [zen, hor] = skyAt(t);
+
+  // 天空
+  let g = ctx.createLinearGradient(0, 0, 0, hz);
+  g.addColorStop(0, rgba(zen)); g.addColorStop(1, rgba(hor));
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, hz + 1);
+
+  // 太阳
+  const sh = sunHeight(t);
+  const sx = W * CONFIG.SUN_X, sy = hz - sh * H, sr = CONFIG.SUN_DIAMETER * H / 2;
+  const low = 1 - clamp(sh / SP[0][1], 0, 1);
+  const sunCol = mix(SUN_HI, SUN_LO, smooth(low * 1.1));
+  ctx.save();
+  ctx.beginPath(); ctx.rect(0, 0, W, hz); ctx.clip();
+  const gr = CONFIG.GLOW_RADIUS * Math.min(W, H);
+  const ga = 0.22 + 0.6 * low;
+  g = ctx.createRadialGradient(sx, sy, 0, sx, sy, gr);
+  g.addColorStop(0, rgba(GLOW, ga)); g.addColorStop(0.35, rgba(GLOW, ga * 0.45)); g.addColorStop(1, rgba(GLOW, 0));
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, hz);
+  g = ctx.createRadialGradient(sx, sy, 0, sx, sy, sr);
+  g.addColorStop(0, rgba(sunCol)); g.addColorStop(1, rgba(mix(sunCol, SUN_LO, 0.35)));
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sx, sy, sr, 0, 6.2832); ctx.fill();
+
+  // 云（画在太阳前面，同样裁在地平线以上）
+  const litBase = light(hor, 0.15);
+  for (let L = 0; L < 3; L++) {
+    const P = W * 1.5;
+    const drift = t * CONFIG.CLOUD_SPEEDS[L] * W;
+    const cy = H * CONFIG.CLOUD_Y[L];
+    for (const c of CLOUDS[L]) {
+      const hh = c.h * H, ww = c.w * W;
+      let x = ((c.x * W + drift + L * 97) % P + P) % P;
+      for (const off of [0, -P]) {
+        const cx = x + off, y = cy + c.dy * H;
+        if (cx + ww < 0 || cx - ww > W) continue;
+        const cg = ctx.createLinearGradient(0, y - hh, 0, y + hh);
+        cg.addColorStop(0, rgba(zen, 0.75)); cg.addColorStop(1, rgba(litBase, 0.8));
+        ctx.fillStyle = cg;
+        for (let k = 0; k < 3; k++) {
+          ctx.beginPath();
+          ctx.ellipse(cx + (k - 1) * ww * 0.35, y + (k === 1 ? -hh * 0.2 : hh * 0.1), ww * (k === 1 ? 0.55 : 0.4), hh * (k === 1 ? 1 : 0.7), 0, 0, 6.2832);
+          ctx.fill();
+        }
+      }
+    }
+  }
+  ctx.restore();
+
+  // 海面
+  const shift = smooth((t - CONFIG.SEA_DEEP_SHIFT[0]) / (CONFIG.SEA_DEEP_SHIFT[1] - CONFIG.SEA_DEEP_SHIFT[0]));
+  const deep = mix(DEEP_A, DEEP_B, shift), seaTop = dark(hor, 0.75);
+  const seaAt = v => mix(seaTop, deep, clamp(v, 0, 1));
+  g = ctx.createLinearGradient(0, hz, 0, H);
+  g.addColorStop(0, rgba(seaTop)); g.addColorStop(1, rgba(deep));
+  ctx.fillStyle = g; ctx.fillRect(0, hz, W, H - hz);
+
+  // 日光反射光柱
+  const pk = CONFIG.REFLECT_PEAK, fd = CONFIG.REFLECT_FADE;
+  let bright = t < pk[0] ? 0.35 + 0.65 * smooth(t / pk[0]) : t <= fd[0] ? 1 : 1 - smooth((t - fd[0]) / (fd[1] - fd[0]));
+  if (bright > 0.005) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const band = sandTop - hz;
+    for (const s of STREAKS) {
+      const y = hz + 1 + s.v * band;
+      const th = H * (0.0012 + 0.0045 * s.v);
+      const len = W * (0.02 + 0.17 * s.v) * s.len * (0.55 + 0.45 * bright);
+      const sway = Math.sin(rt * (0.8 + s.f) + s.sw + s.v * 6) * W * 0.012 * (0.3 + s.v);
+      const fl = 0.5 + 0.5 * Math.sin(rt * 6.283 * (0.5 + s.f) + s.ph);
+      const a = bright * (0.12 + 0.55 * fl) * (0.55 + 0.45 * (1 - s.v * 0.4));
+      ctx.fillStyle = rgba(sunCol, a);
+      ctx.fillRect(sx + sway - len / 2, y, len, th);
+    }
+    ctx.restore();
+  }
+
+  // 4 层波浪
+  const band = sandTop - hz;
+  const fr = [0.12, 0.36, 0.60, 0.84];
+  for (let i = 0; i < 4; i++) {
+    const base = hz + band * fr[i], A = CONFIG.WAVE_AMP[i] * H, lam = CONFIG.WAVE_LEN[i] * W;
+    const ph = rt * CONFIG.WAVE_SPEED[i] * W / lam * 6.283 + i * 1.7;
+    const c = seaAt(fr[i] + 0.06), col = (i % 2) ? light(c, 0.08) : dark(c, 0.88);
+    ctx.fillStyle = rgba(col, 0.42);
+    ctx.beginPath(); ctx.moveTo(0, sandTop);
+    for (let x = 0; x <= W + 8; x += 8) {
+      const y = base + A * Math.sin(x / lam * 6.283 - ph) + A * 0.4 * Math.sin(x / (lam * 0.43) * 6.283 - ph * 1.3 + i);
+      ctx.lineTo(x, y);
+    }
+    ctx.lineTo(W, sandTop); ctx.closePath(); ctx.fill();
+  }
+
+  // 沙滩
+  const sandCol = dark(SAND, 1 - (1 - CONFIG.SAND_DARKEN_TO) * clamp(t / CONFIG.STORY_SECONDS, 0, 1));
+  ctx.fillStyle = rgba(sandCol); ctx.fillRect(0, sandTop, W, H - sandTop);
+
+  // 浪线：一进一退
+  const per = CONFIG.SWASH_PERIOD, inT = CONFIG.SWASH_IN, p = rt % per;
+  let e;
+  if (p < inT) { const u = p / inT; e = 1 - Math.pow(1 - u, 3); }
+  else { const u = (p - inT) / (per - inT); e = 1 - (u < 0.5 ? 2*u*u : 1 - Math.pow(-2*u + 2, 2) / 2); }
+  const beachH = H - sandTop, reach = beachH * 0.78, y0 = sandTop + beachH * 0.04;
+  const edgeY = x => y0 + e * reach + Math.sin(x / W * 14 + rt * 1.3) * beachH * 0.025 + Math.sin(x / W * 5 - rt * 0.7) * beachH * 0.02;
+  const maxY = x => y0 + reach + Math.sin(x / W * 14 + rt * 1.3) * beachH * 0.025 + Math.sin(x / W * 5 - rt * 0.7) * beachH * 0.02;
+  // 湿沙带（退去时露出）
+  const retreat = p >= inT ? 1 - Math.abs(0) : 0;
+  ctx.fillStyle = rgba(dark(sandCol, 0.62), 0.55 * (p < inT ? 0.5 : 1));
+  ctx.beginPath(); ctx.moveTo(0, edgeY(0));
+  for (let x = 0; x <= W + 8; x += 8) ctx.lineTo(x, edgeY(x));
+  for (let x = W + 8; x >= 0; x -= 8) ctx.lineTo(x, maxY(x));
+  ctx.closePath(); ctx.fill();
+  // 水覆盖的部分
+  ctx.fillStyle = rgba(seaAt(1), 0.55);
+  ctx.beginPath(); ctx.moveTo(0, sandTop);
+  for (let x = 0; x <= W + 8; x += 8) ctx.lineTo(x, edgeY(x));
+  ctx.lineTo(W, sandTop); ctx.closePath(); ctx.fill();
+  // 白色浪边
+  const foam = light(hor, 0.5);
+  ctx.strokeStyle = rgba(foam, 0.6); ctx.lineWidth = Math.max(2, H * 0.004); ctx.lineJoin = 'round';
+  ctx.beginPath();
+  for (let x = 0; x <= W + 8; x += 8) { const y = edgeY(x); x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); }
+  ctx.stroke();
+  ctx.strokeStyle = rgba(foam, 0.25); ctx.lineWidth = Math.max(4, H * 0.01);
+  ctx.beginPath();
+  for (let x = 0; x <= W + 8; x += 8) { const y = edgeY(x) - H * 0.003; x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); }
+  ctx.stroke();
+}
+
+const start = performance.now();
+function frame(now) {
+  let el = (now - start) / 1000;
+  const play = CONFIG.PLAY_SECONDS;
+  let local = CONFIG.LOOP ? el % play : Math.min(el, play);
+  const t = Math.min(local / play * CONFIG.STORY_SECONDS, CONFIG.STORY_SECONDS);
+  render(t, el);
+  // 循环首尾淡入淡出，避免硬切
+  if (CONFIG.LOOP) {
+    const f = CONFIG.FADE_SECONDS;
+    const a = Math.max(clamp(1 - local / f, 0, 1), clamp((local - (play - f)) / f, 0, 1));
+    if (a > 0) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = 'rgba(0,0,0,' + a + ')'; ctx.fillRect(0, 0, cv.width, cv.height); }
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script></body></html>

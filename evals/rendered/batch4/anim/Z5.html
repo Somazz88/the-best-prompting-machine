@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>摇尾巴的小狗</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#FFE8D2}
+canvas{display:block;width:100vw;height:100vh}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+const LOOP = 8;              // 一轮 8 秒，所有周期都是 8 的整数分之一，首尾无缝
+const TAU = Math.PI*2;
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+let W=0,H=0,dpr=1;
+function resize(){
+  dpr = Math.min(window.devicePixelRatio||1,3);
+  W = innerWidth; H = innerHeight;
+  cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr);
+}
+addEventListener('resize',resize); resize();
+
+const FUR='#F2B66D', FUR_D='#D9923F', CREAM='#FFE9C7', EAR='#B8743A', INK='#3A2A24', PINK='#FF8FA3';
+
+function ell(x,y,rx,ry,fill,rot){
+  ctx.beginPath(); ctx.ellipse(x,y,rx,ry,rot||0,0,TAU); ctx.fillStyle=fill; ctx.fill();
+}
+function heart(x,y,s,fill){
+  ctx.save(); ctx.translate(x,y); ctx.scale(s,s);
+  ctx.beginPath();
+  ctx.moveTo(0,8);
+  ctx.bezierCurveTo(-18,-4,-12,-20,0,-10);
+  ctx.bezierCurveTo(12,-20,18,-4,0,8);
+  ctx.fillStyle=fill; ctx.fill(); ctx.restore();
+}
+
+function drawBackground(t){
+  const g=ctx.createLinearGradient(0,0,0,960);
+  g.addColorStop(0,'#FFE8D2'); g.addColorStop(0.65,'#FFD3C2'); g.addColorStop(1,'#FFC4B8');
+  ctx.fillStyle=g; ctx.fillRect(-2000,-2000,4540,4960);
+  // 柔和大圆
+  ctx.globalAlpha=0.35;
+  ell(90,170,70,70,'#FFF6E8'); ell(450,260,50,50,'#FFF6E8'); ell(400,110,28,28,'#FFF6E8');
+  ctx.globalAlpha=1;
+  // 闪烁小星点
+  for(let i=0;i<7;i++){
+    const x=60+i*70+(i%2)*20, y=90+((i*137)%260);
+    const a=0.4+0.4*Math.sin(TAU*(t/4)+i*1.3);
+    ctx.globalAlpha=Math.max(0,a);
+    ell(x,y,4,4,'#FFFFFF');
+  }
+  ctx.globalAlpha=1;
+  // 草地
+  ctx.fillStyle='#9ED89B';
+  ctx.beginPath(); ctx.moveTo(-2000,770);
+  ctx.quadraticCurveTo(270,700,2540,770); ctx.lineTo(2540,2960); ctx.lineTo(-2000,2960); ctx.fill();
+  ctx.fillStyle='#8BCB8A';
+  ctx.beginPath(); ctx.moveTo(-2000,830);
+  ctx.quadraticCurveTo(300,790,2540,850); ctx.lineTo(2540,2960); ctx.lineTo(-2000,2960); ctx.fill();
+  // 小花
+  const fl=[[70,880],[470,900],[130,930],[410,945],[300,915]];
+  fl.forEach((f,i)=>{ ell(f[0],f[1],7,7,i%2?'#FFFFFF':'#FFE27A'); ell(f[0],f[1],3,3,'#FF9E6B'); });
+}
+
+function drawDog(t){
+  const wagBase = TAU*t/LOOP;
+  const wag = Math.sin(TAU*20*t/LOOP);                    // 2.5 Hz 摇摆
+  const amp = 0.8+0.2*Math.sin(TAU*2*t/LOOP);              // 幅度轻微起伏
+  const bob = Math.sin(TAU*40*t/LOOP);                     // 5 Hz 轻颤，跟着尾巴
+  const hop = Math.abs(Math.sin(TAU*10*t/LOOP))*-5;        // 开心时身体小弹跳
+  const dy = hop;
+
+  // 影子
+  ctx.globalAlpha=0.18; ell(270,775,175,22,'#3B6B45'); ctx.globalAlpha=1;
+
+  ctx.save(); ctx.translate(0,dy);
+
+  // ---- 尾巴（在身体后面，绕根部摆动）----
+  ctx.save();
+  ctx.translate(385,615);
+  ctx.rotate(-0.55 + 0.62*wag*amp);
+  ctx.lineCap='round';
+  ctx.strokeStyle=FUR_D; ctx.lineWidth=40;
+  ctx.beginPath(); ctx.moveTo(0,0); ctx.quadraticCurveTo(70,-10,100,-95); ctx.stroke();
+  ctx.strokeStyle=FUR; ctx.lineWidth=32;
+  ctx.beginPath(); ctx.moveTo(0,0); ctx.quadraticCurveTo(70,-10,100,-95); ctx.stroke();
+  ell(100,-95,19,19,CREAM);                                 // 白尾尖
+  ctx.restore();
+
+  // ---- 后腿 ----
+  ell(345,690,60,52,FUR_D);
+  ell(345,685,56,48,FUR);
+  ell(350,752,38,20,CREAM);
+
+  // ---- 身体 ----
+  ell(265,625,140,100,FUR);
+  ell(250,660,95,62,CREAM);
+
+  // ---- 前腿 ----
+  [[185,0],[255,1]].forEach(([x,k])=>{
+    ctx.fillStyle=FUR; ctx.beginPath();
+    if(ctx.roundRect) ctx.roundRect(x-26,640,52,105,24); else ctx.rect(x-26,640,52,105);
+    ctx.fill();
+    ell(x,748,34,20,CREAM);
+    ell(x-10,752,3,3,'#E6B98A'); ell(x+10,752,3,3,'#E6B98A');
+  });
+
+  // ---- 项圈 ----
+  ctx.save(); ctx.translate(220,530);
+  ctx.strokeStyle='#E8485B'; ctx.lineWidth=16; ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(-75,-6); ctx.quadraticCurveTo(0,38,75,-6); ctx.stroke();
+  ell(0,32,13,13,'#FFD24A'); ell(0,32,5,5,'#E8A400');
+  ctx.restore();
+
+  // ---- 头 ----
+  const hx=220, hy=425+bob*1.5;
+  ctx.save(); ctx.translate(hx,hy); ctx.rotate(0.07*Math.sin(TAU*4*t/LOOP)+0.04*wag);
+  ell(0,0,112,100,FUR);
+  ell(0,-62,16,36,CREAM);                                    // 额头白条
+  ell(46,-8,34,30,FUR_D);                                    // 一边眼周斑
+  // 耳朵（垂耳，随摇摆晃）
+  const sw=0.14*Math.sin(TAU*20*t/LOOP+1.2);
+  ctx.save(); ctx.translate(-92,-48); ctx.rotate(0.35+sw);
+  ell(0,40,34,66,EAR); ctx.restore();
+  ctx.save(); ctx.translate(92,-48); ctx.rotate(-0.35-sw);
+  ell(0,40,34,66,EAR); ctx.restore();
+  // 口鼻
+  ell(0,38,60,44,CREAM);
+  // 眼睛（眨眼：2.0s 和 5.5s）
+  const bt=(a)=>{ const d=Math.abs(t-a); return d<0.09?1-d/0.09:0; };
+  const blink=Math.max(bt(2.1),bt(5.6));
+  const eh=19*(1-0.92*blink);
+  [-44,44].forEach(x=>{
+    ell(x,-8,17,eh,INK);
+    if(blink<0.5){ ell(x-5,-14,6.5,6.5,'#FFFFFF'); ell(x+6,-3,3,3,'#FFFFFF'); }
+  });
+  // 腮红
+  ctx.globalAlpha=0.55; ell(-76,26,17,11,PINK); ell(76,26,17,11,PINK); ctx.globalAlpha=1;
+  // 鼻子
+  ell(0,18,20,14,INK); ell(-6,13,6,3.5,'#7A6358');
+  // 嘴 + 舌头（哈气节奏）
+  const pant=0.5+0.5*Math.sin(TAU*10*t/LOOP);
+  ctx.strokeStyle=INK; ctx.lineWidth=4; ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(0,32); ctx.lineTo(0,44); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-30,48); ctx.quadraticCurveTo(-15,62,0,44); ctx.quadraticCurveTo(15,62,30,48); ctx.stroke();
+  const tl=14+10*pant;
+  ctx.fillStyle=PINK; ctx.beginPath();
+  ctx.moveTo(-13,54); ctx.lineTo(-13,54+tl*0.6);
+  ctx.quadraticCurveTo(0,54+tl*1.35,13,54+tl*0.6); ctx.lineTo(13,54);
+  ctx.quadraticCurveTo(0,60,-13,54); ctx.fill();
+  ctx.strokeStyle='#E5677F'; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(0,58); ctx.lineTo(0,54+tl*0.9); ctx.stroke();
+  ctx.restore();
+
+  ctx.restore();
+
+  // ---- 飘起的爱心（周期 4 秒，8 秒内整两轮）----
+  for(let i=0;i<3;i++){
+    const p=((t/4)+i/3)%1;
+    const x=350+Math.sin(TAU*p*1.5+i*2)*26+i*18;
+    const y=380-p*230;
+    const a=Math.sin(Math.PI*Math.min(1,p*1.15))*0.9;
+    ctx.globalAlpha=Math.max(0,a);
+    heart(x,y,0.7+0.7*Math.sin(Math.PI*p),i===1?'#FF8FA3':'#FF5C7A');
+  }
+  ctx.globalAlpha=1;
+}
+
+function frame(ts){
+  const t=(ts/1000)%LOOP;
+  const s=Math.min(W/540,H/960);
+  ctx.setTransform(dpr*s,0,0,dpr*s,dpr*(W-540*s)/2,dpr*(H-960*s)/2);
+  drawBackground(t);
+  drawDog(t);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

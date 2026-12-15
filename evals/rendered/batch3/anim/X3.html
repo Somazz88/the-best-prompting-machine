@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小猫追毛线球</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#FFF3E0}
+canvas{display:block}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+(function () {
+'use strict';
+var cv = document.getElementById('c');
+var ctx = cv.getContext('2d');
+
+// ---------- constants ----------
+var T = 6, LW = 1920, LH = 1080;
+var COL = {
+  wall: '#FFF3E0', stripe: '#F6E3C6', floor: '#E8C9A0', seam: '#C9A57A',
+  line: '#5A3A28', cat: '#F2994A', cream: '#FFF8EE', yarn: '#E4572E'
+};
+var SPEED = 480;                         // floor px / s
+var STRIPE_SPEED = 192;                  // wallpaper = 0.4 * floor
+var R = SPEED * T / (14 * Math.PI);      // ball radius ~57.3: 6s of floor = exactly 7 turns
+var GROUND = 860, CAT_X = 700, HORIZON = 700;
+var HIT = 3.2, STOP = 2 / 30;
+var SLOPE = (340 - 180) / 5.7;           // gap shrink rate, px / s
+var PAW = 11;
+var PI2 = Math.PI * 2;
+var BASE = null;
+
+// ---------- helpers ----------
+function clamp(x, a, b) { return x < a ? a : (x > b ? b : x); }
+function lerp(a, b, u) { return a + (b - a) * u; }
+function sstep(u) { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); }
+function easeOut(u) { u = clamp(u, 0, 1); return 1 - Math.pow(1 - u, 3); }
+function kf(t, k) {
+  if (t <= k[0][0]) return k[0][1];
+  for (var i = 0; i < k.length - 1; i++) {
+    if (t < k[i + 1][0]) return lerp(k[i][1], k[i + 1][1], sstep((t - k[i][0]) / (k[i + 1][0] - k[i][0])));
+  }
+  return k[k.length - 1][1];
+}
+function lerpP(a, b, u) { return { x: lerp(a.x, b.x, u), y: lerp(a.y, b.y, u) }; }
+function rr(x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+// hitstop: the picture freezes for 2 frames at the contact, then time catches up
+// smoothly so that tau(6) = 6 and the loop seam keeps its velocity.
+function warp(t) {
+  var h = 0;
+  if (t > HIT) {
+    if (t < HIT + STOP) h = t - HIT;
+    else h = STOP * (1 - sstep((t - HIT - STOP) / (T - HIT - STOP)));
+  }
+  return t - h;
+}
+
+// cat-to-ball spacing
+function gap(tau) {
+  var s = tau - HIT;
+  if (s < 0) s += T;
+  if (s < 0.2) {
+    var pre = 340 - SLOPE * T;
+    return lerp(pre, 340 - SLOPE * 0.2, easeOut(s / 0.2));
+  }
+  return 340 - SLOPE * s;
+}
+
+// ---------- background ----------
+function drawBG(tau, vx0, vx1, vy0, vy1) {
+  ctx.fillStyle = COL.wall;
+  ctx.fillRect(vx0, vy0, vx1 - vx0, HORIZON - vy0);
+  var off = (STRIPE_SPEED * tau) % 192;
+  ctx.fillStyle = COL.stripe;
+  var n0 = Math.floor((vx0 + off) / 192) - 1, n1 = Math.ceil((vx1 + off) / 192) + 1;
+  for (var n = n0; n <= n1; n++) ctx.fillRect(n * 192 - off, vy0, 96, HORIZON - vy0);
+
+  ctx.fillStyle = COL.floor;
+  ctx.fillRect(vx0, HORIZON, vx1 - vx0, vy1 - HORIZON);
+  ctx.strokeStyle = COL.seam;
+  ctx.lineWidth = 3;
+  ctx.lineCap = 'butt';
+  var fo = (SPEED * tau) % 240;
+  ctx.beginPath();
+  for (var y = HORIZON, k = 0; y < vy1; y += 190, k++) {
+    var sh = (k % 2) * 120;
+    var m0 = Math.floor((vx0 + fo - sh) / 240) - 1, m1 = Math.ceil((vx1 + fo - sh) / 240) + 1;
+    for (var m = m0; m <= m1; m++) {
+      var x = m * 240 + sh - fo;
+      ctx.moveTo(x, y); ctx.lineTo(x, y + 190);
+    }
+    if (k > 0) { ctx.moveTo(vx0, y); ctx.lineTo(vx1, y); }
+  }
+  ctx.stroke();
+  ctx.strokeStyle = COL.line;
+  ctx.beginPath();
+  ctx.moveTo(vx0, HORIZON); ctx.lineTo(vx1, HORIZON);
+  ctx.stroke();
+}
+
+// ---------- yarn ball ----------
+var ARCS = [[0.2, 0.55, -0.30], [2.3, 0.45, 0.05], [4.1, 0.60, 0.32]];
+function drawBall(tau) {
+  var g = gap(tau);
+  var bx = CAT_X + g, by = GROUND - R;
+  var s = tau - HIT;
+  if (s >= 0 && s < 0.25) by -= 14 * Math.sin(Math.PI * s / 0.25);
+  var sq = (tau >= HIT && tau < HIT + 0.2) ? 1 - 0.12 * (1 - sstep((tau - HIT) / 0.2)) : 1;
+  var ang = (SPEED * tau / R) % PI2;
+
+  // thread tail, flutters like a flag, half a beat behind
+  var x0 = bx - R * 0.92, y0 = by + R * 0.18 + R * (1 / sq - 1);
+  var pts = [], j;
+  for (j = 0; j <= 8; j++) {
+    var u = j / 8;
+    pts.push([x0 - 64 * u, y0 + 6 * u + 10 * u * Math.sin(PI2 * (tau - 0.25) / 0.5 - j * 0.6)]);
+  }
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(pts[0][0], pts[0][1]);
+  for (j = 1; j < pts.length; j++) ctx.lineTo(pts[j][0], pts[j][1]);
+  ctx.strokeStyle = COL.line; ctx.lineWidth = 11; ctx.stroke();
+  ctx.strokeStyle = COL.yarn; ctx.lineWidth = 5; ctx.stroke();
+
+  ctx.save();
+  ctx.translate(bx, by + R * (1 / sq - 1));
+  ctx.scale(sq, 1 / sq);
+  ctx.rotate(ang);
+  ctx.beginPath(); ctx.arc(0, 0, R, 0, PI2);
+  ctx.fillStyle = COL.yarn; ctx.fill();
+  ctx.save();
+  ctx.clip();
+  ctx.strokeStyle = COL.line; ctx.lineWidth = 3; ctx.lineCap = 'round';
+  for (var i = 0; i < 3; i++) {
+    var a = ARCS[i];
+    ctx.save();
+    ctx.rotate(a[0]);
+    ctx.beginPath();
+    ctx.moveTo(-R * 1.1, a[2] * R);
+    ctx.quadraticCurveTo(0, a[2] * R + a[1] * R, R * 1.1, a[2] * R);
+    ctx.stroke();
+    ctx.restore();
+  }
+  ctx.restore();
+  ctx.beginPath(); ctx.arc(0, 0, R, 0, PI2);
+  ctx.strokeStyle = COL.line; ctx.lineWidth = 3; ctx.stroke();
+  ctx.restore();
+}
+
+// ---------- cat ----------
+function crouchE(tau) { return Math.pow(clamp((tau - 2.5) / 0.4, 0, 1), 1.35); }
+function squash(tau) {
+  if (tau < 2.5) return 1;
+  if (tau < 2.9) return 1 - 0.15 * crouchE(tau);
+  return kf(tau, [[2.9, 0.85], [3.0, 1.07], [3.2, 1], [3.5, 1], [3.58, 0.9], [3.66, 0.9], [3.8, 1.03], [3.9, 1]]);
+}
+var DXK = [[2.5, 0], [2.9, -26], [3.25, 34], [3.5, 14], [3.9, 0]];
+var PK = [[2.5, 0], [2.9, -0.07], [3.05, -0.2], [3.2, 0.1], [3.5, 0.05], [3.65, 0]];
+var TAILK = [[2.5, 0], [2.9, 0.25], [3.2, -0.2], [3.5, -0.25], [3.62, 0.35], [3.9, 0.1], [4.4, 0]];
+
+function footPose(front, far, tau, contact) {
+  var cF = { x: 78, y: -PAW }, cB = { x: -66, y: -PAW };
+  var lF = { x: 70, y: -PAW }, lB = { x: -62, y: -PAW };
+  var aB = { x: -104, y: -16 };
+  var p;
+  if (tau < 2.9) p = front ? cF : cB;
+  else if (tau < 3.2) {
+    var u = easeOut((tau - 2.9) / 0.3);
+    p = front ? lerpP(cF, contact, u) : lerpP(cB, aB, u);
+  } else if (tau < 3.5) {
+    var v = sstep((tau - 3.2) / 0.3);
+    p = front ? lerpP(contact, lF, v) : lerpP(aB, lB, v);
+  } else p = front ? lF : lB;
+  return { x: p.x + (far ? (front ? -18 : 14) : 0), y: p.y + (far && front && tau >= 2.9 && tau < 3.5 ? 4 : 0) };
+}
+
+function drawLeg(hx, hy, f) {
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(f.x, f.y);
+  ctx.strokeStyle = COL.line; ctx.lineWidth = 26; ctx.stroke();
+  ctx.strokeStyle = COL.cat; ctx.lineWidth = 20; ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(f.x, f.y, 18, PAW, 0, 0, PI2);
+  ctx.fillStyle = COL.cream; ctx.fill();
+  ctx.strokeStyle = COL.line; ctx.lineWidth = 3; ctx.stroke();
+}
+
+function drawCat(tau) {
+  var ph = PI2 * tau / 0.5 + 0.6;
+  var wg = clamp(1 - sstep((tau - 2.5) / 0.3) + sstep((tau - 3.9) / 0.3), 0, 1);
+  var sy = squash(tau), sx = 1 + (1 - sy) * 0.6;
+  var dx = kf(tau, DXK);
+  var hop = (tau >= 2.9 && tau < 3.5) ? 120 * (1 - Math.pow((tau - 3.2) / 0.3, 2)) : 0;
+  var pitch = kf(tau, PK);
+  var drop = tau < 2.5 ? 0 : (tau < 2.9 ? 22 * crouchE(tau) : kf(tau, [[2.9, 22], [3.0, 0]]));
+  var off = 8 * wg * Math.cos(2 * ph) + drop;
+
+  ctx.save();
+  ctx.translate(CAT_X + dx, GROUND - hop);
+  ctx.translate(0, -100); ctx.rotate(pitch); ctx.translate(0, 100);
+  ctx.scale(sx, sy);
+
+  // front-paw target: a point on the upper-left of the ball at the moment of contact
+  var bxHit = CAT_X + (340 - SLOPE * T), byHit = GROUND - R;
+  var wx = bxHit - (R + 10) * 0.574, wy = byHit - (R + 10) * 0.819;
+  var M = ctx.getTransform().inverse().multiply(BASE);
+  var cp = M.transformPoint(new DOMPoint(wx, wy));
+  var contact = { x: cp.x, y: cp.y };
+
+  // tail (behind everything)
+  var N = 9, seg = 17, tx = -78, ty = -108 + off;
+  ctx.beginPath(); ctx.moveTo(tx, ty);
+  var posture = kf(tau, TAILK);
+  var env = tau >= 3.5 ? sstep((tau - 3.5) / 0.06) * Math.exp(-(tau - 3.5) / 0.5) * (1 - sstep((tau - 4.2) / 0.8)) : 0;
+  for (var i = 0; i < N; i++) {
+    var u = i / N, lag = 0.1 + 0.12 * u;
+    var a = Math.PI + 0.5 + 0.07 * i + posture * (0.5 + 0.5 * u);
+    a += wg * 0.3 * (0.35 + 0.65 * u) * Math.sin(PI2 * (tau - lag) / 0.5);
+    a += env * 0.6 * (0.3 + 0.7 * u) * Math.sin(PI2 * (tau - 3.5 - lag) / 0.55);
+    tx += seg * Math.cos(a); ty += seg * Math.sin(a);
+    ctx.lineTo(tx, ty);
+  }
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.strokeStyle = COL.line; ctx.lineWidth = 20; ctx.stroke();
+  ctx.strokeStyle = COL.cat; ctx.lineWidth = 14; ctx.stroke();
+
+  // legs: diagonal pairs, far ones first
+  var legs = [
+    { f: true, far: true, hx: 52, po: Math.PI },
+    { f: false, far: true, hx: -52, po: 0.9 },
+    { f: true, far: false, hx: 52, po: 0 },
+    { f: false, far: false, hx: -52, po: Math.PI + 0.9 }
+  ];
+  var hy = -66 + off;
+  for (var k = 0; k < legs.length; k++) {
+    var L = legs[k], aa = ph + L.po;
+    var run = { x: L.hx + 60 * Math.cos(aa), y: -PAW - 24 * Math.max(0, -Math.sin(aa)) };
+    var foot = wg >= 1 ? run : lerpP(footPose(L.f, L.far, tau, contact), run, wg);
+    drawLeg(L.hx, hy, foot);
+  }
+
+  // body
+  rr(-82, -142 + off, 164, 84, 42);
+  ctx.fillStyle = COL.cat; ctx.fill();
+  ctx.save();
+  ctx.clip();
+  ctx.beginPath(); ctx.ellipse(0, -58 + off, 66, 24, 0, 0, PI2);
+  ctx.fillStyle = COL.cream; ctx.fill();
+  ctx.restore();
+  rr(-82, -142 + off, 164, 84, 42);
+  ctx.strokeStyle = COL.line; ctx.lineWidth = 3; ctx.stroke();
+
+  // ears
+  var hX = 64, hY = -160 + off;
+  ctx.lineJoin = 'round';
+  var ears = [[[-32, -27], [-4, -42], [-26, -80]], [[7, -42], [34, -24], [38, -78]]];
+  for (var e = 0; e < 2; e++) {
+    var q = ears[e];
+    ctx.beginPath();
+    ctx.moveTo(hX + q[0][0], hY + q[0][1]);
+    ctx.lineTo(hX + q[2][0], hY + q[2][1]);
+    ctx.lineTo(hX + q[1][0], hY + q[1][1]);
+    ctx.closePath();
+    ctx.fillStyle = COL.cat; ctx.fill();
+    ctx.strokeStyle = COL.line; ctx.lineWidth = 3; ctx.stroke();
+  }
+  // head
+  ctx.beginPath(); ctx.arc(hX, hY, 44, 0, PI2);
+  ctx.fillStyle = COL.cat; ctx.fill();
+  ctx.strokeStyle = COL.line; ctx.lineWidth = 3; ctx.stroke();
+  // face
+  ctx.beginPath(); ctx.ellipse(hX + 24, hY + 14, 17, 12, 0, 0, PI2);
+  ctx.fillStyle = COL.cream; ctx.fill();
+  ctx.beginPath(); ctx.arc(hX + 39, hY + 4, 4.5, 0, PI2);
+  ctx.fillStyle = COL.line; ctx.fill();
+  ctx.beginPath(); ctx.moveTo(hX + 36, hY + 10); ctx.quadraticCurveTo(hX + 34, hY + 20, hX + 24, hY + 21);
+  ctx.strokeStyle = COL.line; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.stroke();
+  ctx.beginPath(); ctx.arc(hX + 16, hY - 7, 5, 0, PI2);
+  ctx.fillStyle = COL.line; ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(hX + 30, hY + 8); ctx.lineTo(hX + 62, hY + 1);
+  ctx.moveTo(hX + 30, hY + 13); ctx.lineTo(hX + 62, hY + 17);
+  ctx.lineWidth = 3; ctx.stroke();
+
+  ctx.restore();
+}
+
+// ---------- frame ----------
+function draw(tRaw) {
+  var t = ((tRaw % T) + T) % T;
+  var tau = warp(t);
+  var cw = cv.width, ch = cv.height;
+  var s = Math.min(cw / LW, ch / LH);
+  var ox = (cw - LW * s) / 2, oy = (ch - LH * s) / 2;
+  ctx.setTransform(s, 0, 0, s, ox, oy);
+  BASE = ctx.getTransform();
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  drawBG(tau, -ox / s, (cw - ox) / s, -oy / s, (ch - oy) / s);
+  drawBall(tau);
+  drawCat(tau);
+}
+
+// ---------- boot ----------
+var q = new URLSearchParams(location.search).get('t');
+var fixed = (q !== null && q !== '' && isFinite(parseFloat(q))) ? parseFloat(q) : null;
+function resize() {
+  var d = window.devicePixelRatio || 1;
+  var w = window.innerWidth, h = window.innerHeight;
+  cv.width = Math.max(1, Math.round(w * d));
+  cv.height = Math.max(1, Math.round(h * d));
+  cv.style.width = w + 'px'; cv.style.height = h + 'px';
+  if (fixed !== null) draw(fixed);
+}
+window.addEventListener('resize', resize);
+resize();
+if (fixed === null) {
+  var t0 = null;
+  var loop = function (now) {
+    if (t0 === null) t0 = now;
+    draw((now - t0) / 1000);
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+}
+})();
+</script>
+</body>
+</html>
+<!--
+打开：直接双击本文件用浏览器打开，自动循环播放（6 秒一轮，无缝）。
+定格：在网址后加 ?t=秒，例如 X3.html?t=3.2 定格到第 3.2 秒（超出 6 取余）。
+-->

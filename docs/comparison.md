@@ -113,7 +113,7 @@
 | 形容词换形容词式「氛围放大」（modern → clean, minimal） | Stitch、通用做法 | 没有新增决定，与第 7 步冲突；颜色「名称 + 色值 + 用途」这一条可以并入 `12-ui-ux.md`，不属于 SKILL.md |
 | 给每个升级版再附「精简版」 | ECC | 对熟手有用，对新手是多一份要比较的东西；「直接给 prompt」选项已经覆盖 |
 | 写入「角色扮演」当默认第一句 | LangGPT、Lyra | 对多数现代模型提升没有稳定证据；只在写 system prompt、AI 助手时由 `20-agent-prompt.md` 决定 |
-| 钩子式自动触发（每条输入先判断是否含糊） | severity1 | 有价值，但属于集成层，已有 `integrations/auto-upgrade.md`；不改 SKILL.md。可以参考它的「宁可多触发、误判成本低」的设计取舍和前缀跳过约定 |
+| 钩子式自动触发（每条输入先判断是否含糊） | severity1 | 0.3.x 做过（插件钩子），0.4.0 拿掉了：拿成品比，自动升级后做出来的东西没有比原话好（见 [evals/rendered/](../evals/rendered/)） |
 
 ## 四、证据缺口和注意事项
 

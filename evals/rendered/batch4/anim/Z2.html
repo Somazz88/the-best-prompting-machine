@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>海边日落</title>
+<style>
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #000; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+const LOOP = 8;                 // 一轮秒数
+const TAU = Math.PI * 2;
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+let W = 0, H = 0, dpr = 1;
+function resize() {
+  dpr = window.devicePixelRatio || 1;
+  W = innerWidth; H = innerHeight;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+}
+addEventListener('resize', resize); resize();
+
+function hex(h) { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; }
+function mix(a, b, k) { return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]; }
+function css(c, a) { return 'rgba(' + (c[0] | 0) + ',' + (c[1] | 0) + ',' + (c[2] | 0) + ',' + (a === undefined ? 1 : a) + ')'; }
+function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
+function smooth(x) { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }
+function frameColor(keys, p, idx) {
+  for (let i = 0; i < keys.length - 1; i++) {
+    if (p <= keys[i + 1].p) {
+      const k = (p - keys[i].p) / (keys[i + 1].p - keys[i].p);
+      return mix(keys[i].c[idx], keys[i + 1].c[idx], smooth(k));
+    }
+  }
+  return keys[keys.length - 1].c[idx];
+}
+const SKY = [
+  { p: 0.00, c: [hex('#3f78c4'), hex('#ffe2a8')] },
+  { p: 0.35, c: [hex('#5d68b0'), hex('#ffa45e')] },
+  { p: 0.65, c: [hex('#4a3278'), hex('#ff6a5c')] },
+  { p: 1.00, c: [hex('#0b1030'), hex('#5c2a66')] }
+];
+
+// 固定随机元素（伪随机，保证每轮一致）
+let seed = 7;
+function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+const stars = Array.from({ length: 70 }, () => ({ x: rnd(), y: rnd() * 0.55, r: 0.4 + rnd() * 1.1, ph: rnd() }));
+const clouds = Array.from({ length: 6 }, (_, i) => ({ x: rnd(), y: 0.08 + rnd() * 0.28, s: 0.6 + rnd() * 0.9, a: 0.5 + rnd() * 0.4 }));
+const birds = Array.from({ length: 5 }, (_, i) => ({ x: i * 0.045, y: 0.24 + (i % 2) * 0.03 + Math.abs(i - 2) * 0.012 }));
+
+function drawCloud(cx, cy, s, col, a) {
+  ctx.fillStyle = css(col, a);
+  const u = 26 * s;
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, u * 3, u * 0.55, 0, 0, TAU);
+  ctx.ellipse(cx - u * 0.9, cy - u * 0.35, u * 1.1, u * 0.6, 0, 0, TAU);
+  ctx.ellipse(cx + u * 0.6, cy - u * 0.5, u * 1.3, u * 0.7, 0, 0, TAU);
+  ctx.fill();
+}
+
+function render(t) {
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const ph = t / LOOP;                     // 0..1
+  const p = clamp(ph / 0.93, 0, 1);        // 日落进度
+  const hy = H * 0.62;                     // 海平线
+  const top = frameColor(SKY, p, 0), hor = frameColor(SKY, p, 1);
+
+  // 天空
+  let g = ctx.createLinearGradient(0, 0, 0, hy);
+  g.addColorStop(0, css(top)); g.addColorStop(1, css(hor));
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, hy + 1);
+
+  // 星星
+  const starA = smooth((p - 0.6) / 0.4);
+  if (starA > 0) {
+    for (const s of stars) {
+      const tw = 0.6 + 0.4 * Math.sin(ph * TAU * 3 + s.ph * TAU);
+      ctx.fillStyle = 'rgba(255,255,255,' + (starA * tw * 0.9).toFixed(3) + ')';
+      ctx.beginPath(); ctx.arc(s.x * W, s.y * H, s.r, 0, TAU); ctx.fill();
+    }
+  }
+
+  // 太阳
+  const e = smooth(p);
+  const sr = Math.min(W, H) * 0.085;
+  const sx = W * 0.5;
+  const sy = hy - (1 - e) * H * 0.40 + sr * 0.9 * e;
+  const sunCol = mix(hex('#fff1b8'), hex('#ff5a2c'), smooth(p * 1.1));
+  const glowR = sr * (4.5 + 2 * e);
+  g = ctx.createRadialGradient(sx, sy, sr * 0.5, sx, sy, glowR);
+  g.addColorStop(0, css(sunCol, 0.65)); g.addColorStop(1, css(sunCol, 0));
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, hy + 1);
+  g = ctx.createRadialGradient(sx, sy, 0, sx, sy, sr);
+  g.addColorStop(0, '#fffbe6'); g.addColorStop(1, css(sunCol));
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sx, sy, sr, 0, TAU); ctx.fill();
+
+  // 云（每轮恰好横穿一圈，首尾无缝）
+  const cloudTint = mix(hex('#ffffff'), mix(hor, hex('#ff7a6a'), 0.4), smooth(p * 1.2));
+  const span = W + 400;
+  for (const c of clouds) {
+    const x = ((c.x * span + ph * span) % span) - 200;
+    drawCloud(x, c.y * H, c.s * (W / 540 + 0.4), mix(cloudTint, top, p * 0.35), c.a * (1 - p * 0.45));
+  }
+
+  // 海鸥
+  const bx = ((ph * 1.0) % 1) * (W + 160) - 80;
+  ctx.strokeStyle = css(mix(hex('#2a2030'), hex('#0b0810'), p), 0.85);
+  ctx.lineWidth = 1.6; ctx.lineCap = 'round';
+  for (const b of birds) {
+    const x = bx - b.x * W, y = b.y * H + Math.sin(ph * TAU * 2 + b.x * 30) * 6;
+    const f = Math.sin(ph * TAU * 12 + b.x * 40) * 4;
+    ctx.beginPath();
+    ctx.moveTo(x - 9, y - 3 + f); ctx.quadraticCurveTo(x - 4, y - 6 + f * 0.5, x, y);
+    ctx.quadraticCurveTo(x + 4, y - 6 + f * 0.5, x + 9, y - 3 + f); ctx.stroke();
+  }
+
+  // 海面
+  const seaTop = mix(hor, hex('#3a2a50'), 0.35), seaBot = mix(top, hex('#050818'), 0.65);
+  g = ctx.createLinearGradient(0, hy, 0, H);
+  g.addColorStop(0, css(seaTop)); g.addColorStop(1, css(seaBot));
+  ctx.fillStyle = g; ctx.fillRect(0, hy, W, H - hy);
+
+  // 日光倒影：水平碎条，越近越宽
+  const refl = clamp(1 - Math.max(0, sy - hy) / (sr * 1.5), 0, 1);
+  ctx.save();
+  ctx.beginPath(); ctx.rect(0, hy, W, H - hy); ctx.clip();
+  const rows = 70;
+  for (let i = 0; i < rows; i++) {
+    const k = i / rows;
+    const y = hy + 2 + Math.pow(k, 1.5) * (H - hy);
+    const h = 1.5 + k * 4;
+    const wob = Math.sin(ph * TAU * 3 + i * 1.7) * (6 + k * 26);
+    const wd = (sr * 0.7 + k * sr * 3.2) * (0.55 + 0.45 * Math.sin(ph * TAU * 2 + i * 2.3 + 1));
+    ctx.fillStyle = css(sunCol, (0.75 - k * 0.45) * refl * (1 - e * 0.35));
+    ctx.fillRect(sx + wob - wd / 2, y, wd, h);
+  }
+  // 波纹高光线
+  for (let i = 0; i < 26; i++) {
+    const k = (i + 0.5) / 26;
+    const y = hy + 6 + Math.pow(k, 1.6) * (H - hy - 6);
+    ctx.strokeStyle = css(mix(hor, hex('#ffffff'), 0.4), (0.14 + k * 0.10) * (1 - p * 0.6));
+    ctx.lineWidth = 1 + k * 1.4;
+    ctx.beginPath();
+    const amp = 1.5 + k * 5, wl = 50 + k * 110;
+    for (let x = -10; x <= W + 10; x += 8) {
+      const yy = y + Math.sin((x / wl + i * 0.7) * TAU + ph * TAU * 2 * (i % 2 ? 1 : -1)) * amp;
+      if (x === -10) ctx.moveTo(x, yy); else ctx.lineTo(x, yy);
+    }
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // 远处海平线微光
+  g = ctx.createLinearGradient(0, hy - 4, 0, hy + 6);
+  g.addColorStop(0, css(hor, 0)); g.addColorStop(0.5, css(mix(hor, hex('#ffffff'), 0.5), 0.5 * (1 - p * 0.6))); g.addColorStop(1, css(hor, 0));
+  ctx.fillStyle = g; ctx.fillRect(0, hy - 4, W, 10);
+
+  // 首尾淡入淡出，循环衔接
+  const fade = Math.max(smooth((ph - 0.95) / 0.05), 1 - smooth(ph / 0.05));
+  if (fade > 0) { ctx.fillStyle = 'rgba(5,6,16,' + fade.toFixed(3) + ')'; ctx.fillRect(0, 0, W, H); }
+}
+
+const t0 = performance.now();
+function frame(now) {
+  render(((now - t0) / 1000) % LOOP);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

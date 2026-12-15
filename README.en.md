@@ -4,9 +4,11 @@
 
 Say it however you want: slang, typos, a voice-to-text ramble, two languages in one line, "pls hurry!!". It turns that into the prompt an expert would have written, then hands it to the AI. You don't need to learn prompting. It already did.
 
-20 domains, one method. Install it in Claude Code and it works on its own: you never type the word "upgrade". It also installs as an Agent Skill or an MCP server, or pastes into a custom GPT, a Gemini Gem or a Claude Project. Open source, no API key.
+20 domains, one method. It starts when you ask it to ("upgrade this prompt") and never rewrites your messages on its own. It installs as a Claude Code plugin, an Agent Skill or an MCP server, or pastes into a custom GPT, a Gemini Gem or a Claude Project. Open source, no API key.
 
 [中文](README.md)
+
+> **0.4.0 (2026-12-16) turns off automatic upgrading.** The Claude Code plugin in 0.3.2 and earlier upgraded every request you sent. We handed the raw words and the upgraded prompt to an AI to build animations and compared the results: the upgraded side did not come out better (see [Why automatic upgrading is off](#why-automatic-upgrading-is-off)). If you installed an earlier version, run `claude plugin marketplace update somazz88`, then `claude plugin update the-best-prompting-machine@somazz88` in a terminal, and restart Claude Code. If you are not updating yet, run `claude plugin disable the-best-prompting-machine@somazz88`.
 
 ```
 You say:  im new to coding, i want an app that reminds me to drink water lol
@@ -60,7 +62,7 @@ We don't do that.
 
 ## Say it however you want
 
-You don't have to learn how to write prompts. The plugin picked up every one of these on its own (Claude Code, one run each, in plan mode, so the right column is the plan it settled on, not a finished build):
+You don't have to learn how to write prompts. The upgrader handled every one of these (measured with 0.3.2's automatic upgrading in Claude Code, one run each, in plan mode, so the right column is the plan it settled on, not a finished build):
 
 | You type | What it does |
 |---|---|
@@ -70,7 +72,7 @@ You don't have to learn how to write prompts. The plugin picked up every one of 
 | make me a logo for my bakery its called Sunny Crumbs idk anything about design pls 🙏🙏 | Keeps "Sunny Crumbs" letter for letter, decides colours, type and symbol, and plans to draw it as an SVG |
 | 这破PPT老板明天就要 讲Q3销售的 帮我弄一下 快 ("my boss needs this Q3 sales deck tomorrow, hurry") | Settles an 8–10 slide, conclusion-first outline; no data, so it invents no numbers and asks for them |
 
-All 10 requests phrased like this were upgraded automatically; of 5 messages phrased the same way that should be left alone ("lol thx bro", "牛逼 就这样", "what does this error mean"), none were. (That set ran before the 0.3.0 rename. The rename changed the skill name inside the note; on the re-test, 6 of 7 runs that should upgrade did, and neither of 2 that should not triggered.) Every message and result is in [evals/auto-trigger/](evals/auto-trigger/).
+At the time, all 10 requests phrased like this were upgraded automatically; of 5 messages phrased the same way that should be left alone ("lol thx bro", "牛逼 就这样", "what does this error mean"), none were. (That set ran before the 0.3.0 rename. The rename changed the skill name inside the note; on the re-test, 6 of 7 runs that should upgrade did, and neither of 2 that should not triggered.) Every message and result is in [evals/auto-trigger/](evals/auto-trigger/). Since 0.4.0 you ask for the upgrade first; this set was not re-run.
 
 ## Install this one, uninstall the rest
 
@@ -109,14 +111,14 @@ Why these 20: [docs/sources.md](docs/sources.md) (in Chinese). Requests outside 
 
 ## Install
 
-| You use | Install | Does it upgrade on its own? |
+| You use | Install | When it upgrades |
 |---|---|---|
-| Claude Code | **the plugin** (option 1) | Yes, as soon as it is installed; no need to say "upgrade". Measured in the terminal (below). The desktop app runs these hooks too but was not tested on its own. VS Code and JetBrains not tested; one report says hook context does not reach the model in the VS Code extension |
-| Codex, Cursor, GitHub Copilot, Gemini CLI and other agents with Agent Skills | the skill (option 2) | When you ask; to make it automatic, paste a paragraph into AGENTS.md (not tested) |
+| Claude Code | **the plugin** (option 1) | When you ask. Since 0.4.0 it no longer upgrades on its own; see below |
+| Codex, Cursor, GitHub Copilot, Gemini CLI and other agents with Agent Skills | the skill (option 2) | When you ask |
 | Claude Desktop, Windsurf and other MCP clients | the MCP server (option 3) | Depends on the client; not tested |
 | ChatGPT, Gemini or Claude chat on the web | the system prompt (option 4) or the web page (option 5) | Every time, if you give it its own GPT, Gem or Project |
 
-### 1. Claude Code plugin (recommended, upgrades automatically)
+### 1. Claude Code plugin (recommended)
 
 In Claude Code, type:
 
@@ -126,19 +128,22 @@ In Claude Code, type:
 
 The one-step install needs Claude Code 2.1.275 or later. On older versions, run `/plugin marketplace add Somazz88/the-best-prompting-machine`, then `/plugin install the-best-prompting-machine@somazz88`. Node.js is not needed. If you installed it before 0.3.0 under the old name `prompt-upgrader`, run `/plugin uninstall prompt-upgrader` and install it again as above to keep getting updates.
 
-Then just talk as usual. The plugin holds two things: the upgrader skill, and a hook that runs each time you send a message. The hook adds a reminder of about 180 words for Claude ([hooks/auto-upgrade.txt](hooks/auto-upgrade.txt)):
-- If the message asks you to make or work something out (a page, copy, an image, a data analysis, a comparison that ends in a recommendation, research, a study plan, instructions for another AI...), use the upgrader first, even if it looks simple.
-- If you can do the work here, show a "what I understood" of at most 15 lines, then do it.
-- If it needs photo editing, an image, video, music or 3D model you do not have here, deliver the upgraded prompt, even if a file is missing.
-- Answer as usual for one-line factual questions, explaining code or errors, small edits, exact values, chat, follow-ups and requests that are already detailed.
+Then, when you want an upgrade, say "upgrade this prompt: ...", or type `/the-best-prompting-machine:upgrader` followed by your words. By default it hands back the upgraded prompt; to have it carry the work out too, say "upgrade it and then do it".
 
-Claude makes the call, not a keyword list. To turn it off: `/plugin disable the-best-prompting-machine`.
+#### Why automatic upgrading is off
 
-**Measured** (Claude Code 2.1.329, Sonnet, one run per request, personal settings not loaded; scripts and every run in [evals/auto-trigger/](evals/auto-trigger/)):
-- The reminder went through three versions. The shipped one loaded the upgrader on its own for 5 of 6 new requests that were never used while writing it. The miss was "fix my Python script": Claude looked for the script, found none, and stopped to ask for it. Those six were requests the keyword router could read, so they are the clearer ones; the hard ones were used to write the reminder (12 of 14 there). Read 5/6 as optimistic and as direction only.
-- 8 messages that should not be upgraded (a concept question, an error question, explain this code, a small edit, a one-word fix, thanks, write this exact line): 0 false triggers. Eight multi-turn scenarios in a small example project: all 7 turns that should be left alone (a small edit, an error question, follow-ups to work just done) were left alone, and 4 of 5 turns that should be upgraded were. Small samples.
-- Skill only, no hook: 0 of 4 picked up the upgrader on their own. The hook is what makes it automatic.
-- Cost: a reminder of about 250 tokens on each message.
+The plugin in 0.3.2 and earlier carried a hook that reminded Claude, on every message you sent, to upgrade first and then act. In the seven earlier blind rounds the judges read the prompts themselves. In 2026-12 we changed what we compared: the same raw request and its upgrade each went to an AI that wrote a code animation, and we recorded and compared the results.
+
+- **First time (a rocket, a rainy window, a kitten):** all three looked worse on the upgraded side (no judges that time). Part of that was the test: only the builder was told the clip plays in portrait, not the upgrader. Part was the upgrader: it wrote bans nobody asked for ("no text anywhere", "only these 7 colours"), fixed the canvas at 1920×1080 and kept the subject small.
+- **Second time (fireworks, a beach sunset, a puppy wagging its tail, the solar system):** with the bans and the fixed canvas removed, two judges compared them blind, each seeing A and B the other way round: 0 better, 2 worse, 2 ties for the upgrade. In the two worse ones, the upgrade pinned down art details (pose, colours, the shape of the clouds); the builder followed them and did worse than on its own. That trial version was never released.
+- Two earlier comparisons with Higgsfield video and images and a web page (not judged blind) did not show the upgrade doing better either.
+
+So until we find a way of writing that reliably beats the raw words, 0.4.0 removes the hook: the plugin never rewrites your messages on its own. The upgrades, the builders' inputs, the finished HTML and the judges' words from both animation comparisons are in [evals/rendered/](evals/rendered/).
+
+**Automatic triggering in 0.3.2 and earlier** (kept as a record. Claude Code 2.1.329, Sonnet, one run per request, personal settings not loaded; scripts and every run in [evals/auto-trigger/](evals/auto-trigger/)):
+- 5 of 6 new requests never used while writing the reminder loaded the upgrader on their own.
+- 8 messages that should not be upgraded: 0 false triggers. In eight multi-turn scenarios, all 7 turns that should be left alone were, and 4 of 5 that should be upgraded were.
+- Skill only, no hook: 0 of 4 picked up the upgrader on their own.
 
 ### 2. Agent Skill (Codex, Cursor, GitHub Copilot, Gemini CLI and others)
 
@@ -148,7 +153,7 @@ npx skills add Somazz88/the-best-prompting-machine
 
 Tested once (2026-12-15, Windows, Node 24) in its non-interactive form, `npx skills add Somazz88/the-best-prompting-machine -p -s upgrader -a codex cursor -y --copy`: it finds the upgrader on GitHub and installs it into `.agents/skills/upgrader/` in the current project, which the skills CLI says Codex and Cursor both read. The bare command above asks you step by step which tools to install for; we have not run that interactive path. Add `-g` to install globally. We have not used it inside Codex or Cursor themselves. If it fails, use the manual copy below. Needs Node.js 22.20 or later (a requirement of the [skills CLI](https://github.com/vercel-labs/skills)). Or copy the `skills/upgrader` folder into `~/.claude/skills/` (Claude Code) or wherever your agent reads skills.
 
-Then say "upgrade this prompt: ...". To make your agent upgrade every rough request before acting, see [integrations/auto-upgrade.md](integrations/auto-upgrade.md).
+Then say "upgrade this prompt: ...".
 
 ### 3. MCP server (Claude Desktop, Cursor, Windsurf and others)
 
@@ -197,7 +202,8 @@ Only have a plain chat window? Paste `dist/system-prompt.md`, then the one guide
 
 Everything is in [evals/](evals/): the requests, every arm's inputs and outputs, the judges' reasons and the scoring scripts, so you can rerun it. In short:
 
-- **Say it however you want (Claude Code plugin):** 10 requests written in slang, voice-to-text, Cantonese, emoji and typos were all upgraded automatically; 5 messages in the same tone that should be left alone triggered nothing. One run each, a small sample. That set ran before the rename; after it, 6 of 7 runs that should upgrade did and 0 of 2 false triggers. See [evals/auto-trigger/](evals/auto-trigger/).
+- **Say it however you want (0.3.2's automatic upgrading, Claude Code plugin):** 10 requests written in slang, voice-to-text, Cantonese, emoji and typos were all upgraded automatically; 5 messages in the same tone that should be left alone triggered nothing. One run each, a small sample. That set ran before the rename; after it, 6 of 7 runs that should upgrade did and 0 of 2 false triggers. See [evals/auto-trigger/](evals/auto-trigger/).
+- **Comparing what gets built (2026-12, code animations):** the raw words and the upgraded prompt each went to an AI that built an animation, and we recorded and compared them. The first time, all three looked worse on the upgraded side (no judges that time); after removing the bans and the fixed canvas, the second time had four pairs judged blind by two judges: 0 better, 2 worse, 2 ties for the upgrade. That is why 0.4.0 turns off automatic upgrading. See [evals/rendered/](evals/rendered/).
 - **Latest round (round 7: pre-registered and pushed to GitHub before any answer): 0.3.2 against 0.3.1.** 0.3.2 hands over finished pieces it can write itself: the storyboard table, a slide-by-slide framework, phone settings for a photo fix. On 20 new requests in the five domains these changes target it had 11 wins, 5 losses and 4 ties, sign test p = 0.105, so by the rule fixed in advance no measurable difference was found on these 20 requests, and the 0.3.2 changes still count as self-checked only. On 10 requests in ten other domains it had 0 wins, 1 loss and 9 ties: no regression found. Split by domain (looked at afterwards, not a test): storyboard, image edit and slides together 10 wins, 1 loss, 1 tie, and every judge reason on the four storyboard requests says the new version handed over the full shot table while the old one still had to be run; UI and learning together 1 win, 4 losses, 3 ties. The new replies are also longer, and a judge preference for longer answers cannot be separated out.
 - **Round 6 (pre-registered and pushed to GitHub before any answer, 20 new requests, each pair judged twice with A and B swapped):** 17 wins, 2 losses, 1 tie against Lyra (rounds 4 and 5 had 15 and 14 wins). The same round also put 0.3.1 against round 5's 0.2.1 on 16 requests in the four domains that changed (video, storyboard, UI, learning): 6 wins, 6 losses, 4 ties, which by the rule fixed in advance is no measurable improvement. So the extra wins against Lyra more likely come from a different set of requests than from 0.3.x. The new version won where "explain X" got a full explanation and the user's own school or product was planned as a real shoot; it lost where something it could have handed over directly came back as a prompt asking an AI to make it. Both losses to Lyra were like that: a too-dark dog photo got no ready phone or Lightroom settings, and a thesis-defense deck asked for the thesis before giving any outline, where Lyra gave a 15-page framework table.
 - **Round 5:** 14 wins, 2 losses, 4 ties against Lyra; 18 wins, 0 losses, 2 ties against linshenkx; 20 wins, 0 losses against pstack's `/sharpen`. `/sharpen` is a 12-line general command, not an upgrader with domain guides: the judges said it mostly returns process prompts ("research first, prototype and compare") that cannot be pasted straight into an image or writing tool. So 20-0 says our prompts are more usable for everyday requests, not that we work better than its author. Its 2 losses (a school graduation storyboard assumed to be an AI-generated vertical film; "explain inflation to me" turned into a quiz-first tutoring flow) led to the 0.3.0 changes; see the round-6 line above.
@@ -205,8 +211,8 @@ Everything is in [evals/](evals/): the requests, every arm's inputs and outputs,
 - **Handing the prompt to an agent:** on a bug fix and a sales-data question, the raw request and the upgraded one both got it right, a tie. Both tasks were too easy for a strong agent to separate them.
 - **Code checker:** on the round-3 requests, our answers had 0 hard errors; Lyra's had 2, each leaving an either-or for the user. The checker encodes our own rules, so this only shows we kept them.
 - **Domain detection:** on unseen phrasings, 25 of 32 (78%) in the first batch, 17 of 20 (85%) in round 3 only 12 of 20 (60%) in round 4 and 13 of 20 (65%) in round 5 and 14 of 20 (70%) in round 6; in round 7, 15 of 20 (75%) in the changed domains and only 4 of 10 elsewhere. UI design requests are the ones most often taken for app building, and photo-fix requests ("帮我修", "修复") get taken for coding. Keyword routing is not reliable. So the MCP server lets the host AI choose the domain and uses keywords only as a fallback; the web page lets you override it.
-- **Does the plugin upgrade on its own (Claude Code)?** On 6 new requests never used to write the reminder, 5 loaded the upgrader without being asked; 8 messages that should not be upgraded gave 0 false triggers, and so did all 7 such turns in multi-turn runs; with the skill alone and no hook, 0 of 4. Auto mode upgrades and then does the work, and whether that work comes out better has not been tested. Details in [evals/auto-trigger/](evals/auto-trigger/).
-- **Not tested:** whether the upgraded prompts produce better images, video or music. All answering and judging used one model family.
+- **Did the plugin upgrade on its own? (0.3.2 and earlier; 0.4.0 removed the hook)** On 6 new requests never used to write the reminder, 5 loaded the upgrader without being asked; 8 messages that should not be upgraded gave 0 false triggers, and so did all 7 such turns in multi-turn runs; with the skill alone and no hook, 0 of 4. Auto mode upgrades and then does the work; for how that work compared, see "Comparing what gets built" above. Details in [evals/auto-trigger/](evals/auto-trigger/).
+- **Not tested:** whether the upgraded prompts produce better images, video or music (compared twice, without blind judging). All answering and judging used one model family.
 
 ## Notes
 

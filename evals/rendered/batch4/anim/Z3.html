@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>摇尾巴的小狗</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#D9F0E3}
+  canvas{display:block;width:100vw;height:100vh}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+// ================= CONFIG：颜色、周期、幅度都在这里改 =================
+const CONFIG = {
+  colors: {
+    bg: '#D9F0E3', shadow: '#BFE0CF',
+    body: '#F2B766', cream: '#FFF3DC', ear: '#B9763B',
+    line: '#5A3A24', nose: '#2B2B2B', tongue: '#FF8FA3',
+    blush: 'rgba(255,158,158,0.6)', white: '#FFFFFF'
+  },
+  strokeRatio: 0.006,          // 描边 = 窗口短边 × 此值
+  dogHeightRatio: 0.55,        // 狗高占窗口高
+  dogWidthMaxRatio: 0.70,      // 狗宽最多占窗口宽
+  tail: {
+    swingDeg: 30,              // 第1节摆幅 ±°
+    baseDeg: -115,             // 尾巴静止朝向（画布角度，y向下，-90=正上）
+    segAmp: [1, 1.4, 1.8],     // 3 节幅度倍数
+    segLag: [0, 0.06, 0.12],   // 3 节滞后（秒）
+    segLen: [17, 15, 13],
+    segWidth: [12, 8.5, 5.5, 3.2], // 根粗尖细：每节起止宽度
+    freqMean: 2.75, freqDepth: 0.75, freqPeriod: 6   // f = mean - depth*cos(2πt/period)
+  },
+  bodySwayRatio: 0.05,         // 屁股摆角 = 尾巴当前摆角 × 此值
+  breath: { period: 3, y: 0.015, x: 0.010 },
+  ear: { lag: 0.1, deg: 4 },
+  blink: { first: 1.2, every: 3.5, closeTime: 0.12 },
+  tongueWobble: 0.8,
+  maxDt: 0.05
+};
+
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1;
+function resize() {
+  DPR = window.devicePixelRatio || 1;
+  W = window.innerWidth; H = window.innerHeight;
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+}
+window.addEventListener('resize', resize);
+resize();
+
+const C = CONFIG.colors, TAU = Math.PI * 2, rad = d => d * Math.PI / 180;
+
+function ell(cx, cy, rx, ry, rot) {
+  ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, rot || 0, 0, TAU);
+}
+function fillStroke(fill) { ctx.fillStyle = fill; ctx.fill(); ctx.stroke(); }
+function rrect(x, y, w, h, r) {
+  ctx.beginPath(); ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+
+// ---- 部位 ----
+function drawTailSeg(p0, p1, w0, w1, fill) { // 一节：根粗尖细的圆头锥形
+  const dx = p1.x - p0.x, dy = p1.y - p0.y, a = Math.atan2(dy, dx);
+  const r0 = w0 / 2, r1 = w1 / 2;
+  ctx.beginPath();
+  ctx.arc(p0.x, p0.y, r0, a + Math.PI / 2, a + Math.PI * 1.5);
+  ctx.arc(p1.x, p1.y, r1, a - Math.PI / 2, a + Math.PI / 2);
+  ctx.closePath(); fillStroke(fill);
+}
+function drawTail(angles) { // tail-1..3，从尖端往根部画，根部压在上面
+  const root = { x: -33, y: -20 }, L = CONFIG.tail.segLen, Wd = CONFIG.tail.segWidth;
+  const pts = [root];
+  for (let i = 0; i < 3; i++) {
+    const a = rad(CONFIG.tail.baseDeg + angles[i]), p = pts[i];
+    pts.push({ x: p.x + Math.cos(a) * L[i], y: p.y + Math.sin(a) * L[i] });
+  }
+  for (let i = 2; i >= 0; i--) drawTailSeg(pts[i], pts[i + 1], Wd[i], Wd[i + 1], i === 2 ? C.cream : C.body);
+}
+function drawBody(sway, bx, by) {
+  ctx.save();
+  ctx.translate(-8, 0); ctx.rotate(rad(sway)); ctx.scale(bx, by); ctx.translate(8, 0);
+  // 后腿（大腿+脚）
+  ell(-22, -13, 16, 13); fillStroke(C.body);
+  rrect(-24, -7, 24, 7, 3.5); fillStroke(C.cream);
+  // 身体
+  ell(-8, -27, 30, 26); fillStroke(C.body);
+  // 肚皮
+  ell(8, -22, 14, 17); ctx.fillStyle = C.cream; ctx.fill();
+  // 前腿
+  rrect(8, -22, 13, 22, 6); fillStroke(C.cream);
+  ctx.restore();
+}
+function drawEar(pivotX, pivotY, rot, rx, ry, ox, oy) { // 圆耳朵，绕耳根摆
+  ctx.save(); ctx.translate(pivotX, pivotY); ctx.rotate(rad(rot));
+  ell(ox, oy, rx, ry); fillStroke(C.ear); ctx.restore();
+}
+function drawEye(cx, cy, open) {
+  ctx.save(); ctx.translate(cx, cy); ctx.scale(1, Math.max(open, 0.08));
+  ell(0, 0, 6, 6.6); ctx.fillStyle = C.line; ctx.fill();
+  if (open > 0.5) {
+    ctx.fillStyle = C.white;
+    ell(-1.8, -2.2, 2.4, 2.4); ctx.fill();
+    ell(1.9, 2.2, 1.1, 1.1); ctx.fill();
+  }
+  ctx.restore();
+}
+function drawHead(open, tongueLen) {
+  // 头（身体之上）
+  ell(18, -72, 34, 27.5); fillStroke(C.body);
+  // 嘴套
+  ell(20, -54, 15, 10.5); fillStroke(C.cream);
+  // 腮红
+  ctx.fillStyle = C.blush;
+  ell(-2, -58, 5.5, 3.8); ctx.fill();
+  ell(40, -58, 5.5, 3.8); ctx.fill();
+  // 眼睛：大、偏低、间距宽
+  drawEye(4, -66, open);
+  drawEye(34, -66, open);
+  // 嘴 mouth
+  ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(20, -58); ctx.lineTo(20, -54.5);
+  ctx.moveTo(13.5, -54.5); ctx.quadraticCurveTo(17, -50.5, 20, -54.5);
+  ctx.quadraticCurveTo(23, -50.5, 26.5, -54.5); ctx.stroke();
+  // 舌头
+  rrect(17, -52.5, 6, 2 + tongueLen, 3); fillStroke(C.tongue);
+  // 鼻子
+  ell(20, -59.5, 3.8, 2.8); ctx.fillStyle = C.nose; ctx.fill();
+}
+
+let phase = 0, t = 0, last = null;
+function frame(now) {
+  requestAnimationFrame(frame);
+  if (last === null) last = now;
+  let dt = (now - last) / 1000; last = now;
+  if (dt > CONFIG.maxDt) dt = CONFIG.maxDt;
+  if (dt < 0) dt = 0;
+  t += dt;
+
+  const T = CONFIG.tail;
+  const f = T.freqMean - T.freqDepth * Math.cos(TAU * t / T.freqPeriod);
+  phase += TAU * f * dt;                        // 累加相位，永不重置
+  const lagPhase = lag => phase - TAU * f * lag; // 滞后 = 相位回退
+
+  const angles = [0, 1, 2].map(i => T.swingDeg * T.segAmp[i] * Math.sin(lagPhase(T.segLag[i])));
+  const swing1 = angles[0];
+  const sway = swing1 * CONFIG.bodySwayRatio;
+  const earRot = CONFIG.ear.deg * Math.sin(lagPhase(CONFIG.ear.lag));
+
+  const bs = Math.sin(TAU * t / CONFIG.breath.period);
+  const by = 1 + CONFIG.breath.y * bs, bx = 1 - CONFIG.breath.x * bs;
+
+  // 眨眼
+  const B = CONFIG.blink;
+  let open = 1;
+  if (t >= B.first) {
+    const u = ((t - B.first) % B.every) / B.closeTime;
+    if (u < 1) { const s = Math.sin(Math.PI * u); open = 1 - s * s; }
+  }
+  const tongueLen = 3 + CONFIG.tongueWobble * Math.sin(TAU * t / CONFIG.breath.period + 0.6);
+
+  // ---- 构图 ----
+  const S = Math.min(W, H);
+  const scale = Math.min(CONFIG.dogHeightRatio * H / 100, CONFIG.dogWidthMaxRatio * W / 105);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, H);
+  ctx.save();
+  ctx.translate(W / 2 - 2 * scale, H / 2 + 50 * scale);
+  ctx.scale(scale, scale);
+  ctx.lineWidth = CONFIG.strokeRatio * S / scale;  // 屏幕上恒为短边 0.6%
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  ctx.strokeStyle = C.line;
+
+  // 地面影
+  ell(0, 1, 52, 6.5); ctx.fillStyle = C.shadow; ctx.fill();
+
+  drawTail(angles);                       // tail-1/2/3
+  drawEar(-8, -92, -earRot, 9, 15, -2, 13);  // ear-back
+  drawBody(sway, bx, by);                 // body
+  drawHead(open, tongueLen);              // head, eye, mouth
+  drawEar(44, -92, earRot, 8.5, 14, 2, 12);  // ear-front
+  ctx.restore();
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

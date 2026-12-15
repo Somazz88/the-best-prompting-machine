@@ -1,5 +1,7 @@
 # 自动触发实测（Claude Code 插件）
 
+> 0.4.0 拿掉了插件的钩子，这里是 0.3.2 及更早的记录。要重跑，先切到 0.3.2（commit bb29626），那里还有 `hooks/`。
+
 测的是一件事：装了插件以后，用户随口说一句需求、不说「升级」，Claude 会不会自己先用升级器。
 
 ## 怎么测的
@@ -17,7 +19,7 @@
 
 ## 结果
 
-钩子的提醒改了三版。前两版在 [notes/](notes/)，第三版就是现在发布的 [hooks/auto-upgrade.txt](../../hooks/auto-upgrade.txt)。
+钩子的提醒改了三版。前两版在 [notes/](notes/)，第三版就是 0.3.2 发布的 [hooks/auto-upgrade.txt](https://github.com/Somazz88/the-best-prompting-machine/blob/bb29626ebbbf984073328b39832fb761b7555d71/hooks/auto-upgrade.txt)。
 
 | 版本 | 题 | 加载了升级器 | 有交付块 |
 |---|---|---|---|

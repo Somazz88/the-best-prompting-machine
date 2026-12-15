@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>太阳系</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#05060f}
+  canvas{display:block;width:100vw;height:100vh}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+const LOOP = 8; // 一轮 8 秒，每颗行星在一轮里转整数圈，循环无缝
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+let W, H, DPR;
+function resize() {
+  DPR = window.devicePixelRatio || 1; W = innerWidth; H = innerHeight;
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+}
+addEventListener('resize', resize); resize();
+
+// r: 轨道半径(0-1)，size: 星体半径(相对短边)，turns: 一轮转几圈
+const planets = [
+  { n: 'Mercury', r: 0.12, size: 0.008, turns: 8, a0: 0.5, c: ['#d6d0c8', '#8c857c'] },
+  { n: 'Venus',   r: 0.19, size: 0.014, turns: 6, a0: 2.1, c: ['#f6e0a8', '#c8964a'] },
+  { n: 'Earth',   r: 0.27, size: 0.015, turns: 5, a0: 4.0, c: ['#6fb7ff', '#1f5fb0'], moon: true },
+  { n: 'Mars',    r: 0.34, size: 0.011, turns: 4, a0: 1.2, c: ['#f09470', '#a8432a'] },
+  { n: 'Jupiter', r: 0.47, size: 0.036, turns: 3, a0: 3.3, c: ['#f0d2a8', '#b9824f'], bands: true },
+  { n: 'Saturn',  r: 0.60, size: 0.030, turns: 2, a0: 5.4, c: ['#f4e2b0', '#c9a65e'], ring: true },
+  { n: 'Uranus',  r: 0.72, size: 0.020, turns: 1, a0: 0.2, c: ['#b8f0f0', '#5fb4c4'] },
+  { n: 'Neptune', r: 0.84, size: 0.019, turns: 1, a0: 3.9, c: ['#7aa0ff', '#2d44b8'] }
+];
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const stars = Array.from({ length: 140 }, () => ({ x: rnd(), y: rnd(), s: rnd() * 1.3 + 0.3, k: 1 + Math.floor(rnd() * 3), p: rnd() * 6.283 }));
+const TAU = Math.PI * 2, TILT = 0.62;
+
+function sphere(x, y, r, c, bands) {
+  const g = ctx.createRadialGradient(x - r * 0.4, y - r * 0.4, r * 0.1, x, y, r);
+  g.addColorStop(0, c[0]); g.addColorStop(1, c[1]);
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+  if (bands) {
+    ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.clip();
+    ctx.fillStyle = 'rgba(120,70,30,0.25)';
+    for (let i = -2; i <= 2; i++) ctx.fillRect(x - r, y + i * r * 0.35 - r * 0.07, r * 2, r * 0.14);
+    ctx.restore();
+  }
+}
+function ring(x, y, r, front) {
+  ctx.save(); ctx.lineWidth = r * 0.28;
+  ctx.strokeStyle = 'rgba(226,200,140,0.8)';
+  ctx.beginPath();
+  if (front) ctx.ellipse(x, y, r * 1.9, r * 0.55, -0.3, 0, Math.PI);
+  else ctx.ellipse(x, y, r * 1.9, r * 0.55, -0.3, Math.PI, TAU);
+  ctx.stroke(); ctx.restore();
+}
+
+function frame(now) {
+  requestAnimationFrame(frame);
+  const t = (now / 1000) % LOOP, ph = t / LOOP * TAU;
+  const S = Math.min(W, H), cx = W / 2, cy = H / 2;
+  const R = Math.min(W * 0.46, H * 0.46 / TILT);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.fillStyle = '#05060f'; ctx.fillRect(0, 0, W, H);
+
+  for (const s of stars) {
+    ctx.globalAlpha = 0.4 + 0.5 * (0.5 + 0.5 * Math.sin(ph * s.k + s.p));
+    ctx.fillStyle = '#fff'; ctx.fillRect(s.x * W, s.y * H, s.s, s.s);
+  }
+  ctx.globalAlpha = 1;
+
+  // 轨道
+  ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(160,180,255,0.18)';
+  for (const p of planets) { ctx.beginPath(); ctx.ellipse(cx, cy, p.r * R, p.r * R * TILT, 0, 0, TAU); ctx.stroke(); }
+
+  // 计算位置并按深度排序（太阳作为 y=0 深度）
+  const items = planets.map(p => {
+    const a = p.a0 + ph * p.turns;
+    return { p, x: cx + Math.cos(a) * p.r * R, y: cy + Math.sin(a) * p.r * R * TILT, a };
+  });
+  items.push({ sun: true, y: cy });
+  items.sort((u, v) => u.y - v.y);
+
+  for (const it of items) {
+    if (it.sun) {
+      const pulse = 1 + 0.04 * Math.sin(ph * 4), sr = S * 0.045 * pulse;
+      const glow = ctx.createRadialGradient(cx, cy, sr * 0.5, cx, cy, sr * 4);
+      glow.addColorStop(0, 'rgba(255,190,70,0.55)'); glow.addColorStop(1, 'rgba(255,140,30,0)');
+      ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(cx, cy, sr * 4, 0, TAU); ctx.fill();
+      sphere(cx, cy, sr, ['#fff2a8', '#ff9a1f']);
+      continue;
+    }
+    const p = it.p, r = p.size * S;
+    if (p.ring) ring(it.x, it.y, r, false);
+    sphere(it.x, it.y, r, p.c, p.bands);
+    if (p.ring) ring(it.x, it.y, r, true);
+    if (p.moon) {
+      const ma = ph * 24, mr = r * 2.3;
+      sphere(it.x + Math.cos(ma) * mr, it.y + Math.sin(ma) * mr * TILT, r * 0.28, ['#f2f2f2', '#9a9a9a']);
+    }
+  }
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

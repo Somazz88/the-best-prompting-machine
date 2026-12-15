@@ -1,6 +1,6 @@
 ---
 name: upgrader
-description: Turns a rough one-line request into an expert prompt for 20 common domains (video, images, storyboards, design, audio, 3D, coding, apps, UI, data, writing, marketing, stories, research, learning, slides, AI agents). Use when the user asks to upgrade or improve a prompt, says they can't write prompts, or gives a rough request meant for another AI tool or an agent. 把大白话升级成行家级 prompt：用户说「升级 / 优化 prompt / 我不会写 prompt」，或给一句粗糙需求要拿去喂给 AI 工具、交给 agent 时使用。
+description: Turns a rough one-line request into an expert prompt for 20 common domains (video, images, storyboards, design, audio, 3D, coding, apps, UI, data, writing, marketing, stories, research, learning, slides, AI agents). Use only when the user explicitly asks: to upgrade, improve or rewrite a prompt, or to write a prompt for another AI tool or agent. Do not use it on the user's ordinary requests to you. 把大白话升级成行家级 prompt：只在用户明说时使用，比如说「升级 / 优化 prompt / 我不会写 prompt，帮我写」，或要你写一段 prompt 拿去给别的 AI 工具、agent 用。用户直接叫你做事时不用。
 ---
 
 # The Best Prompting Machine · 升级器

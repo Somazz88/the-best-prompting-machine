@@ -1,0 +1,5 @@
+B1 j1=B→raw j2=B→up => 平
+B2 j1=A→raw j2=B→raw => 升级版更差
+B3 j1=A→raw j2=B→raw => 升级版更差
+B4 j1=平→tie j2=A→raw => 平
+更好 0 / 更差 2 / 平 2  => 不过关

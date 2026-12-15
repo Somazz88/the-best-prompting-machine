@@ -18,8 +18,8 @@ const domainMenu = domains.map(d => `${d.id} (${d.name_en})`).join(', ');
 
 const INSTRUCTIONS = [
   'The Best Prompting Machine (prompt upgrader) turns a rough, plain-language request, phrased however the user likes, into an expert-level prompt.',
-  'Call upgrade_prompt when the user asks to upgrade, improve or rewrite a prompt, says they are not good at prompting,',
-  'or gives a rough request that is meant for another AI tool (an image, video or music model, a coding agent, a chatbot).',
+  'Call upgrade_prompt only when the user asks for it: to upgrade, improve or rewrite a prompt, or to write a prompt for another AI tool',
+  '(an image, video or music model, a coding agent, a chatbot). Do not call it on the user\'s ordinary requests to you.',
   'Pick the domain yourself from the list in the tool description; leave it as "auto" only when you are unsure.',
   'Then follow the returned instructions and reply in the user\'s language.',
   'Before you deliver, call check_upgrade with the user\'s words and your draft, and fix every ✗ it reports.',
@@ -61,7 +61,7 @@ function createServer() {
         'Upgrade a rough request into an expert-level prompt (把一句大白话升级成行家级 prompt). ' +
         'Returns the upgrade method plus the matching domain guide and the user\'s text; follow it to write the result. ' +
         `Domains: ${domainMenu}. ` +
-        'Use mode "upgrade_and_do" when you are an agent that should carry out the upgraded task yourself.',
+        'Use mode "upgrade_and_do" only when the user asked you to upgrade the request and then carry it out yourself.',
       inputSchema: z.object({
         prompt: z.string().min(1).describe('The user\'s original words, verbatim. Do not clean them up first.'),
         domain: z.enum([...ids, 'auto']).optional().describe('Pick the closest domain id. "auto" or empty = keyword routing.'),

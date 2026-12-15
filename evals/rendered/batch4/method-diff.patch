@@ -1,0 +1,182 @@
+diff --git a/mcp/check.js b/mcp/check.js
+index 9aa3b1a..3e37d52 100644
+--- a/mcp/check.js
++++ b/mcp/check.js
+@@ -21,6 +21,18 @@ export const FILLER = [
+   '高质量', '完美', '杰作', '超高清', '大师级',
+ ];
+ 
++// Bans and caps the user never asked for (SKILL.md step 3, 只加不减). They strip out what the
++// target model would add on its own: scenery, props, on-screen text. Each entry: the ban in the
++// prompt, and what in the user's request counts as having asked for it.
++export const UNASKED_BANS = [
++  [/只用(?:这|以下)?\s*\d+\s*(?:个|种)\s*(?:颜色|色)|only (?:use )?(?:these )?\d+ colou?rs/i, /只用|只要.{0,4}色|only .{0,10}colou?r/i],
++  [/(?:全程|画面里)[^。\n]{0,6}不(?:出现|放)(?:任何)?(?:文字|字)/, /不要.{0,4}字|没有字|无字|不.{0,2}文字|no text/i],
++  [/画面里(?:全程)?只有(?:这)?一[只个位件]|除此之外[^。\n]{0,10}没有(?:别的|其他)/, /只有|只要|别的不要|其他不要/],
++];
++
++// A fixed canvas size for something opened in a browser (SKILL.md step 6: fill the window).
++export const FIXED_CANVAS = /(?:画布|canvas)[^。\n]{0,30}?\d{3,4}\s*[×xX]\s*\d{3,4}/i;
++
+ // Distinct fill-in slots: 【…】, [UPPERCASE: …], or brackets that ask the user to fill something in.
+ export function placeholders(prompt) {
+   const zh = prompt.match(/【[^】\n]*】/g) || [];
+@@ -112,6 +124,13 @@ export function checkUpgrade(original, upgraded, { maxPlaceholders = 3, maxNotes
+     const m = prompt.match(re);
+     if (m) add('error', 'branch', `prompt 里留了要用户先选的地方：${m[0].slice(0, 60)} / an either-or is left for the user`);
+   }
++  for (const [re, asked] of UNASKED_BANS) {
++    const m = prompt.match(re);
++    if (m && !asked.test(src)) add('warn', 'unasked_ban', `用户没要求的禁令或上限「${m[0].slice(0, 30)}」：不是用户要的、也不是这个工具出了名会犯的错，就删掉 / a ban or cap the user did not ask for`);
++  }
++  if (FIXED_CANVAS.test(prompt) && /浏览器|HTML|canvas/i.test(prompt) && !/\d{3,4}\s*[×xX*]\s*\d{3,4}|横屏|竖屏|16:9|9:16|4:3|1:1/.test(src)) {
++    add('warn', 'fixed_canvas', '浏览器里看的东西写死了画布尺寸：改成铺满窗口、按窗口宽高比构图 / fixed canvas size for something viewed in a browser');
++  }
+   const ph = placeholders(prompt);
+   if (ph.length > maxPlaceholders) {
+     add('warn', 'too_many_placeholders', `${ph.length} 个待填的格子（建议不超过 ${maxPlaceholders} 个，只留只有用户知道的事实）/ ${ph.length} fill-in slots`);
+diff --git a/skills/upgrader/SKILL.md b/skills/upgrader/SKILL.md
+index 319d633..87169cd 100644
+--- a/skills/upgrader/SKILL.md
++++ b/skills/upgrader/SKILL.md
+@@ -77,14 +77,10 @@ description: Turns a rough one-line request into an expert prompt for 20 common
+ | 商业方案、计划书、汇报、PPT、提案 | `19-slides.md` |
+ | 给 AI 写指令：system prompt、AI 角色、GPTs / Gems、agent、自动化工作流 | `20-agent-prompt.md` |
+ 
+-- 组合的例子：
+-  - 「产品广告视频」= 主 `03-storyboard`（整支片）+ 副 `05-product-ad`，每个镜头再按 `01-video` 写。
+-  - 「做个记账 App 的界面」= 主 `12-ui-ux`，副 `11-app-build`。
+-- **表里没有的领域**（法律文书、菜谱、健身计划、旅行规划……）照样升级：
+-  - 不读领域文件，只用本文件的通用步骤。
+-  - 第 5 步的四问要答得更认真，因为没有现成的行家清单可抄。
++- 组合例：「产品广告视频」= 主 `03-storyboard` + 副 `05-product-ad`，每个镜头按 `01-video` 写；「记账 App 的界面」= 主 `12-ui-ux` + 副 `11-app-build`。
++- **表里没有的领域**（法律文书、菜谱……）照样升级：只用本文件的通用步骤，第 5 步四问答得更认真。
+ 
+-**2. 认目标工具（必填）。** 同一个需求写给不同的工具，语法、长度、语言、规格都不一样：视频模型能出几秒，编程 agent 能不能跑测试。
++**2. 认目标工具（必填）。** 写给不同工具，语法、长度、语言、规格都不一样。
+ 
+ - **用户说了工具**：照它真实能做到的写规格（时长、比例、字数、能不能读文件）。不确定这个工具的上限，就写保守值，并在「我替你定了」里说明。
+ - **用户没说**：领域文件给了「没说工具时的默认」就照它写，否则写通用版；在「我替你定了」里写明按哪个工具写的。
+@@ -101,7 +97,7 @@ description: Turns a rough one-line request into an expert prompt for 20 common
+ - 用户指定的风格、语气、长度、受众。
+ - 用户 prompt 里的 `{{变量}}`、`<占位>`、JSON 结构、XML 标签、「只输出 X」这类约束：不改名、不填值、不展开。用户已经在用【】，我们的占位就换一种标记，并在交付时说明。
+ 
+-**不加戏**：用户没提的人物、事件、情节、事实、数据、风格流派、时代背景，一律不加。
++**不加戏**：用户没提、会改掉他要的东西的人物、事件、情节、事实、数据、风格流派、时代背景，不加。防的是换掉和编造，不是不准丰富。
+ 
+ 可以补的是这个领域的「工艺细节」，也就是行家默认会决定、但不改变用户想要什么的东西。例：光从哪来、镜头怎么动、代码的验收标准、文章的结构。
+ 
+@@ -109,6 +105,8 @@ description: Turns a rough one-line request into an expert prompt for 20 common
+ - 删掉它，用户要的那个东西还在 → 工艺，可以补。
+ - 删掉它，用户要的东西没了，或者变成了别的 → 加戏，不补。
+ 
++**只加不减**：不写用户没要求的禁令和上限（「不出现文字」「只用 N 色」「只有 X」）；配景、道具、氛围留给目标模型加。禁令只写用户要求的，和这个工具出了名会犯、会让结果作废的错。
++
+ ## 第 4 步 · 查缺口
+ 
+ 读领域文件里「缺口：谁来补」那一节，对照用户这句话，找出缺了什么。分两类处理：
+@@ -124,16 +122,16 @@ description: Turns a rough one-line request into an expert prompt for 20 common
+ - 按这个领域最常见的做法补，往「高级」那边猜，写进「我替你定了」，值得换的附一个备选。
+ - 只在同一种做法里往高级猜，不换做法：写实就往电影感写实猜，不要猜成 3D 卡通。
+ - 必须贴着用户的原话做决定：「猫总想偷吃」，梗就得围着偷吃转，不能换成别的笑点。
+-- **猜错会让整份结果作废的默认值**（预算、地区、统计口径、受众）要做两件事。一是用用户的口吻写，并标明是默认，例如「预算先按 1500–3500 元，我没细想，可改」。二是补一句，让下游不被它绑死，例如「略超预算但明显更值的，另列一款并说明贵多少」「第一行先写明你用的收入口径」。这类默认值在「我替你定了」里排最前。
++- **猜错会让整份结果作废的默认值**（预算、地区、统计口径、受众）要做两件事。一是用用户的口吻写，并标明是默认，例如「预算先按 1500–3500 元，我没细想，可改」。二是补一句，让下游不被它绑死，例如「略超预算但明显更值的，另列一款并说明贵多少」。这类默认值在「我替你定了」里排最前。
+ 
+ **第三类：目标工具自己查得到的事。** 例：报错原文、复现步骤、测试命令、项目用的框架、表里有哪些列、数据的起止日期。
+ - 目标工具能读文件、跑命令或联网（编程 agent、能读上传文件的数据分析、能搜索的调研）：不留格，不问用户，写成给工具的第一步，例如「先读日志和最近的测试输出，找出 500 对应的错误栈；找不到再问我，并说明找过哪里」。
+ - 目标工具读不到（普通聊天、生图、视频）：按第一类请用户贴。
+-- 不知道目标工具读不读得到（用户没说工具，也没贴材料）：写成「先自己找 X；读不到我的文件，就先让我贴 X，拿到前不要猜」。能读文件的 agent 和聊天窗口都能直接用。
++- 不知道目标工具读不读得到（用户没说工具，也没贴材料）：写成「先自己找 X；读不到我的文件，就先让我贴 X，拿到前不要猜」。
+ 
+ **prompt 里不留分支。** 不写「16:9 或 9:16」「水彩或写实，二选一」「如果你有某某就……」这种要用户先改的地方。每个选择都已经做好，备选只放在「我替你定了」。给工具的「读得到就自己查，读不到就向我要」不算分支，用户不用改。【占位】只给第一类，一般不超过 3 个；超过 3 个，多半是把品味或工具查得到的事当成了只有用户知道的事实。
+ 
+-**没说结尾：** 用这个题材最常见的收法，不发明新高潮。例：广告收在产品，搞笑片收在反转那一拍，报告收在建议。
++**没说结尾：** 用这个题材最常见的收法，收在最有看点处。例：广告收在产品，搞笑片收在反转那一拍，报告收在建议。
+ 
+ ## 第 5 步 · 锐化：要更深，不要更大
+ 
+@@ -148,17 +146,15 @@ description: Turns a rough one-line request into an expert prompt for 20 common
+ 
+ ## 第 6 步 · 按领域模板写
+ 
+-- **顺序**：照领域文件「模板」一节的顺序写。不同工具对顺序和格式敏感。
+-  - 很多视频模型要「主体 → 动作 → 镜头 → 光 → 风格」。
+-  - 编程 agent 要「目标 → 上下文 → 约束 → 完成条件」。
+-- **语言**：
+-  - prompt 用目标工具效果最好的语言写。多数海外的图像、视频、音乐模型用英文；中文原生的工具和中文文本任务用中文。
+-  - 解释用用户的语言。
++- **顺序**：照领域文件「模板」的顺序写，工具对顺序敏感。例：视频模型「主体 → 动作 → 镜头 → 光 → 风格」，编程 agent「目标 → 上下文 → 约束 → 完成条件」。
++- **语言**：prompt 用目标工具效果最好的语言（多数海外图像、视频、音乐模型用英文，中文原生工具和中文文本任务用中文）；解释用用户的语言。
+ - **一处只写一件事**：一个镜头一个运镜，一个段落一个论点，一个任务一个目标。要多件事，就拆成多段、多镜、多步。
+ - **规格跟着工具走**：
+   - 视频写模型真能出的秒数，步骤数跟着砍。几秒钟只装得下两三个变化。
+   - 文本写清字数或篇幅。
+   - 代码写清跑哪个测试。
++  - 浏览器里看的（网页、代码动画、小游戏）：铺满窗口、按窗口宽高比构图，不写死画布。
++  - 主体大小写成占画面的比例，不写像素。
+ - **有长材料时**（写作、AI 指令、调研这类文本任务）：材料放前面，任务和要求放后面，用标签分开（`<材料>…</材料>`）；容易被误读的硬约束后面跟一句「因为……」。
+ - **一条 prompt 装不下的，拆开，或改成别的活。** 例：「打 15 拳、每拳都不一样」，几秒的视频里做不到。交出「生成一拳 + 剪辑重复」的做法，不硬塞进一条 prompt。
+ 
+@@ -177,7 +173,8 @@ description: Turns a rough one-line request into an expert prompt for 20 common
+ - [ ] 没有凭空多出用户没提的人物、事件、事实、数字、链接。
+ - [ ] 只有用户知道的事实留了【占位】，没有编。品味和惯例已替用户定好。目标工具查得到的，写成了它的第一步，没向用户要。
+ - [ ] prompt 拿去就能用：没有「A 或 B」、没有要用户先改的括号，【占位】一般不超过 3 个。
+-- [ ] 规格（时长、比例、篇幅、工具能力）跟目标工具对得上。
++- [ ] 规格（时长、比例、篇幅、工具能力）跟目标工具对得上；画布没写死。
++- [ ] 没有用户没要求的禁令和上限。
+ - [ ] 每一条加进去的东西都是一个具体的决定，不是形容词。
+ - [ ] 有至少一条可检查的完成条件。
+ 
+diff --git a/skills/upgrader/domains/02-animation.md b/skills/upgrader/domains/02-animation.md
+index 1d0e24f..dd1f4c4 100644
+--- a/skills/upgrader/domains/02-animation.md
++++ b/skills/upgrader/domains/02-animation.md
+@@ -20,15 +20,15 @@ keywords: [动画, 动效, 动画片, 卡通, MG, MG动画, 讲解动画, 科普
+ 
+ | 槽 | 写什么（要具体到能判对错） | 用户没给时 |
+ |---|---|---|
+-| 画法 | 叫出名字：2D 扁平矢量、赛璐璐日式动画、手绘水彩、黏土定格、剪纸、3D 卡通渲染、像素、线条极简、等距 isometric | 往同一种画法的高级档猜；讲解动画默认扁平矢量 + 有限色板 |
+-| 色板与造型 | 3–5 个颜色（写色值或色名），线条粗细，圆角还是硬角，角色比例（几头身） | 给一套具体色板，写进「我替你定了」 |
++| 画法 | 叫出名字：2D 扁平矢量、赛璐璐日式动画、手绘水彩、黏土定格、剪纸、3D 卡通渲染、像素、线条极简、等距 isometric | 往同一种画法的高级档猜；讲解动画默认扁平矢量 |
++| 色板与造型 | 3–5 个主色定基调（写色值或色名，不写「只用这几个」），线条粗细，圆角还是硬角，角色比例（几头身） | 给一套具体主色，写进「我替你定了」 |
+ | 主体与设定 | 角色或物件的外形一句写死，多段之间一字不改；最好有一张设定图当参照 | 用户的名词照字面 |
+ | 动作节拍 | 每一拍发生什么、多长：预备 → 主动作 → 跟随 → 停住 | 几秒钟最多 2–3 拍 |
+ | 运动质感 | 缓动（ease-out 进场、ease-in 出场）、冲过头再回弹、跟随动作、元素错开进场 | 默认：进场 ease-out，元素错开约 0.1 秒，主动作后停 0.3–0.5 秒让人看清；给小孩看的再慢一倍，一次只动一样东西，不用顿帧、甩尾这类炫技动效 |
+ | 镜头 | 二维动画也有镜头：推近、拉远、平移、视差分层（前景快后景慢） | 讲解动画默认用推近和拉远串场，少硬切 |
+ | 文字与数字 | 要上屏的字一字不改写出来；字体气质；出现方式（逐字、逐词、整句） | 字和数字交给后期或代码做，不让 AI 视频模型画 |
+ | 声音卡点 | 哪个动作对上哪个音效、哪个字 | 没有旁白时不写 |
+-| 规格 | 时长、帧率（24 / 30 / 60）、画幅、是否无缝循环、导出格式（MP4、透明背景 MOV、.lottie、GIF）、播放环境（谁来播、是否要点击响应） | 按在哪播定画幅：课堂投影、电视、网页里 16:9，手机刷的短视频 9:16；没说在哪播就看观众，给学生、同事看默认 16:9；帧率默认 30fps；循环动画首尾帧相同；网页和 App 的矢量动画优先 .lottie，只有旧播放器才用 JSON |
++| 规格 | 时长、帧率（24 / 30 / 60）、画幅、是否无缝循环、导出格式（MP4、透明背景 MOV、.lottie、GIF）、播放环境（谁来播、是否要点击响应） | 按在哪播定画幅：课堂投影、电视、网页里的视频 16:9，手机刷的短视频 9:16，浏览器里直接打开的代码动画不定画幅、铺满窗口；没说在哪播就看观众，给学生、同事看默认 16:9；帧率默认 30fps；循环动画首尾帧相同；网页和 App 的矢量动画优先 .lottie，只有旧播放器才用 JSON |
+ 
+ ## 2. 缺口：谁来补
+ 
+@@ -121,7 +121,7 @@ Animate the reference image in its exact art style. <要动的部分和动作，
+ - **AI 视频模型**：擅长「画风 + 一段动作」，不擅长精确的时间点、文字、数字、一致的设定。适合氛围镜头、角色表演；精确的 MG 动效交给软件或代码。
+ - **图生视频**：先用生图模型画好设定和首帧，再让它动，画风最稳。很多模型支持首尾帧，循环动画可以首尾放同一张图。
+ - **After Effects / Rive / Lottie**：给动效说明表（模板 C），标时间、缓动和卡点，动画师照表做。Lottie 适合 App 和网页里的轻量矢量动画。LottieFiles 文档（以官方为准）：交接时写清文件格式（首选 .lottie，旧播放器才用 JSON）、播放器和是否交互；表达式要先烘成关键帧，调整图层、摄像机、灯光图层和大部分特效不会导出；嵌入位图是文件变大的主因，能用矢量就不用位图；帧率 24 文件最小，30 是网页和 App 的默认，60 约为 30 的两倍体积，够看就取低的。
+-- **代码动画**（Remotion、GSAP、CSS、Manim）：写成时间轴和参数，模型能直接产出可运行的代码。Remotion 的官方 system prompt 要求：时间以帧为单位，默认 30fps、1920×1080；interpolate 两端加 clamp，防止数值越界；要随机用带种子的 random()，不用 Math.random，保证每次渲染一样；元素何时出现由 Sequence 的 from 决定。完成条件写成「第 N 秒截一帧应该看到什么」，方便自动检查。
++- **代码动画**（Remotion、GSAP、CSS、Manim）：写成时间轴和参数，模型能直接产出可运行的代码。浏览器里直接打开的 HTML / Canvas 动画：铺满窗口、按窗口实际宽高比构图，不写死画布尺寸；主体大小写成占画面的比例（「约占画面高度 1/3」）。要用 Remotion 渲染成视频时，照 Remotion 官方 system prompt：时间以帧为单位，默认 30fps、1920×1080；interpolate 两端加 clamp，防止数值越界；要随机用带种子的 random()，不用 Math.random，保证每次渲染一样；元素何时出现由 Sequence 的 from 决定。完成条件写成「第 N 秒截一帧应该看到什么」，方便自动检查。
+ - **定格 / 黏土风**：AI 模型写 claymation / stop-motion，并加 slightly jittery frame rate, visible fingerprints on clay，质感更像。
+ 
+ ## 7. 示例
+diff --git a/test/check.test.js b/test/check.test.js
+index dda89c0..2089da0 100644
+--- a/test/check.test.js
++++ b/test/check.test.js
+@@ -66,3 +66,16 @@ test('long notes around the prompt are flagged', () => {
+   const r = checkUpgrade('x', '```\nprompt\n```\n' + notes);
+   assert.ok(rules(r).includes('long_notes'));
+ });
++
++test('bans and caps the user did not ask for are flagged, asked ones are not', () => {
++  const up = '```\n画面里全程不出现文字。只用这 7 个色。画面里只有这一只猫。画布按 1920×1080 的逻辑尺寸绘制，单个 HTML 文件。\n```';
++  const r = checkUpgrade('用代码画一只小猫追毛线球的动画', up);
++  assert.equal(rules(r).filter(x => x === 'unasked_ban').length, 3, formatCheck(r));
++  assert.ok(rules(r).includes('fixed_canvas'));
++  assert.ok(r.ok, 'warnings only');
++  const asked = checkUpgrade('画只猫，只用黑白两种颜色，不要字，画面里只有猫，1920x1080', up);
++  assert.ok(!rules(asked).includes('unasked_ban'), formatCheck(asked));
++  assert.ok(!rules(asked).includes('fixed_canvas'));
++  const fill = checkUpgrade('做个火箭动画', '```\n单个 HTML 文件，铺满窗口，火箭约占画面高度 1/3。\n```');
++  assert.ok(!rules(fill).includes('unasked_ban') && !rules(fill).includes('fixed_canvas'));
++});

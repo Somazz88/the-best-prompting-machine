@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rain window</title>
+<style>
+html,body{margin:0;height:100%;background:#3A2F2A;overflow:hidden}
+canvas{display:block;width:100vw;height:100vh}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+(function () {
+'use strict';
+
+/* ---------- constants ---------- */
+var W = 1920, H = 1080;             // logical size (16:9)
+var STEP = 1 / 30;                  // fixed simulation step
+var PRE = 20;                       // pre-run seconds
+var GX0 = 44, GX1 = 1876, GY0 = 44, GY1 = 992;   // glass rectangle (inside frame / above sill)
+var FRAME = '#3A2F2A';
+var PI = Math.PI, TAU = Math.PI * 2;
+
+/* ---------- seeded random ---------- */
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    var t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+var rand = mulberry32(20240611);
+function rr(a, b) { return a + (b - a) * rand(); }
+function expo(m) { return -m * Math.log(1 - rand()); }
+
+/* ---------- bokeh (background) ---------- */
+var PAL = [[242, 184, 128], [232, 180, 184], [156, 197, 196]];
+var PS = [0, 0.55, 0.85, 1], PV = [1, 0.8, 0.3, 0];   // soft-edge profile
+function prof(t) {
+  if (t >= 1) return 0;
+  for (var i = 1; i < 4; i++) {
+    if (t <= PS[i]) {
+      var u = (t - PS[i - 1]) / (PS[i] - PS[i - 1]);
+      return PV[i - 1] + (PV[i] - PV[i - 1]) * u;
+    }
+  }
+  return 0;
+}
+var bokeh = [];
+(function () {
+  for (var i = 0; i < 14; i++) {
+    var R = rr(40, 120);
+    bokeh.push({
+      x0: rr(60, W - 60), y0: rr(90, GY1 - 40), R: R, R2: R * R,
+      c: PAL[Math.floor(rand() * 3)], a: rr(0.25, 0.5),
+      T: rr(6, 10), ph: rr(0, TAU),
+      dA: rr(2, 4), dT: rr(24, 44), dp1: rr(0, TAU), dp2: rr(0, TAU),
+      x: 0, y: 0, al: 0
+    });
+  }
+})();
+function updateBokeh(t) {
+  for (var i = 0; i < bokeh.length; i++) {
+    var o = bokeh[i];
+    o.x = o.x0 + o.dA * Math.sin(TAU * t / o.dT + o.dp1);
+    o.y = o.y0 + o.dA * Math.cos(TAU * t / (o.dT * 1.3) + o.dp2);
+    o.al = o.a * (1 + 0.3 * Math.sin(TAU * t / o.T + o.ph));
+  }
+}
+updateBokeh(0);
+
+// background colour at a logical point (same recipe as the painted background)
+function bgAt(x, y, out) {
+  var u = y / H; if (u < 0) u = 0; else if (u > 1) u = 1;
+  var r = 47 + 27 * u, g = 62 + 31 * u, b = 78 + 32 * u;
+  for (var i = 0; i < bokeh.length; i++) {
+    var o = bokeh[i], dx = x - o.x, dy = y - o.y, d2 = dx * dx + dy * dy;
+    if (d2 >= o.R2) continue;
+    var p = prof(Math.sqrt(d2) / o.R) * o.al;
+    r += (o.c[0] - r) * p; g += (o.c[1] - g) * p; b += (o.c[2] - b) * p;
+  }
+  out[0] = r; out[1] = g; out[2] = b;
+}
+var tmp = [0, 0, 0];
+function lit(x, y, a) {            // background colour, 20% brighter
+  bgAt(x, y, tmp);
+  var r = Math.min(255, tmp[0] * 1.2) | 0, g = Math.min(255, tmp[1] * 1.2) | 0, b = Math.min(255, tmp[2] * 1.2) | 0;
+  return 'rgba(' + r + ',' + g + ',' + b + ',' + a + ')';
+}
+
+/* ---------- simulation state ---------- */
+var smalls = [], bigs = [], trails = [], pend = [];
+var simT = 0, nextSmall = expo(3), nextBig = 1;
+var SMALL_CAP = 200, BIG_MAX = 25;
+
+function free(x, y, r) {
+  var i, dx, dy, m;
+  for (i = 0; i < bigs.length; i++) {
+    dx = x - bigs[i].x; dy = y - bigs[i].y; m = bigs[i].r + r + 6;
+    if (dx * dx + dy * dy < m * m) return false;
+  }
+  for (i = 0; i < smalls.length; i++) {
+    dx = x - smalls[i].x; dy = y - smalls[i].y; m = smalls[i].r + r + 4;
+    if (dx * dx + dy * dy < m * m) return false;
+  }
+  return true;
+}
+function newSmall() {
+  for (var k = 0; k < 30; k++) {
+    var r = rr(2, 5), x = rr(GX0 + 8, GX1 - 8), y = rr(GY0 + 8, GY1 - 8);
+    if (free(x, y, r)) return { x: x, y: y, r: r, age: 0, ab: null, abT: 0, sx: 0, sy: 0, k: 1 };
+  }
+  return null;
+}
+function startRun(b) {
+  b.ph = 1; b.pt = 0; b.vT = rr(90, 140); b.vxT = rr(-6, 6);
+}
+// mode 0: new drop entering at the top; 1: initial, resting; 2: initial, already sliding
+function newBig(mode) {
+  var x = 0, y = 0, ok = false, k, i;
+  for (k = 0; k < 30 && !ok; k++) {
+    x = rr(GX0 + 40, GX1 - 40);
+    y = mode === 0 ? rr(GY0 + 30, GY0 + 280) : rr(GY0 + 40, GY1 - 120);
+    ok = true;
+    for (i = 0; i < bigs.length; i++) {
+      var dx = x - bigs[i].x, dy = y - bigs[i].y;
+      if (dx * dx + dy * dy < 80 * 80) { ok = false; break; }
+    }
+  }
+  if (!ok) return null;
+  var rc = rr(13, 16);
+  var r = mode === 1 ? rr(8, rc - 1.5) : mode === 2 ? rr(rc, rc + 1.5) : rr(8, 9.5);
+  var b = {
+    x: x, y: y, px: x, py: y, A: PI * r * r, r: r, rd: r, rc: rc, gr: rr(35, 65),
+    ph: 0, pt: 0, v: 0, v0: 0, vT: 0, vxT: 0, born: mode === 0 ? 0 : 9, cd: rr(0, 0.4),
+    tx: x, ty: y, sp: 0, su: 0, sT: 0, spOn: false, dead: false
+  };
+  if (mode === 2) {
+    b.vT = rr(90, 140); b.vxT = rr(-6, 6);
+    if (rand() < 0.5) { b.ph = 2; b.v = b.vT; b.pt = rr(0.3, 1.3); }
+    else { b.ph = 4; b.pt = rr(0.1, 0.9); }
+  }
+  return b;
+}
+
+function addTrail(x1, y1, x2, y2, w) {
+  bgAt((x1 + x2) / 2, (y1 + y2) / 2, tmp);
+  var r = (tmp[0] * 1.2 + 255) / 2 | 0, g = (tmp[1] * 1.2 + 236) / 2 | 0, b = (tmp[2] * 1.2 + 214) / 2 | 0;
+  trails.push({ x1: x1, y1: y1, x2: x2, y2: y2, w: w, t0: simT, col: 'rgb(' + r + ',' + g + ',' + b + ')' });
+}
+
+function stepBig(b) {
+  var dt = STEP, dx = 0, dy = 0, u;
+  b.px = b.x; b.py = b.y;
+  b.born += dt;
+  b.rd += (b.r - b.rd) * Math.min(1, dt * 4);
+  b.cd -= dt;
+  switch (b.ph) {
+    case 0:                                   // resting, growing
+      b.A += b.gr * dt;
+      b.r = Math.sqrt(b.A / PI);
+      if (b.born > 2 && b.r >= b.rc) startRun(b);
+      break;
+    case 1:                                   // accelerate, 0.6 s ease-in
+      b.pt += dt; u = Math.min(b.pt / 0.6, 1); b.v = b.vT * u * u;
+      if (u >= 1) { b.ph = 2; b.pt = rr(0.5, 1.5); }
+      break;
+    case 2:                                   // steady slide
+      b.v = b.vT; b.pt -= dt;
+      if (b.pt <= 0) { b.ph = 3; b.pt = 0; b.v0 = b.v; }
+      break;
+    case 3:                                   // ease to a stop
+      b.pt += dt; u = Math.min(b.pt / 0.3, 1); b.v = b.v0 * (1 - u) * (1 - u);
+      if (u >= 1) { b.ph = 4; b.pt = rr(0.3, 1.0); b.v = 0; }
+      break;
+    default:                                  // stuck
+      b.pt -= dt; b.v = 0;
+      if (b.pt <= 0) startRun(b);
+  }
+  if (b.ph >= 1 && b.vT > 0) { dy += b.v * dt; dx += b.vxT * (b.v / b.vT) * dt; }
+  if (b.spOn) {                               // merge overshoot & settle (damped spring)
+    var a = -45 * (b.sp - b.sT) - 5.4 * b.su;
+    b.su += a * dt;
+    var n = b.sp + b.su * dt;
+    dy += n - b.sp; b.sp = n;
+    if (Math.abs(b.su) < 1 && Math.abs(b.sp - b.sT) < 0.4) b.spOn = false;
+  }
+  b.x += dx; b.y += dy;
+  if (b.A < PI * 22 * 22) b.r = Math.sqrt(b.A / PI);
+  var ddx = b.x - b.tx, ddy = b.y - b.ty;
+  if (ddx * ddx + ddy * ddy >= 25) {          // lay a water trail
+    addTrail(b.tx, b.ty, b.x, b.y, b.rd * 0.5);
+    b.tx = b.x; b.ty = b.y;
+  }
+  if (b.y - b.r * 1.3 > GY1) b.dead = true;   // slid out of the bottom
+}
+
+function step() {
+  var i, j, s, b;
+  simT += STEP;
+  updateBokeh(simT);
+
+  // small drops: slow births
+  nextSmall -= STEP;
+  if (nextSmall <= 0) {
+    nextSmall = expo(3);
+    if (smalls.length < SMALL_CAP) { s = newSmall(); if (s) smalls.push(s); }
+  }
+  for (i = pend.length - 1; i >= 0; i--) {    // regrowth of absorbed ones
+    if (pend[i] <= simT) {
+      s = newSmall();
+      if (s) { smalls.push(s); pend.splice(i, 1); } else pend[i] = simT + 1;
+    }
+  }
+  // big drops: refill from the top
+  nextBig -= STEP;
+  if (nextBig <= 0) {
+    nextBig = Math.max(0.4, expo(1.3));
+    if (bigs.length < BIG_MAX) { b = newBig(0); if (b) bigs.push(b); }
+  }
+
+  for (i = 0; i < bigs.length; i++) stepBig(bigs[i]);
+
+  // big drops pull in nearby small drops
+  for (i = 0; i < bigs.length; i++) {
+    b = bigs[i];
+    if (b.dead || b.cd > 0 || b.A > PI * 20 * 20 || b.born < 1.5) continue;
+    var best = null, bd = 1e9;
+    for (j = 0; j < smalls.length; j++) {
+      s = smalls[j];
+      if (s.ab) continue;
+      var dx = s.x - b.x, dy = s.y - b.y, d2 = dx * dx + dy * dy;
+      var reach = b.ph === 0 ? b.r + 14 : b.r + s.r * 0.3;
+      if (d2 < reach * reach && d2 < bd) { bd = d2; best = s; }
+    }
+    if (best) {
+      best.ab = b; best.abT = 0; best.sx = best.x; best.sy = best.y;
+      b.cd = b.ph === 0 ? 0.45 : 0.12;
+    }
+  }
+  for (i = smalls.length - 1; i >= 0; i--) {
+    s = smalls[i]; s.age += STEP;
+    if (s.ab) {
+      s.abT += STEP;
+      if (s.ab.dead) { smalls.splice(i, 1); pend.push(simT + rr(2, 6)); continue; }
+      var u = Math.min(s.abT / 0.5, 1), e = u * u;
+      s.x = s.sx + (s.ab.x - s.sx) * e; s.y = s.sy + (s.ab.y - s.sy) * e; s.k = 1 - 0.5 * u;
+      if (u >= 1) { s.ab.A += PI * s.r * s.r; smalls.splice(i, 1); pend.push(simT + rr(2, 6)); }
+    }
+  }
+
+  // merging of touching big drops (areas add)
+  for (i = 0; i < bigs.length; i++) {
+    for (j = i + 1; j < bigs.length; j++) {
+      var p = bigs[i], q = bigs[j];
+      if (p.dead || q.dead) continue;
+      var mx = p.x - q.x, my = p.y - q.y, m = (p.r + q.r) * 0.8;
+      if (mx * mx + my * my < m * m) {
+        var a = p.A >= q.A ? p : q, c = a === p ? q : p;
+        a.A += c.A; a.r = Math.sqrt(a.A / PI);
+        c.dead = true;
+        if (a.spOn) a.sT += 10;
+        else { a.spOn = true; a.sp = 0; a.su = 0; a.sT = 14 + a.r * 0.6; }
+      }
+    }
+  }
+  for (i = bigs.length - 1; i >= 0; i--) if (bigs[i].dead) bigs.splice(i, 1);
+
+  // trails fade out within 4 s
+  var w = 0;
+  for (i = 0; i < trails.length; i++) {
+    if (simT - trails[i].t0 < 4) trails[w++] = trails[i];
+  }
+  trails.length = w;
+}
+
+/* ---------- initial state + pre-run ---------- */
+(function () {
+  var i, b, s;
+  for (i = 0; i < 8; i++) { b = newBig(1); if (b) bigs.push(b); }
+  for (i = 0; i < 6; i++) { b = newBig(2); if (b) bigs.push(b); }
+  for (i = 0; i < 180; i++) { s = newSmall(); if (s) { s.age = 2; smalls.push(s); } }
+  for (i = 0; i < Math.round(PRE / STEP); i++) step();
+  var m = /[?&]t=([^&]*)/.exec(location.search);
+  var tv = m ? parseFloat(m[1]) : NaN;
+  if (isFinite(tv) && tv > 0) {
+    var n = Math.round(tv / STEP);
+    for (i = 0; i < n; i++) step();
+  }
+  window.__frozen = m !== null && isFinite(tv);
+})();
+var frozen = window.__frozen;
+
+/* ---------- rendering ---------- */
+var cv = document.getElementById('c');
+var ctx = cv.getContext('2d');
+var dpr = 1, sc = 1, ox = 0, oy = 0, dirty = true;
+
+function resize() {
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  var cw = window.innerWidth, ch = window.innerHeight;
+  cv.width = Math.max(1, Math.round(cw * dpr));
+  cv.height = Math.max(1, Math.round(ch * dpr));
+  sc = Math.min(cw / W, ch / H);
+  ox = (cw - W * sc) / 2; oy = (ch - H * sc) / 2;
+  dirty = true;
+}
+
+function dropPath(x, y, r, k) {            // small on top, big on the bottom
+  var h = r * k;
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, PI, false);
+  ctx.bezierCurveTo(x - r, y - h * 0.5, x - r * 0.4, y - h, x, y - h);
+  ctx.bezierCurveTo(x + r * 0.4, y - h, x + r, y - h * 0.5, x + r, y);
+  ctx.closePath();
+}
+function highlight(x, y, r) {
+  ctx.fillStyle = 'rgba(255,255,255,0.6)';
+  ctx.beginPath();
+  ctx.ellipse(x - r * 0.4, y - r * 0.3, r * 0.22, r * 0.14, -0.7, 0, TAU);
+  ctx.fill();
+}
+function easeOut(u) { u = u > 1 ? 1 : u; return 1 - (1 - u) * (1 - u) * (1 - u); }
+
+function drawSmall(s) {
+  var r = s.r * easeOut(s.age / 1) * s.k;
+  if (r < 0.3) return;
+  dropPath(s.x, s.y, r, 1.15);
+  ctx.fillStyle = lit(s.x, s.y, 0.9);
+  ctx.fill();
+  ctx.lineWidth = Math.max(0.7, r * 0.15);
+  ctx.strokeStyle = 'rgba(0,0,0,0.25)';
+  ctx.stroke();
+  highlight(s.x, s.y, r);
+}
+function drawBig(b, al) {
+  var x = b.px + (b.x - b.px) * al, y = b.py + (b.y - b.py) * al;
+  var r = b.rd * easeOut(b.born / 1.5);
+  if (r < 0.5) return;
+  var h = r * 1.3;
+  dropPath(x, y, r, 1.3);
+  var g = ctx.createLinearGradient(0, y - h, 0, y + r);
+  g.addColorStop(0, lit(x, y - h * 0.5, 0.9));
+  g.addColorStop(1, lit(x, y + r * 0.5, 0.9));
+  ctx.fillStyle = g;
+  ctx.fill();
+  ctx.lineWidth = Math.max(0.8, r * 0.13);
+  ctx.strokeStyle = 'rgba(0,0,0,0.25)';
+  ctx.stroke();
+  highlight(x, y, r);
+}
+
+function edgeShade() {
+  var d = 22, c0 = 'rgba(0,0,0,0.22)', c1 = 'rgba(0,0,0,0)', g;
+  g = ctx.createLinearGradient(0, GY0, 0, GY0 + d); g.addColorStop(0, c0); g.addColorStop(1, c1);
+  ctx.fillStyle = g; ctx.fillRect(GX0, GY0, GX1 - GX0, d);
+  g = ctx.createLinearGradient(0, GY1, 0, GY1 - d); g.addColorStop(0, c0); g.addColorStop(1, c1);
+  ctx.fillStyle = g; ctx.fillRect(GX0, GY1 - d, GX1 - GX0, d);
+  g = ctx.createLinearGradient(GX0, 0, GX0 + d, 0); g.addColorStop(0, c0); g.addColorStop(1, c1);
+  ctx.fillStyle = g; ctx.fillRect(GX0, GY0, d, GY1 - GY0);
+  g = ctx.createLinearGradient(GX1, 0, GX1 - d, 0); g.addColorStop(0, c0); g.addColorStop(1, c1);
+  ctx.fillStyle = g; ctx.fillRect(GX1 - d, GY0, d, GY1 - GY0);
+}
+
+function render(al) {
+  var i, o, g;
+  var rt = simT - STEP * (1 - al);
+  updateBokeh(rt);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = FRAME;
+  ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.setTransform(dpr * sc, 0, 0, dpr * sc, dpr * ox, dpr * oy);
+
+  ctx.save();
+  ctx.beginPath(); ctx.rect(GX0, GY0, GX1 - GX0, GY1 - GY0); ctx.clip();
+
+  // 1. dusk background + bokeh
+  g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#2F3E4E'); g.addColorStop(1, '#4A5D6E');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  for (i = 0; i < bokeh.length; i++) {
+    o = bokeh[i];
+    g = ctx.createRadialGradient(o.x, o.y, 0, o.x, o.y, o.R);
+    for (var k = 0; k < 4; k++) {
+      g.addColorStop(PS[k], 'rgba(' + o.c[0] + ',' + o.c[1] + ',' + o.c[2] + ',' + (PV[k] * o.al).toFixed(4) + ')');
+    }
+    ctx.fillStyle = g;
+    ctx.fillRect(o.x - o.R, o.y - o.R, o.R * 2, o.R * 2);
+  }
+
+  // 2. glass: trails, small drops, big drops
+  for (i = 0; i < trails.length; i++) {
+    var t = trails[i], a = 0.35 * (1 - (rt - t.t0) / 4);
+    if (a <= 0) continue;
+    ctx.globalAlpha = a;
+    ctx.strokeStyle = t.col; ctx.lineWidth = t.w; ctx.lineCap = 'butt';
+    ctx.beginPath(); ctx.moveTo(t.x1, t.y1); ctx.lineTo(t.x2, t.y2); ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  for (i = 0; i < smalls.length; i++) drawSmall(smalls[i]);
+  for (i = 0; i < bigs.length; i++) drawBig(bigs[i], al);
+  edgeShade();
+  ctx.restore();
+
+  // 3. window frame + sill (static)
+  ctx.fillStyle = FRAME;
+  ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.rect(GX0, GY0, GX1 - GX0, GY1 - GY0);
+  ctx.fill('evenodd');
+  ctx.fillStyle = '#46382F'; ctx.fillRect(0, GY1, W, 20);
+  ctx.fillStyle = 'rgba(255,230,205,0.08)'; ctx.fillRect(0, GY1, W, 2);
+  ctx.fillStyle = '#352B26'; ctx.fillRect(0, GY1 + 20, W, H - GY1 - 20);
+}
+
+/* ---------- main loop ---------- */
+var last = null, acc = 0;
+function loop(now) {
+  window.requestAnimationFrame(loop);
+  if (frozen) {
+    if (dirty) { render(1); dirty = false; }
+    return;
+  }
+  if (document.hidden) { last = null; return; }
+  if (last === null) last = now;
+  var dt = Math.min((now - last) / 1000, 0.1);   // cap per-frame time step
+  last = now;
+  acc += dt;
+  while (acc >= STEP) { step(); acc -= STEP; }
+  render(acc / STEP);
+}
+document.addEventListener('visibilitychange', function () { last = null; });
+window.addEventListener('resize', resize);
+resize();
+window.__rain = function () {
+  return { smalls: smalls.length, bigs: bigs.length, trails: trails.length, t: simT, big: bigs.map(function (b) { return [b.x, b.y, b.r, b.ph]; }) };
+};
+window.requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
+<!--
+打开：用浏览器直接双击本文件即可，会自动开始播放（画布 1920×1080 逻辑尺寸，等比缩放居中）。
+定格：在地址后加 ?t=秒，例如 X6.html?t=30 会先预跑 20 秒、再快进模拟 30 秒后定格在那一帧；不加参数则持续播放。
+-->

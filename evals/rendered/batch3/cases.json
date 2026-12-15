@@ -1,0 +1,5 @@
+[
+ {"id": "A1", "domain": "animation", "lang": "zh", "prompt": "帮我用代码做一个火箭发射的小动画"},
+ {"id": "A2", "domain": "animation", "lang": "zh", "prompt": "用代码做一个下雨天窗户的动画，要那种很治愈的感觉"},
+ {"id": "A3", "domain": "animation", "lang": "zh", "prompt": "用代码画一只小猫追毛线球的动画"}
+]
