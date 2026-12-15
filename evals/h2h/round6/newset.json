@@ -1,0 +1,122 @@
+[
+ {
+  "id": "S01",
+  "domain": "video",
+  "lang": "zh",
+  "prompt": "想做个视频，一杯热茶放在窗边，蒸汽慢慢升起，窗外在下雪，用即梦，5秒"
+ },
+ {
+  "id": "S02",
+  "domain": "animation",
+  "lang": "zh",
+  "prompt": "做个小动画，一只小鸟学飞，第一次从树枝上摔下来，第二次飞起来了，给我外甥看的"
+ },
+ {
+  "id": "S03",
+  "domain": "storyboard",
+  "lang": "zh",
+  "prompt": "我们学校街舞社要招新，想拍个1分钟的宣传片，帮我写个分镜"
+ },
+ {
+  "id": "S04",
+  "domain": "image",
+  "lang": "en",
+  "prompt": "an astronaut sitting on a swing in an empty playground at dusk, dreamy, for my phone wallpaper"
+ },
+ {
+  "id": "S05",
+  "domain": "product-ad",
+  "lang": "zh",
+  "prompt": "我开网店卖手机壳，想做一张直通车广告图，图上要写「买一送一」，学生党喜欢的清新风"
+ },
+ {
+  "id": "S06",
+  "domain": "image-edit",
+  "lang": "zh",
+  "prompt": "这张我家狗的照片太暗了，眼睛都看不清，帮我调亮一点，别太假"
+ },
+ {
+  "id": "S07",
+  "domain": "graphic-design",
+  "lang": "zh",
+  "prompt": "做张生日邀请函，儿子6岁，主题是恐龙，7月20号下午3点，在欢乐谷旁边的麦当劳"
+ },
+ {
+  "id": "S08",
+  "domain": "audio",
+  "lang": "zh",
+  "prompt": "想要一段适合冥想的雨声加钢琴背景音，十分钟左右"
+ },
+ {
+  "id": "S09",
+  "domain": "3d-game",
+  "lang": "en",
+  "prompt": "need a 3D model of a cute robot vacuum cleaner for my 3D printer, about 8cm tall"
+ },
+ {
+  "id": "S10",
+  "domain": "coding",
+  "lang": "en",
+  "prompt": "the date picker in our checkout form shows yesterday's date for some users in other timezones, using Claude Code, how do i get it to fix this"
+ },
+ {
+  "id": "S11",
+  "domain": "app-build",
+  "lang": "zh",
+  "prompt": "想给我们班做个随机点名的小程序，我不会写代码，用 Cursor 行不行"
+ },
+ {
+  "id": "S12",
+  "domain": "ui-ux",
+  "lang": "zh",
+  "prompt": "帮我设计一个健身打卡App的首页，年轻人用的，深色风格"
+ },
+ {
+  "id": "S13",
+  "domain": "data",
+  "lang": "en",
+  "prompt": "i have a CSV of my restaurant's orders from last year, how do i find out which dishes sell better on weekends than weekdays"
+ },
+ {
+  "id": "S14",
+  "domain": "writing",
+  "lang": "zh",
+  "prompt": "帮我把这句改得委婉一点：「你这个方案根本不行，重做」，是发给同事的"
+ },
+ {
+  "id": "S15",
+  "domain": "marketing",
+  "lang": "en",
+  "prompt": "write a Facebook post for my yoga studio's new Saturday 8am beginner class, first class is free"
+ },
+ {
+  "id": "S16",
+  "domain": "story",
+  "lang": "zh",
+  "prompt": "写个鬼故事，发生在大学宿舍，主角是刚搬进来的新生，不要太血腥，三千字左右"
+ },
+ {
+  "id": "S17",
+  "domain": "research",
+  "lang": "en",
+  "prompt": "what's the cheapest way to ship a 5kg package from the US to Canada? i sell on eBay"
+ },
+ {
+  "id": "S18",
+  "domain": "learning",
+  "lang": "zh",
+  "prompt": "我下个月考驾照科目一，帮我整理一下重点，再出点模拟题"
+ },
+ {
+  "id": "S19",
+  "domain": "slides",
+  "lang": "zh",
+  "prompt": "毕业答辩要用的PPT，论文题目是《短视频对大学生睡眠的影响》，讲15分钟，帮我搭个框架"
+ },
+ {
+  "id": "S20",
+  "domain": "agent-prompt",
+  "lang": "zh",
+  "prompt": "帮我写一个AI英语陪练的指令，用户水平是 {{level}}，每次聊的话题是 {{topic}}，纠错要温柔，一次只纠正一个错误"
+ }
+]
