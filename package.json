@@ -1,7 +1,7 @@
 {
   "name": "the-best-prompting-machine",
   "version": "0.4.0",
-  "description": "The Best Prompting Machine: the best prompt upgrader in the world. Turn a plain-language request, phrased however you like, into an expert-level prompt. 20 domains (video, animation, storyboard, image, UI, coding, app building, writing, data, research, slides, agent prompts and more). Ships as a Claude Code plugin, an Agent Skill, an MCP server, a web page and a single-file system prompt.",
+  "description": "The Best Prompting Machine: an open-source prompt upgrader. Turn a plain-language request, phrased however you like, into a prompt written the way an expert would. 20 domains (video, animation, storyboard, image, UI, coding, app building, writing, data, research, slides, agent prompts and more). Ships as a Claude Code plugin, an Agent Skill, an MCP server, a web page and a single-file system prompt.",
   "type": "module",
   "license": "MIT",
   "bin": {

@@ -2,7 +2,7 @@
   "name": "the-best-prompting-machine",
   "displayName": "The Best Prompting Machine",
   "version": "0.4.0",
-  "description": "The best prompt upgrader in the world. Turns a rough, plain-language request into an expert prompt across 20 domains (video, image, storyboard, UI, coding, apps, writing, data, research, slides, agent prompts and more). Ask for it (\"upgrade this prompt\") and it writes the prompt an expert would; it never rewrites your messages on its own.",
+  "description": "An open-source prompt upgrader. Turns a rough, plain-language request into an expert-style prompt across 20 domains (video, image, storyboard, UI, coding, apps, writing, data, research, slides, agent prompts and more). Ask for it (\"upgrade this prompt\") and it writes the prompt an expert would; it never rewrites your messages on its own.",
   "author": {
     "name": "Somazz88",
     "url": "https://github.com/Somazz88"
