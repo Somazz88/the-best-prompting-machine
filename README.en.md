@@ -1,12 +1,14 @@
 # The Best Prompting Machine
 
-**The best prompt upgrader in the world.**
+**An open-source prompt upgrader: it turns whatever you blurt out into a prompt written the way an expert would.**
 
-Say it however you want: slang, typos, a voice-to-text ramble, two languages in one line, "pls hurry!!". It turns that into the prompt an expert would have written, then hands it to the AI. You don't need to learn prompting. It already did.
+Say it however you want: slang, typos, a voice-to-text ramble, two languages in one line, "pls hurry!!". It turns that into a prompt written the way an expert would: where the light comes from, where the camera stops, what counts as done.
 
 20 domains, one method. It starts when you ask it to ("upgrade this prompt") and never rewrites your messages on its own. It installs as a Claude Code plugin, an Agent Skill or an MCP server, or pastes into a custom GPT, a Gemini Gem or a Claude Project. Open source, no API key.
 
 [中文](README.md)
+
+> **The test results first (2026-12).** Judged on the prompt text alone, it won more than it lost in six rounds of blind tests against other upgraders, Lyra and linshenkx/prompt-optimizer among them. But when the raw request and the upgraded prompt each went to an AI (Opus) that built a code animation, and we compared what got built, the upgrade did not come out better in a single pair, and in several it did worse. So with a strong model such as Claude, it writes a more complete prompt, but that does not guarantee a better result. We have not compared what other upgraders' prompts build. Details under [Results](#results).
 
 > **0.4.0 (2026-12-16) turns off automatic upgrading.** The Claude Code plugin in 0.3.2 and earlier upgraded every request you sent. We handed the raw words and the upgraded prompt to an AI to build animations and compared the results: the upgraded side did not come out better (see [Why automatic upgrading is off](#why-automatic-upgrading-is-off)). If you installed an earlier version, run `claude plugin marketplace update somazz88`, then `claude plugin update the-best-prompting-machine@somazz88` in a terminal, and restart Claude Code. If you are not updating yet, run `claude plugin disable the-best-prompting-machine@somazz88`.
 
@@ -74,13 +76,11 @@ You don't have to learn how to write prompts. The upgrader handled every one of 
 
 At the time, all 10 requests phrased like this were upgraded automatically; of 5 messages phrased the same way that should be left alone ("lol thx bro", "牛逼 就这样", "what does this error mean"), none were. (That set ran before the 0.3.0 rename. The rename changed the skill name inside the note; on the re-test, 6 of 7 runs that should upgrade did, and neither of 2 that should not triggered.) Every message and result is in [evals/auto-trigger/](evals/auto-trigger/). Since 0.4.0 you ask for the upgrade first; this set was not re-run.
 
-## Install this one, uninstall the rest
+## Compared with other upgraders
 
-One is enough, and stacking them makes things worse:
-
-- **It covers more.** Most upgraders are one generic template for everything. This is 20 domain guides written the way practitioners work: video, storyboards, images, apps, code, research, learning, slides, AI instructions, each with its own rules.
-- **Stacked upgraders fight.** Two auto-upgrade hooks each pile their own instructions onto the same message; with two upgrade skills that describe themselves alike, which one the model reaches for is anyone's guess. More of them means less predictable results. (That follows from how hooks and skills work; we have not measured it.)
-- **It went head to head with the famous ones.** Six rounds of blind tests (the last four pre-registered: rules and request fingerprints committed before any answer), request by request, against [linshenkx/prompt-optimizer](https://github.com/linshenkx/prompt-optimizer) (40k+ GitHub stars), Lyra, bolt.new's enhancer and pstack's `/sharpen`. It won more than it lost against every one of them. Not every rival sat every round: Lyra was in all six, linshenkx in rounds 1, 2 and 5, bolt in rounds 1 to 4, `/sharpen` in round 5 only. Every lost request and every judge's reasoning is public in [evals/](evals/). We publish the losses because the wins can take it.
+- **A different approach.** Most upgraders are one generic template for everything. This is 20 domain guides written the way practitioners work: video, storyboards, images, apps, code, research, learning, slides, AI instructions, each with its own rules.
+- **On the prompt text alone, it won more than it lost.** Six rounds of blind tests (the last four pre-registered: rules and request fingerprints committed before any answer), request by request, against [linshenkx/prompt-optimizer](https://github.com/linshenkx/prompt-optimizer) (40k+ GitHub stars), Lyra, bolt.new's enhancer and pstack's `/sharpen`. It won more than it lost against every one of them. Not every rival sat every round: Lyra was in all six, linshenkx in rounds 1, 2 and 5, bolt in rounds 1 to 4, `/sharpen` in round 5 only. Every lost request and every judge's reasoning is public in [evals/](evals/).
+- **But those rounds compared prompt text, not what gets built.** The judges read two prompts and picked the better-written one. When we compared what got built, our own upgrade did not beat the raw words (see [Results](#results)), and we have not compared what other upgraders' prompts build. So "writes better prompts than the others" does not mean "install it and what you build gets better".
 
 ## The 20 domains
 
@@ -202,19 +202,33 @@ Only have a plain chat window? Paste `dist/system-prompt.md`, then the one guide
 
 ## Results
 
-Everything is in [evals/](evals/): the requests, every arm's inputs and outputs, the judges' reasons and the scoring scripts, so you can rerun it. In short:
+Everything is in [evals/](evals/): the requests, every arm's inputs and outputs, the judges' reasons and the scoring scripts, so you can rerun it. There are two ways we compared, and they disagree.
 
-- **Say it however you want (0.3.2's automatic upgrading, Claude Code plugin):** 10 requests written in slang, voice-to-text, Cantonese, emoji and typos were all upgraded automatically; 5 messages in the same tone that should be left alone triggered nothing. One run each, a small sample. That set ran before the rename; after it, 6 of 7 runs that should upgrade did and 0 of 2 false triggers. See [evals/auto-trigger/](evals/auto-trigger/).
-- **Comparing what gets built (2026-12, code animations):** the raw words and the upgraded prompt each went to an AI that built an animation, and we recorded and compared them. The first time, all three looked worse on the upgraded side (no judges that time); after removing the bans and the fixed canvas, the second time had four pairs judged blind by two judges: 0 better, 2 worse, 2 ties for the upgrade. That is why 0.4.0 turns off automatic upgrading. See [evals/rendered/](evals/rendered/).
+### Comparing what gets built (2026-12 on)
+
+- **The upgrader itself (code animations):** the raw words and the upgraded prompt each went to an AI (Opus) that built an animation, and we recorded and compared them. The first time, all three looked worse on the upgraded side (no judges that time); after removing the bans and the fixed canvas, the second time had four pairs judged blind by two judges: 0 better, 2 worse, 2 ties for the upgrade (the second time used a trial version without the bans, never released). That is why 0.4.0 turns off automatic upgrading. See [evals/rendered/](evals/rendered/).
+- **Two earlier comparisons** (Higgsfield video and images, a web page; not judged blind): no sign of the upgrade doing better either, and in some pairs the raw words looked better.
+- **Handing the prompt to an agent:** on a bug fix and a sales-data question, the raw request and the upgraded one both got it right, a tie. Both tasks were too easy for a strong agent to separate them.
+- **Later trials, not the upgrader itself** (see [evals/rendered/](evals/rendered/)):
+  - A 30-line minimal prompt that only adds what the model cannot guess, plus one line asking for a rich, watchable picture: better than the raw words on all 3 one-line requests; no wins on 3 requests carrying a list of requirements, and 1 of those was worse. The credit most likely goes to the "rich, watchable" line.
+  - Keeping the prompt as is, looking at the finished result and fixing only problems: two rounds, 18 requests, 7 changed, 0 worse, 2 clearly better to both judges. By the bar set in advance, harmless but not proven.
+- **Not tested:** blind judging of images, video or music; what other upgraders' prompts build; weaker models. Building and judging all used Opus-family models.
+
+### Prompt text only (rounds 1 to 7)
+
+The judges read two prompts and picked the better-written one, without seeing anything built from them.
+
 - **Latest round (round 7: pre-registered and pushed to GitHub before any answer): 0.3.2 against 0.3.1.** 0.3.2 hands over finished pieces it can write itself: the storyboard table, a slide-by-slide framework, phone settings for a photo fix. On 20 new requests in the five domains these changes target it had 11 wins, 5 losses and 4 ties, sign test p = 0.105, so by the rule fixed in advance no measurable difference was found on these 20 requests, and the 0.3.2 changes still count as self-checked only. On 10 requests in ten other domains it had 0 wins, 1 loss and 9 ties: no regression found. Split by domain (looked at afterwards, not a test): storyboard, image edit and slides together 10 wins, 1 loss, 1 tie, and every judge reason on the four storyboard requests says the new version handed over the full shot table while the old one still had to be run; UI and learning together 1 win, 4 losses, 3 ties. The new replies are also longer, and a judge preference for longer answers cannot be separated out.
 - **Round 6 (pre-registered and pushed to GitHub before any answer, 20 new requests, each pair judged twice with A and B swapped):** 17 wins, 2 losses, 1 tie against Lyra (rounds 4 and 5 had 15 and 14 wins). The same round also put 0.3.1 against round 5's 0.2.1 on 16 requests in the four domains that changed (video, storyboard, UI, learning): 6 wins, 6 losses, 4 ties, which by the rule fixed in advance is no measurable improvement. So the extra wins against Lyra more likely come from a different set of requests than from 0.3.x. The new version won where "explain X" got a full explanation and the user's own school or product was planned as a real shoot; it lost where something it could have handed over directly came back as a prompt asking an AI to make it. Both losses to Lyra were like that: a too-dark dog photo got no ready phone or Lightroom settings, and a thesis-defense deck asked for the thesis before giving any outline, where Lyra gave a 15-page framework table.
 - **Round 5:** 14 wins, 2 losses, 4 ties against Lyra; 18 wins, 0 losses, 2 ties against linshenkx; 20 wins, 0 losses against pstack's `/sharpen`. `/sharpen` is a 12-line general command, not an upgrader with domain guides: the judges said it mostly returns process prompts ("research first, prototype and compare") that cannot be pasted straight into an image or writing tool. So 20-0 says our prompts are more usable for everyday requests, not that we work better than its author. Its 2 losses (a school graduation storyboard assumed to be an AI-generated vertical film; "explain inflation to me" turned into a quiz-first tutoring flow) led to the 0.3.0 changes; see the round-6 line above.
 - **Blind comparison with other upgraders (round 3: pre-registered, 20 new requests, each pair judged twice with A and B swapped):** 18 wins, 0 losses, 2 ties against bolt.new's enhancer; 12 wins, 5 losses, 3 ties against Lyra. Of the 5 losses, 4 trace to our method: a portrait 9:16 film for a classroom, design mockups for a "how do I fix it" question, a study plan detailed only for week 1, and no ready-to-send version of a one-line leave request. The fifth (a Ghibli-style image) got no guide from the router; whether that caused the loss was not tested. After the guides were fixed for these, **round 4** used another 20 newly written requests (also pre-registered, also judged both ways): 15 wins, 2 losses, 3 ties against Lyra; 17 wins, 2 losses, 1 tie against bolt. The 3 requests lost in round 4 (a script fix with no chat-window version, a web page for a non-coder with no word on how to open it, an Etsy description without title and tags) were fixed in 0.2.1; see the round-5 line above.
-- **Handing the prompt to an agent:** on a bug fix and a sales-data question, the raw request and the upgraded one both got it right, a tie. Both tasks were too easy for a strong agent to separate them.
 - **Code checker:** on the round-3 requests, our answers had 0 hard errors; Lyra's had 2, each leaving an either-or for the user. The checker encodes our own rules, so this only shows we kept them.
+
+### Other measurements
+
+- **Say it however you want (0.3.2's automatic upgrading, Claude Code plugin):** 10 requests written in slang, voice-to-text, Cantonese, emoji and typos were all upgraded automatically; 5 messages in the same tone that should be left alone triggered nothing. One run each, a small sample. That set ran before the rename; after it, 6 of 7 runs that should upgrade did and 0 of 2 false triggers. See [evals/auto-trigger/](evals/auto-trigger/).
 - **Domain detection:** on unseen phrasings, 25 of 32 (78%) in the first batch, 17 of 20 (85%) in round 3 only 12 of 20 (60%) in round 4 and 13 of 20 (65%) in round 5 and 14 of 20 (70%) in round 6; in round 7, 15 of 20 (75%) in the changed domains and only 4 of 10 elsewhere. UI design requests are the ones most often taken for app building, and photo-fix requests ("帮我修", "修复") get taken for coding. Keyword routing is not reliable. So the MCP server lets the host AI choose the domain and uses keywords only as a fallback; the web page lets you override it.
 - **Did the plugin upgrade on its own? (0.3.2 and earlier; 0.4.0 removed the hook)** On 6 new requests never used to write the reminder, 5 loaded the upgrader without being asked; 8 messages that should not be upgraded gave 0 false triggers, and so did all 7 such turns in multi-turn runs; with the skill alone and no hook, 0 of 4. Auto mode upgrades and then does the work; for how that work compared, see "Comparing what gets built" above. Details in [evals/auto-trigger/](evals/auto-trigger/).
-- **Not tested:** whether the upgraded prompts produce better images, video or music (compared twice, without blind judging). All answering and judging used one model family.
 
 ## Notes
 
